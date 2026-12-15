@@ -1,0 +1,41 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-03-04  申请修改成绩
+actor "授课教师" as A
+actor "教务管理员（院系岗）" as D
+actor "教务管理员（教务处岗）" as C
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 查看可更正的发布成绩
+alt 返回原版本及允许更正的项目
+SYS --> A: 返回原版本及允许更正的项目
+else 校验失败或既有结果
+SYS --> A: 超范围或查卷无关联时拒绝
+end
+A -> SYS: 2. 提交改分申请
+alt 返回改分申请号
+SYS --> A: 返回改分申请号
+else 校验失败或既有结果
+SYS --> A: 基准、资格或字段不符时无申请产生
+end
+group 按当前环节或查询范围调用
+D -> SYS: 3. 记录改分决定
+alt 返回环节结果或改分生效状态
+SYS --> D: 返回环节结果或改分生效状态
+else 校验失败或既有结果
+SYS --> D: 基准过期、权限失效或写失败时维持发布值
+end
+C -> SYS: 3. 记录改分决定
+alt 返回环节结果或改分生效状态
+SYS --> C: 返回环节结果或改分生效状态
+else 校验失败或既有结果
+SYS --> C: 写失败回滚本次决定、发布及日志，原发布值保留
+end
+end
+@enduml

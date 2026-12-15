@@ -1,0 +1,18 @@
+@startuml
+' SSD-06-01　维护教师基本信息（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-06-01　维护教师基本信息
+autonumber
+actor "教务管理员" as A
+participant 教务系统 as Sys
+A -> Sys : 检索教师(工号/姓名/院系)
+Sys --> A : 基本信息 + 当前职称 + 授课资格
+A -> Sys : 提交修改(字段, 新值)
+Sys --> A : 校验结果 + 变更记录号
+@enduml

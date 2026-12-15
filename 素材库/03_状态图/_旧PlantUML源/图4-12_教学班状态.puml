@@ -1,0 +1,31 @@
+@startuml
+' 图 4-12　教学班状态迁移图（补充图，服务 UC-01-02／03／06）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam StateBackgroundColor #EAF2FB
+skinparam StateBorderColor #1F4E79
+skinparam StateFontSize 13
+
+left to right direction
+title 图 4-12　教学班状态迁移图
+
+[*] --> 待排课 : 由开课计划派生／教务管理员（院系岗）
+待排课 --> 已排课 : 排课成功（生成时间片占用）／系统
+已排课 --> 待排课 : 撤销排课（占用作废）／教务管理员（院系岗）
+已排课 --> 可选 : 课表发布／教务管理员（教务处岗）
+可选 --> 停课 : 停课审批通过／教务管理员
+停课 --> 可选 : 复课／教务管理员
+可选 --> 已结课 : 学期结束／系统
+停课 --> 已结课 : 学期结束／系统
+待排课 --> 已撤销 : 撤销开课／教务管理员（院系岗）
+已排课 --> 已撤销 : 撤班／教务管理员（院系岗）
+已结课 --> [*]
+
+note right of 可选
+  只有「可选」状态才允许学生选课
+  （UC-01-04 前置条件）。
+  停课不删除时间片占用，改为占用置「已作废」，
+  以保留调停课痕迹。
+end note
+@enduml

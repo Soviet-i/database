@@ -1,0 +1,29 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-06　调课申请与审批
+
+actor 教师 as T
+actor "教务管理员（院系岗）" as D
+actor "教务管理员（教务处岗）" as U
+participant ":系统" as S
+
+T -> S : 提交调课申请(开课编号, 原时间片, 新周次, 新节次, 新教室, 原因)
+activate S
+S --> T : 单据号（状态＝待审）
+D -> S : 院系岗初审(单据号, 结论, 意见)
+S --> D : 已记录（当前环节＝教务处岗终审）
+U -> S : 教务处岗终审(单据号, 结论, 意见)
+S --> U : 审批结果（通过／退回）
+S --> T : 课表已更新通知
+deactivate S
+@enduml

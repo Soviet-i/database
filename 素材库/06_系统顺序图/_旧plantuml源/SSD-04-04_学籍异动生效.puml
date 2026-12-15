@@ -1,0 +1,21 @@
+@startuml
+' SSD-04-04　学籍异动生效（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-04-04　学籍异动生效
+autonumber
+actor "教务管理员（教务处岗）" as A
+participant 教务系统 as Sys
+A -> Sys : 查询待生效异动(学期)
+Sys --> A : 待生效清单
+A -> Sys : 批量生效(单号列表)
+loop 每张异动单（独立事务）
+  Sys -> Sys : 校验原值快照 == 当前学籍
+end
+Sys --> A : 成功/冲突/失败 三类清单
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+' SSD-04-01　维护学生基本信息（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-04-01　维护学生基本信息
+autonumber
+actor "教务管理员" as A
+participant 教务系统 as Sys
+A -> Sys : 检索学生(学号/姓名/班级)
+Sys --> A : 基本信息 + 当前学籍 + 事实字段标注
+A -> Sys : 提交修改(字段, 新值)
+Sys --> A : 校验结果
+alt 院系权限
+  Sys --> A : 已提交上级审核
+else 教务处岗权限
+  Sys --> A : 变更记录号 + 完成
+end
+@enduml

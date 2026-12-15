@@ -1,0 +1,84 @@
+@startuml 图3-3_M2M3用例图
+' =====================================================================
+' 图 3-3　M2 考试管理 + M3 成绩管理用例图（横版）
+' 版式：与图 3-2 同一套——参与者在系统框上方一行，用例在框内一行，
+'       公共子流程（UC-00-02）在框内下方。
+' 分域：两个业务域同框，靠 UC-02-xx／UC-03-xx 编号区间分段（附表 A-2 一域一组）。
+' 关系：只有两处——UC-02-01 排考 include UC-00-02；UC-03-04 改分 extend UC-03-05 查卷。
+' @straighten：render_puml.py 渲染后调用 straighten_svg.py 把连线拉直、标注白底避让。
+' =====================================================================
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam nodesep 20
+skinparam ranksep 60
+skinparam ArrowColor #3A3A3A
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 13
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 15
+}
+
+actor "教务管理员" as Admin
+actor "教师" as Teacher
+actor "学生" as Student
+
+rectangle "教务管理系统（M2 考试管理 + M3 成绩管理）" {
+  usecase "UC-02-01\n考试安排" as U201
+  usecase "UC-02-02\n考表发布与查询" as U202
+  usecase "UC-02-03\n缓考申请" as U203
+  usecase "UC-02-04\n缓考审批" as U204
+  usecase "UC-03-01\n生成成绩登分册" as U301
+  usecase "UC-03-02\n录入并提交课程成绩" as U302
+  usecase "UC-03-03\n成绩审核与发布" as U303
+  usecase "UC-03-04\n申请修改成绩" as U304
+  usecase "UC-03-05\n成绩查卷" as U305
+  usecase "UC-03-06\n成绩查询与统计" as U306
+  usecase "UC-00-02\n时间片占用与冲突校验" as P1
+}
+
+' ---- 主要参与者与用例（按表 3-4 的主要参与者列） ----
+Admin -- U201
+Admin -- U202
+Teacher -- U202
+Student -- U202
+Student -- U203
+Admin -- U204
+Teacher -- U301
+Admin -- U301
+Teacher -- U302
+Admin -- U303
+Teacher -- U304
+Admin -- U304
+Student -- U305
+Teacher -- U305
+Admin -- U305
+Student -- U306
+Teacher -- U306
+Admin -- U306
+
+' ---- include：只有排考争抢时间资源 ----
+U201 ..> P1 : <<include>>
+
+' ---- extend：查卷结论确认需更正时才走改分申请 ----
+U304 .right.> U305 : <<extend>>
+
+' ---- 排版辅助：固定参与者左右次序与用例行次序 ----
+Admin -[hidden]right- Teacher
+Teacher -[hidden]right- Student
+U201 -[hidden]right- U202
+U202 -[hidden]right- U203
+U203 -[hidden]right- U204
+U204 -[hidden]right- U301
+U301 -[hidden]right- U302
+U302 -[hidden]right- U303
+U303 -[hidden]right- U304
+U304 -[hidden]right- U305
+U305 -[hidden]right- U306
+@enduml

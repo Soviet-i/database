@@ -1,0 +1,117 @@
+=== A. 规模 ===
+CDM: 53 实体 / 371 属性 / 95 联系 / 9 域 / 10 图
+C-1: 59 表；核心字段表 19；关键字段表 40；索引表 14
+桥表: ['class_group', 'course_prerequisite', 'exam_class', 'exam_invigilator', 'program_major', 'teaching_assignment']
+
+=== B. 域归属（C-1 的域 vs CDM 域） ===
+  college: 正文「组织与人员」 / CDM「组织与人员域」
+  major: 正文「组织与人员」 / CDM「组织与人员域」
+  class: 正文「组织与人员」 / CDM「组织与人员域」
+  student: 正文「组织与人员」 / CDM「组织与人员域」
+  teacher: 正文「组织与人员」 / CDM「组织与人员域」
+  admin: 正文「组织与人员」 / CDM「组织与人员域」
+  term: 正文「课程与选课」 / CDM「课程与选课域」
+  timeslot: 正文「教室与时间资源」 / CDM「资源与场地域」
+  timeslot_occupancy: 正文「教室与时间资源」 / CDM「资源与场地域」
+  approval: 正文「审批与审计」 / CDM「共享枢纽（跨域）」
+  approval_step: 正文「审批与审计」 / CDM「共享枢纽（跨域）」
+  audit_log: 正文「审批与审计」 / CDM「共享枢纽（跨域）」
+  attachment: 正文「课程与选课」 / CDM「课程与选课域」
+  course: 正文「课程与选课」 / CDM「课程与选课域」
+  program: 正文「课程与选课」 / CDM「课程与选课域」
+  program_item: 正文「课程与选课」 / CDM「课程与选课域」
+  study_requirement: 正文「课程与选课」 / CDM「课程与选课域」
+  assessment_type: 正文「课程与选课」 / CDM「课程与选课域」
+  plan: 正文「课程与选课」 / CDM「课程与选课域」
+  teaching_class: 正文「课程与选课」 / CDM「课程与选课域」
+  enrollment_window: 正文「课程与选课」 / CDM「课程与选课域」
+  enrollment: 正文「课程与选课」 / CDM「课程与选课域」
+  grade_record: 正文「成绩」 / CDM「成绩域」
+  grade_item_score: 正文「成绩」 / CDM「成绩域」
+  grading_scheme: 正文「成绩」 / CDM「成绩域」
+  grading_item: 正文「成绩」 / CDM「成绩域」
+  grade_change: 正文「成绩」 / CDM「成绩域」
+  grade_check: 正文「成绩」 / CDM「成绩域」
+  paper_analysis: 正文「成绩」 / CDM「成绩域」
+  gpa_rule: 正文「成绩」 / CDM「成绩域」
+  exam_schedule: 正文「考试」 / CDM「考试域」
+  exam_room: 正文「考试」 / CDM「考试域」
+  exam_deferral: 正文「考试」 / CDM「考试域」
+  student_status: 正文「学籍」 / CDM「学籍域」
+  status_change: 正文「学籍」 / CDM「学籍域」
+  change_type: 正文「学籍」 / CDM「学籍域」
+  change_rule: 正文「学籍」 / CDM「学籍域」
+  family: 正文「学籍」 / CDM「学籍域」
+  grad_audit: 正文「学籍」 / CDM「学籍域」
+  building: 正文「教室与时间资源」 / CDM「资源与场地域」
+  room_type: 正文「教室与时间资源」 / CDM「资源与场地域」
+  room: 正文「教室与时间资源」 / CDM「资源与场地域」
+  title_change: 正文「组织与人员」 / CDM「组织与人员域」
+  teaching_qualification: 正文「组织与人员」 / CDM「组织与人员域」
+  review_batch: 正文「评教」 / CDM「评教与审计域」
+  review_item: 正文「评教」 / CDM「评教与审计域」
+  review_answer: 正文「评教」 / CDM「评教与审计域」
+  thesis_topic: 正文「毕业设计」 / CDM「毕业设计域」
+  thesis_topic_apply: 正文「毕业设计」 / CDM「毕业设计域」
+  thesis_project: 正文「毕业设计」 / CDM「毕业设计域」
+  thesis_stage_req: 正文「毕业设计」 / CDM「毕业设计域」
+  thesis_material: 正文「毕业设计」 / CDM「毕业设计域」
+  thesis_change: 正文「毕业设计」 / CDM「毕业设计域」
+  共 53 处
+
+=== C. 核心表：正文字段（按中文名）vs CDM 属性 ===
+
+  [student] 学生
+    正文有、概念模型无：id_card_hash/证件号哈希/CHAR(64)
+    概念模型有、正文无：ID_CARD/身份证号/A18
+
+  [status_change] 学籍异动
+    正文有、概念模型无：effect_operator/生效人工号/CHAR(20)
+    概念模型有、正文无：EFFECT_OPERATOR/生效人/A20
+
+  [teaching_class] 教学班
+    正文有、概念模型无：course_no/课程号/CHAR(8); term_code/学年学期码/VARCHAR(12)
+
+  [enrollment] 选课记录
+    正文有、概念模型无：course_no/课程号/CHAR(8); term_code/学年学期码/VARCHAR(12); active_flag/有效标志/TINYINT
+
+  [approval] 审批单
+    正文有、概念模型无：applicant_type/申请人类型/CHAR(10); applicant_no/申请人编号/CHAR(20)
+
+  [exam_schedule] 考试安排
+    概念模型有、正文无：TERM_CODE/考试学期码/A20
+
+  [review_answer] 评教结果
+    正文有、概念模型无：batch_no/批次号/CHAR(30); open_no/开课编号/CHAR(10)
+
+=== D. 非核心表：正文关键字段 vs CDM 属性码 ===
+  [program_major] 无对应实体，关键字段 ['is_primary']
+  [course_prerequisite] 无对应实体，关键字段 ['prereq_type', 'min_score']
+  [teaching_assignment] 无对应实体，关键字段 ['teach_role', 'assigned_hours']
+  [class_group] 无对应实体，关键字段 ['is_primary']
+  [exam_class] 无对应实体，关键字段 []
+  [exam_invigilator] 无对应实体，关键字段 ['invigilator_role']
+
+=== E. 联系：C-1 外键实体对 vs CDM 联系实体对（无序） ===
+  -- C-1 有、CDM 没有对应联系 --
+    ['EXAM_SCHEDULE', 'TERM']  来源 ["exam_schedule.['term_code']->term"]
+    ['MAJOR', 'STUDENT']  来源 ["student.['enroll_major_code']->major(逻辑)"]
+    ['REVIEW_BATCH', 'TERM']  来源 ["review_batch.['term_code']->term"]
+    ['TERM', 'TIMESLOT_OCCUPANCY']  来源 ["timeslot_occupancy.['term_code']->term"]
+  共 4 处
+  -- CDM 有联系、C-1 没有外键 --
+    ['APPROVAL', 'STUDENT']  CDM [('申请', 'APPROVAL->STUDENT')]
+    ['APPROVAL', 'TEACHER']  CDM [('申请', 'APPROVAL->TEACHER')]
+    ['COURSE']  CDM [('先修', 'm:n')]
+    ['ENROLLMENT', 'TIMESLOT_OCCUPANCY']  CDM [('选课占用', 'TIMESLOT_OCCUPANCY->ENROLLMENT')]
+    ['EXAM_DEFERRAL', 'GRADE_RECORD']  CDM [('支撑缓考标记', 'GRADE_RECORD->EXAM_DEFERRAL')]
+    ['EXAM_SCHEDULE', 'TIMESLOT_OCCUPANCY']  CDM [('登记资源占用', 'TIMESLOT_OCCUPANCY->EXAM_SCHEDULE')]
+    ['MAJOR', 'TEACHING_CLASS']  CDM [('限选', 'm:n')]
+    ['REVIEW_ANSWER', 'REVIEW_BATCH']  CDM [('组织', 'REVIEW_ANSWER->REVIEW_BATCH')]
+    ['REVIEW_ANSWER', 'TEACHING_CLASS']  CDM [('被评价', 'REVIEW_ANSWER->TEACHING_CLASS')]
+    ['ROOM', 'TIMESLOT_OCCUPANCY']  CDM [('占用', 'TIMESLOT_OCCUPANCY->ROOM')]
+    ['TEACHING_CLASS', 'TIMESLOT_OCCUPANCY']  CDM [('排课占用', 'TIMESLOT_OCCUPANCY->TEACHING_CLASS')]
+    ['THESIS_MATERIAL', 'THESIS_STAGE_REQ']  CDM [('要求', 'THESIS_MATERIAL->THESIS_STAGE_REQ')]
+  共 12 处
+
+=== F. 同实体对内方向可能相反（列落在哪张表） ===

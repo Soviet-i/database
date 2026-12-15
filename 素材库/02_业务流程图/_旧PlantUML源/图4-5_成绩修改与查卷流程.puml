@@ -1,0 +1,55 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #47647F
+skinparam BackgroundColor white
+skinparam defaultTextAlignment center
+title 图 4-5  成绩修改与查卷流程
+|教务系统|
+start
+if (由学生查卷发起?) then (是)
+  |学生|
+  :选择本人已准入的发布成绩
+提交成绩项目与原因;
+  |教务系统|
+  :固定原发布版本，建立查卷审批;
+  |授课教师|
+  :核对试卷，记录意见;
+  |教务管理员|
+  :确认核查结论;
+  if (需更正?) then (是)
+    |授课教师|
+    :引用查卷结论及证据;
+  else (否)
+    |学生|
+    :读取授权核查结果;
+    stop
+  endif
+else (教师直接发起)
+  |授课教师|
+  :提供改分业务依据;
+endif
+|授课教师|
+:以当前发布版本提交拟更正值;
+|教务系统|
+:封存候选成绩版本
+建立改分申请及审批单（当前环节＝院系岗初审）;
+|教务管理员|
+:院系岗初审;
+|教务系统|
+if (初审通过?) then (否)
+  :退回记录意见，通知教师补正;
+  stop
+else (是)
+endif
+:当前环节 → 教务处岗终审;
+|教务管理员|
+:教务处岗终审;
+|教务系统|
+if (终审通过且基准仍有效?) then (是)
+  :追加成绩发布事件，保留原值与依据;
+else (退回或基准变化)
+  :退回记录意见，基准过期报告冲突;
+endif
+stop
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+' 图 4-13　选课记录状态迁移图（服务 UC-01-04／05／07）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam StateBackgroundColor #EAF2FB
+skinparam StateBorderColor #1F4E79
+skinparam StateFontSize 13
+
+left to right direction
+title 图 4-13　选课记录状态迁移图
+
+[*] --> 已选 : 选课通过（名额扣减成功）／学生
+已选 --> 已退选 : 退选（退选时段内）／学生
+已选 --> [*] : 学期归档／系统
+已退选 --> [*]
+
+note right of 已选
+  **免听标识与状态正交**：免听通过后只置「免听标识＝是」，
+  状态仍是「已选」，不改主状态（BR-01-08 免听不等于免考）。
+  **重修不覆盖**：重修另起一条记录（修读性质＝重修），
+  原记录保留（假设 A1）。
+end note
+@enduml

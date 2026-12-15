@@ -1,0 +1,51 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #47647F
+skinparam BackgroundColor white
+skinparam defaultTextAlignment center
+title 图 4-3  成绩提交与审核流程
+|授课教师|
+start
+:确认登分册与成绩项目;
+repeat
+  :录入或导入，提交全班成绩;
+  |教务系统|
+  :检查有效名单、版本、评分规则
+和特殊标记依据;
+  if (整表校验通过?) then (是)
+    :事务内封存成绩版本
+创建批次及待初审审批单;
+    |教务管理员|
+    :院系岗审核批次，记录初审意见;
+    if (初审通过?) then (是)
+      |教务管理员|
+      :教务处岗终审并记录意见;
+      if (终审通过?) then (是)
+        :确认发布;
+        |教务系统|
+        :原子追加全班发布事件;
+        |学生|
+        :查询本人课程成绩;
+        |教务系统|
+        if (该修读通过 M7 准入?) then (是)
+          :返回已发布成绩;
+        else (否或配置异常)
+          :返回受限状态，遮蔽分数;
+        endif
+        stop
+      else (退回)
+      endif
+    else (退回)
+    endif
+    |教务系统|
+    :标记本轮退回，保留封存成绩;
+    |授课教师|
+    :按反馈启动更正草稿;
+  else (否)
+    :保留已保存草稿，返回问题明细;
+  endif
+  |授课教师|
+repeat while (继续补正?) is (是)
+stop
+@enduml

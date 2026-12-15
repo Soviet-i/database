@@ -1,0 +1,30 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.35",nodesep="0.45",ranksep="0.65",fontname="Microsoft YaHei"];
+node [shape=box,style="rounded,filled",fillcolor="#F2F6FA",color="#7B8D9E",fontname="Microsoft YaHei",fontsize=13,margin="0.16,0.10"];
+edge [fontname="Microsoft YaHei",fontsize=11,color="#52677C"];
+n0 [label="教务\n配置批次 指标及必评任务",shape=box,width=2.69,height=0.91];
+n1 [label="系统\n按修读关系生成资格",shape=box,width=2.21,height=0.91];
+n2 [label="学生\n填写对应教学任务评价",shape=box,width=2.40,height=0.91];
+n3 [label="系统\n检查窗口 必答和未完成资格",shape=box,width=2.89,height=0.91];
+n4 [label="系统\n原子保存匿名答卷与资格完成",shape=box,width=2.97,height=0.91];
+n5 [label="M3成绩模块\n检查当前修读的全部必评资格",shape=box,width=2.97,height=0.91];
+n6 [label="学生\n仅在成绩已发布且准入通过时查看",shape=box,width=3.35,height=0.91];
+n7 [label="教务\n关闭批次并发布受抑制规则保护的\n汇总",shape=box,width=3.35,height=1.19];
+n8 [label="教师\n查看授权汇总而非个人答卷",shape=box,width=2.78,height=0.91];
+bad [label="拒绝提交\n不改资格和答卷",shape=box,width=1.90,height=0.91];
+gate [label="全部必评完成且成绩发布？",shape=diamond,width=2.78,height=0.63];
+block [label="只阻止本科目查分\n其他科目分别检查",shape=box,width=2.02,height=0.91];
+n0 -> n1 [label=""];
+n1 -> n2 [label=""];
+n2 -> n3 [label=""];
+n3 -> n4 [label=""];
+query [label="学生发起对应科目查分",shape=box];
+query -> n5;
+n7 -> n8 [label=""];
+n3 -> bad [label="校验失败"];
+n5 -> gate [label=""];
+gate -> n6 [label="是"];
+gate -> block [label="否"];
+bad -> n2 [label="允许修正时重填"];
+n1 -> n7 [label="到截止时间"] ;
+}

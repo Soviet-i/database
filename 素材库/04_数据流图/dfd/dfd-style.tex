@@ -1,0 +1,82 @@
+% =====================================================================
+%  dfd-style.tex —— 数据流图统一图风（第 6 章 12 张图共用）
+%  用法：\documentclass ... \usepackage[fontset=windows]{ctex}
+%        \input{dfd-style}      % 必须放在导言区
+%  取色与形状（Gane–Sarson 一派）：外部实体＝浅灰直角矩形；处理＝淡蓝圆角矩形；
+%              数据存储＝淡黄圆柱；数据流＝灰色折线箭头（只走水平／垂直）。
+% =====================================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+
+\definecolor{dfdEntFill}{HTML}{F2F2F2}    % 外部实体：浅灰
+\definecolor{dfdEntLine}{HTML}{404040}
+\definecolor{dfdProcFill}{HTML}{EAF2FB}   % 处理：淡蓝
+\definecolor{dfdProcLine}{HTML}{1F4E79}
+\definecolor{dfdStoreFill}{HTML}{FFF8E1}  % 数据存储：淡黄
+\definecolor{dfdStoreLine}{HTML}{BF8F00}
+\definecolor{dfdFlow}{HTML}{808080}       % 数据流：中灰
+\definecolor{dfdInk}{HTML}{1A1A1A}        % 文字：近黑
+
+\tikzset{
+  % 外部实体：直角矩形，不加圆角
+  ent/.style={rectangle, draw=dfdEntLine, fill=dfdEntFill, line width=0.7pt,
+              align=center, text width=2.50cm, minimum height=0.92cm,
+              inner sep=2pt, font=\fontsize{7.2}{8.6}\selectfont},
+  % 处理：圆角矩形（圆角 8pt，比默认明显）
+  proc/.style={rectangle, rounded corners=8pt, draw=dfdProcLine, fill=dfdProcFill,
+               line width=0.9pt, align=center, minimum width=3.30cm,
+               minimum height=1.35cm, inner sep=2pt,
+               font=\fontsize{7.3}{9.0}\selectfont},
+  % 数据存储：圆柱（shape border rotate=90 才是立着的罐形，别删）
+  store/.style={cylinder, shape border rotate=90, aspect=0.10,
+                draw=dfdStoreLine, fill=dfdStoreFill,
+                line width=0.7pt, align=center, minimum height=0.95cm,
+                minimum width=2.70cm, inner sep=1pt,
+                font=\fontsize{7.0}{8.4}\selectfont},
+  % 数据流：折线箭头（只走水平／垂直）
+  flow/.style={-{Stealth[length=3.4pt,width=3.0pt]}, draw=dfdFlow, line width=0.55pt},
+  % 流名：无底色（白底会在压线处把线切开，看起来像断线），靠排版放空当
+  lab/.style={font=\fontsize{5.9}{7.2}\selectfont, text=dfdInk, align=center,
+              fill=none, inner sep=0.6pt, text depth=0pt},
+}
+
+% 处理号字号（圆角矩形内第一行）
+\newcommand{\pno}[1]{{\fontsize{6.2}{7.2}\selectfont\bfseries #1}}
+
+% 尺寸探针：把节点的真实外框写进编译日志，dfd_lib.py 读它。
+% 字宽、行距、内边距都会让框比 minimum size 大，靠估会把线放进框里。
+\makeatletter
+\newcommand{\DSHdump}[1]{%
+  \pgfextractx{\pgf@xa}{\pgfpointanchor{#1}{west}}%
+  \pgfextractx{\pgf@xb}{\pgfpointanchor{#1}{east}}%
+  \pgfextracty{\pgf@ya}{\pgfpointanchor{#1}{south}}%
+  \pgfextracty{\pgf@yb}{\pgfpointanchor{#1}{north}}%
+  \typeout{DSHBOX #1 \the\pgf@xa\space\the\pgf@xb\space\the\pgf@ya\space\the\pgf@yb}%
+}
+\makeatother
+
+% 图例：\dfdlegend{x}{y}，左下角一行
+\newcommand{\dfdlegend}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \node[ent, anchor=west, text width=1.55cm, minimum height=0.46cm,
+          font=\fontsize{6.2}{7.4}\selectfont] at (0,0) {外部实体};
+    \node[proc, anchor=west, minimum width=1.55cm, minimum height=0.50cm,
+          rounded corners=4pt, font=\fontsize{6.2}{7.4}\selectfont] at (2.10,0) {处理};
+    \node[store, anchor=west, minimum width=1.72cm, minimum height=0.46cm,
+          font=\fontsize{6.2}{7.4}\selectfont] at (4.10,0) {数据存储};
+    \draw[flow] (6.20,0) -- (7.25,0);
+    \node[lab, anchor=west, fill=none, font=\fontsize{6.2}{7.4}\selectfont]
+      at (7.32,0) {数据流};
+  \end{scope}}
+
+% 0 层图的图例：不画数据存储，只列三项（少一个图元就少一条"图上没有"的疑问）
+\newcommand{\dfdlegendcore}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \node[ent, anchor=west, text width=1.55cm, minimum height=0.46cm,
+          font=\fontsize{6.2}{7.4}\selectfont] at (0,0) {外部实体};
+    \node[proc, anchor=west, minimum width=1.55cm, minimum height=0.50cm,
+          rounded corners=4pt, font=\fontsize{6.2}{7.4}\selectfont] at (2.10,0) {处理};
+    \draw[flow] (4.10,0) -- (5.15,0);
+    \node[lab, anchor=west, fill=none, font=\fontsize{6.2}{7.4}\selectfont]
+      at (5.22,0) {数据流};
+  \end{scope}}

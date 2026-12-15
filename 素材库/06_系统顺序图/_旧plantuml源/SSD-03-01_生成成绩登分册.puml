@@ -1,0 +1,40 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-03-01  生成成绩登分册
+actor "授课教师" as A
+actor "授权教务管理员" as D
+participant ":教务系统" as SYS
+
+D -> SYS: 1. 确认计分方案
+alt 返回可用方案版本
+SYS --> D: 返回可用方案版本
+else 校验失败或既有结果
+SYS --> D: 权重或区间无效时回滚
+end
+A -> SYS: 2. 查询可登分教学班
+alt 返回登分准备状态
+SYS --> A: 返回登分准备状态
+else 校验失败或既有结果
+SYS --> A: 越权时拒绝
+end
+A -> SYS: 3. 生成登分册
+alt 返回登分册号、名单规模及结果
+SYS --> A: 返回登分册号、名单规模及结果
+else 校验失败或既有结果
+SYS --> A: 名单或方案版本变化时原子拒绝
+end
+opt 首次提交前更正名册
+D -> SYS: 4. 更正登分名册
+alt 返回名单更正摘要及新版本
+SYS --> D: 返回名单更正摘要及新版本
+else 校验失败或既有结果
+SYS --> D: 存在封存批次或上游版本失效则维持名册
+end
+end
+@enduml

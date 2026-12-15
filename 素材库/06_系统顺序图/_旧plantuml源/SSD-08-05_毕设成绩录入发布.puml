@@ -1,0 +1,14 @@
+@startuml
+title SSD-08-05 录入发布与查询毕设成绩
+hide footbox
+actor "教师" as A0
+actor "教务管理员" as A1
+actor "学生" as A2
+participant "教务系统" as S
+A0 -> S: submitThesisGrade(业务输入)
+S --> A0: 成功结果或拒绝原因
+A1 -> S: publishThesisGrade(业务输入)
+S --> A1: 成功结果或拒绝原因
+A2 -> S: queryMyThesisGrade(业务输入)
+S --> A2: 成功结果或拒绝原因
+@enduml

@@ -1,0 +1,52 @@
+@startuml 图3-5b_M6教师管理用例图
+' =====================================================================
+' 图 3-5（b）　M6 教师管理用例图（横版）
+' 版式：与图 3-2 同一套——参与者在系统框上方一行，用例在框内一行，
+'       公共子流程（UC-00-01）在框内下方。
+' 关系：三条用例都 include UC-00-01，彼此无依赖，故不画多余的 include／extend。
+' @straighten：render_puml.py 渲染后调用 straighten_svg.py 把连线拉直、标注白底避让。
+' =====================================================================
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam nodesep 20
+skinparam ranksep 60
+skinparam ArrowColor #3A3A3A
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 13
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 15
+}
+
+actor "教务管理员" as Admin
+actor "教师" as Teacher
+
+rectangle "教务管理系统（M6 教师管理）" {
+  usecase "UC-06-01\n维护教师基本信息" as U601
+  usecase "UC-06-02\n维护职称与授课资格" as U602
+  usecase "UC-06-03\n教师信息查询与统计" as U603
+  usecase "UC-00-01\n身份校验与角色鉴权" as P0
+}
+
+' ---- 主要参与者与用例 ----
+Admin -- U601
+Admin -- U602
+Teacher -- U603
+Admin -- U603
+
+' ---- include：三条用例都先过身份校验，图上只标一处 ----
+U601 ..> P0 : <<include>>
+U602 ..> P0
+U603 ..> P0
+
+' ---- 排版辅助：固定参与者左右次序与用例行次序 ----
+Admin -[hidden]right- Teacher
+U601 -[hidden]right- U602
+U602 -[hidden]right- U603
+@enduml

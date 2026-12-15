@@ -1,0 +1,42 @@
+@startuml
+' 图 4-8b  学籍异动单状态迁移图（图 4-8 的补充：学籍状态 vs 单据状态两层）
+' 组成员 C / 3 号
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #EAF2FB
+  BorderColor #1F4E79
+  FontSize 13
+}
+skinparam noteBackgroundColor #FFF8DC
+skinparam noteBorderColor #BF8F00
+
+title 图 4-8b　学籍异动单状态迁移图（4 状态 / 6 条迁移）
+
+state "待生效\n（已提交；可能仍在审批中）" as PENDING
+state "已生效\n学籍已按目标值更新" as DONE
+state "已作废\n未产生任何学籍变化" as VOID
+state "冲突待裁决\n快照不一致，冻结待人工" as CONFLICT
+
+[*] --> PENDING : 提交成功（生成单号 + 原值快照）
+PENDING --> DONE : 生效执行成功
+PENDING --> VOID : 驳回后申请人放弃 / 撤回申请
+PENDING --> CONFLICT : 生效时校验失败\n（原值快照 ≠ 当前学籍）
+CONFLICT --> DONE : 人工裁决：确认按目标值生效
+CONFLICT --> VOID : 人工裁决：作废重提
+
+DONE --> [*]
+VOID --> [*]
+
+note bottom of PENDING
+  **跨实体守卫条件**：能否执行「生效」还要求
+  审批单（E13）状态 = 通过，且 当前学期 ≥ 生效学期。
+  两者任一不满足则停在「待生效」，不改学籍。
+end note
+
+note bottom of CONFLICT
+  进入此态时**学籍一点没动**（ADR-C-001），
+  必须先人工裁决，禁止自动重试覆盖。
+end note
+
+@enduml

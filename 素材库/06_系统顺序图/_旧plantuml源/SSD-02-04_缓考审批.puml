@@ -1,0 +1,40 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-02-04  缓考审批
+actor "教务管理员（院系岗）" as A
+actor "教务管理员（教务处岗）" as C
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 查询缓考待办
+alt 返回待办、决定及授权详情
+SYS --> A: 返回待办、决定及授权详情
+else 校验失败或既有结果
+SYS --> A: 越权时拒绝
+end
+group 按当前环节或查询范围调用
+A -> SYS: 2. 记录缓考决定
+alt 返回环节结果或待安排资格
+SYS --> A: 返回环节结果或待安排资格
+else 校验失败或既有结果
+SYS --> A: 重复返回已处理结果，失效时回滚
+end
+C -> SYS: 2. 记录缓考决定
+alt 返回环节结果或待安排资格
+SYS --> C: 返回环节结果或待安排资格
+else 校验失败或既有结果
+SYS --> C: 重复返回已处理结果，失效时回滚
+end
+end
+C -> SYS: 3. 查询待安排缓考
+alt 返回待安排列表
+SYS --> C: 返回待安排列表
+else 校验失败或既有结果
+SYS --> C: 越权时拒绝
+end
+@enduml

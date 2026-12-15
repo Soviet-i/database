@@ -1,0 +1,48 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-03-03  成绩审核与发布
+actor "教务管理员（院系岗）" as A
+actor "教务管理员（教务处岗）" as C
+participant ":教务系统" as SYS
+
+group 按当前环节或查询范围调用
+A -> SYS: 1. 查看成绩审核批次
+alt 返回批次摘要、明细与当前环节
+SYS --> A: 返回批次摘要、明细与当前环节
+else 校验失败或既有结果
+SYS --> A: 越权时拒绝
+end
+C -> SYS: 1. 查看成绩审核批次
+alt 返回批次摘要、明细与当前环节
+SYS --> C: 返回批次摘要、明细与当前环节
+else 校验失败或既有结果
+SYS --> C: 越权时拒绝
+end
+end
+group 按当前环节或查询范围调用
+A -> SYS: 2. 记录院系岗初审决定
+alt 返回已初审、已通过或已退回
+SYS --> A: 返回已初审、已通过或已退回
+else 校验失败或既有结果
+SYS --> A: 过期轮次时无变更，重复请求回放
+end
+C -> SYS: 2. 记录教务处岗终审决定
+alt 返回已初审、已通过或已退回
+SYS --> C: 返回已初审、已通过或已退回
+else 校验失败或既有结果
+SYS --> C: 过期轮次时无变更，重复请求回放
+end
+end
+C -> SYS: 3. 发布成绩批次
+alt 返回发布事件规模与批次状态
+SYS --> C: 返回发布事件规模与批次状态
+else 校验失败或既有结果
+SYS --> C: 事件生成失败时整班回滚
+end
+@enduml

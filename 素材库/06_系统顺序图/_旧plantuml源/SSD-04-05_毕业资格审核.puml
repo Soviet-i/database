@@ -1,0 +1,21 @@
+@startuml
+' SSD-04-05　毕业资格审核（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-04-05　毕业资格审核
+autonumber
+actor "教务管理员（教务处岗）" as A
+participant 教务系统 as Sys
+participant "成绩域（M3）" as Sc
+A -> Sys : 发起审核(届别, 学院)
+Sys -> Sc : 批量获取已发布成绩与学分
+Sc --> Sys : 学分汇总
+Sys --> A : 逐生结论清单（含数据不完整标记）
+A -> Sys : 确认 / 人工调整(理由)
+Sys --> A : 审核批次号 + 结论清单
+@enduml

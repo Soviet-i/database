@@ -1,0 +1,80 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e1) at (1.150,7.200) {{\pno{E1}}\\教务管理员\\（院系岗）};
+  \node[ent] (e2) at (16.800,0.600) {{\pno{E2}}\\教务管理员\\（教务处岗）};
+  \node[ent] (e3) at (22.600,10.000) {{\pno{E3}}\\教师};
+
+  % ---------------- 处理 ----------------
+  \node[proc] (p1) at (4.000,10.000) {{\pno{P1}}\\教室资源维护};
+  \node[proc] (p2) at (10.400,10.000) {{\pno{P2}}\\空闲教室检索};
+  \node[proc] (p3) at (16.800,10.000) {{\pno{P3}}\\借用申请};
+  \node[proc] (p4) at (16.800,3.000) {{\pno{P4}}\\借用审批};
+  \node[proc] (p5) at (4.000,3.000) {{\pno{P5}}\\使用统计};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d10) at (2.500,13.400) {D10 教学楼};
+  \node[store] (d11) at (6.400,13.400) {D11 教室类型};
+  \node[store] (d9) at (5.600,6.600) {D9 教室};
+  \node[store] (d5) at (11.000,6.800) {D5 时间片占用};
+  \node[store] (d7) at (17.400,6.600) {D7 审批单};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e1.north) -- (1.150,10.000) -- (p1.west);   % E1→P1
+  \draw[flow] (d10.south -| 2.200,0) -- (2.200,11.600) -- (3.200,11.600) -- (p1.north -| 3.200,0);   % D10→P1
+  \draw[flow] (p1.north -| 4.000,0) -- (4.000,12.300) -- (2.900,12.300) -- (d10.south -| 2.900,0);   % P1→D10
+  \draw[flow] (d11.south -| 5.900,0) -- (5.900,11.400) -- (5.300,11.400) -- (p1.north -| 5.300,0);   % D11→P1
+  \draw[flow] (p1.south -| 5.350,0) -- (d9.north -| 5.350,0);   % P1→D9
+  \draw[flow] (d9.north -| 5.900,0) -- (5.900,8.300) -- (9.200,8.300) -- (p2.south -| 9.200,0);   % D9→P2
+  \draw[flow] (d5.north) -- (p2.south -| 11.000,0);   % D5→P2
+  \draw[flow] (e3.north -| 21.600,0) -- (21.600,11.600) -- (9.700,11.600) -- (p2.north -| 9.700,0);   % E3→P2
+  \draw[flow] (p2.north -| 9.200,0) -- (9.200,12.600) -- (22.600,12.600) -- (e3.north -| 22.600,0);   % P2→E3
+  \draw[flow] (d5.east) -- (15.600,6.800) -- (p3.south -| 15.600,0);   % D5→P3
+  \draw[flow] (e3.south -| 22.600,0) -- (22.600,8.200) -- (17.900,8.200) -- (p3.south -| 17.900,0);   % E3→P3
+  \draw[flow] (p3.east |- 0,9.700) -- (e3.west |- 0,9.700);   % P3→E3
+  \draw[flow] (p3.south -| 17.000,0) -- (d7.north -| 17.000,0);   % P3→D7
+  \draw[flow] (p4.north -| 15.600,0) -- (15.600,5.000) -- (11.000,5.000) -- (d5.south -| 11.000,0);   % P4→D5
+  \draw[flow] (d7.south -| 17.800,0) -- (p4.north -| 17.800,0);   % D7→P4
+  \draw[flow] (p4.north -| 16.200,0) -- (16.200,4.800) -- (16.900,4.800) -- (d7.south -| 16.900,0);   % P4→D7
+  \draw[flow] (e2.north) -- (p4.south -| 16.800,0);   % E2→P4
+  \draw[flow] (p4.east |- 0,3.300) -- (24.400,3.300) -- (24.400,9.900) -- (e3.east |- 0,9.900);   % P4→E3
+  \draw[flow] (e1.south -| 1.850,0) -- (1.850,4.400) -- (4.600,4.400) -- (p5.north -| 4.600,0);   % E1→P5
+  \draw[flow] (p5.west |- 0,2.700) -- (1.050,2.700) -- (e1.south -| 1.050,0);   % P5→E1
+  \draw[flow] (e1.south -| 0.350,0) -- (0.350,1.600) -- (15.800,1.600) -- (p4.south -| 15.800,0);   % E1→P4
+  \draw[flow] (d5.west) -- (8.400,6.800) -- (8.400,3.000) -- (p5.east);   % D5→P5
+  \draw[flow] (d9.south -| 5.600,0) -- (5.600,4.700) -- (5.000,4.700) -- (p5.north -| 5.000,0);   % D9→P5
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=west] at (1.400,8.800) {教室新增／修改（容量、类型、状态）};
+  \node[lab, anchor=west] at (2.420,11.950) {楼栋信息};
+  \node[lab, anchor=west] at (4.220,11.920) {楼栋基础信息};
+  \node[lab, anchor=west] at (6.120,12.300) {教室类型与可排课标志};
+  \node[lab, anchor=west] at (5.550,8.900) {教室记录};
+  \node[lab, anchor=south] at (7.500,8.520) {教室清单与状态};
+  \node[lab, anchor=west] at (11.200,8.200) {已占用区间};
+  \node[lab, anchor=east] at (21.400,11.050) {查询条件（校区／类型／容量／周次／节次）};
+  \node[lab, anchor=west] at (22.800,12.000) {空闲教室网格};
+  \node[lab, anchor=east] at (15.400,8.200) {时段占用情况};
+  \node[lab, anchor=east] at (22.400,8.700) {借用申请（教室、周次、节次、事由）};
+  \node[lab, anchor=south] at (19.800,10.100) {单据号受理回执};
+  \node[lab, anchor=west] at (17.200,7.500) {审批单（业务类型＝借用）};
+  \node[lab, anchor=east] at (15.400,4.400) {时间片占用（来源类型＝借用）};
+  \node[lab, anchor=west] at (18.000,4.800) {待审单据};
+  \node[lab, anchor=west] at (16.400,4.300) {审批记录};
+  \node[lab, anchor=west] at (17.000,1.550) {教务处岗终审意见};
+  \node[lab, anchor=east] at (24.200,6.000) {借用生效／退回通知};
+  \node[lab, anchor=south] at (2.900,4.620) {统计维度与区间};
+  \node[lab, anchor=west] at (1.250,4.000) {使用率与借用统计};
+  \node[lab, anchor=south] at (6.000,1.820) {院系岗初审意见};
+  \node[lab, anchor=west] at (8.600,5.000) {占用明细};
+  \node[lab, anchor=west] at (5.800,5.400) {教室属性};
+
+  \dfdlegend{3.00}{0.50}
+
+\end{tikzpicture}
+\end{document}

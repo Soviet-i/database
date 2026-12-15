@@ -1,0 +1,19 @@
+@startuml
+title SSD-08-04 任务书及过程材料提交审核
+hide footbox
+actor "教务管理员" as A0
+actor "学生或导师" as A1
+actor "教师" as A2
+actor "学生" as A3
+participant "教务系统" as S
+A0 -> S: configureStages(业务输入)
+S --> A0: 成功结果或拒绝原因
+A1 -> S: queryProjectMaterials(业务输入)
+S --> A1: 成功结果或拒绝原因
+A2 -> S: publishTaskBook(业务输入)
+S --> A2: 成功结果或拒绝原因
+A3 -> S: submitMaterial(业务输入)
+S --> A3: 成功结果或拒绝原因
+A2 -> S: reviewMaterial(业务输入)
+S --> A2: 成功结果或拒绝原因
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-02　教学班维护
+
+actor "教务管理员（院系岗）" as A
+participant ":系统" as S
+
+A -> S : 生成教学班(开课计划id)
+activate S
+S --> A : 预分配开课编号
+A -> S : 指定授课教师(开课编号, 工号[], 授课角色)
+S --> A : 授课教师已登记（主讲／合讲）
+A -> S : 指定上课班级(开课编号, 班级编号[], 选课容量)
+S --> A : 教学班已建立（状态＝待排课）
+deactivate S
+@enduml

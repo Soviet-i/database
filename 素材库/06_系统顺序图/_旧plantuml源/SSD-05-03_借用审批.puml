@@ -1,0 +1,29 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-05-03　借用审批
+
+actor "教务管理员（院系岗）" as D
+actor "教务管理员（教务处岗）" as U
+actor 教师 as T
+participant ":系统" as S
+
+D -> S : 查询待审借用单(学年学期)
+activate S
+S --> D : 待办列表（教室／时段／申请人／事由）
+D -> S : 院系岗初审(单据号, 结论, 意见)
+S --> D : 已记录（当前环节＝教务处岗终审／状态＝退回）
+U -> S : 教务处岗终审(单据号, 结论, 意见)
+S --> U : 审批结果（通过／退回）
+S --> T : 借用生效通知（含占用时段）
+deactivate S
+@enduml

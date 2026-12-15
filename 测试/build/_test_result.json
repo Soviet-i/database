@@ -1,0 +1,1822 @@
+{
+ "total": 178,
+ "passed": 178,
+ "failed": 0,
+ "unlanded": 0,
+ "pending": 0,
+ "biz_missing": 0,
+ "ck_hit": [
+  "C01",
+  "C02",
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C14",
+  "C15",
+  "C16",
+  "C17",
+  "C18",
+  "C19",
+  "C20",
+  "C21",
+  "C22",
+  "C23",
+  "C24",
+  "C25",
+  "C26",
+  "C27",
+  "C28",
+  "C29"
+ ],
+ "cases": [
+  {
+   "case_id": "FH-01",
+   "module": "审计回归",
+   "ck": "C16",
+   "biz": "课程-学生选课",
+   "title": "缩容到已选人数以下",
+   "expected": "5 人班缩为 4 席应被拒绝",
+   "actual": "缩容不得造成超额 ｜ 3819 Check constraint 'CK_TEACHING_CLASS_SELECTED_COUNT' is violated.",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-02",
+   "module": "审计回归",
+   "ck": "C16",
+   "biz": "课程-排课",
+   "title": "空班排入过小教室",
+   "expected": "按开放名额判容量",
+   "actual": "空班也需要足够座位 ｜ 1644 SP_SCHEDULE: 教室容量不足，无法覆盖开放名额与排课人数",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-03",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "课程-排课",
+   "title": "多媒体课排入普通教室",
+   "expected": "拒绝设备不匹配",
+   "actual": "普通教室容量足够但缺多媒体 ｜ 1644 SP_SCHEDULE: 本班需要多媒体教室",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-04",
+   "module": "审计回归",
+   "ck": "C25",
+   "biz": "课程-排课",
+   "title": "资格尚未生效",
+   "expected": "拒绝排课",
+   "actual": "2030 年的授权不能排 2026 年的课 ｜ 1644 SP_SCHEDULE: 该教师不具备本课程的授课资格",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-05",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "课程-排课冲突",
+   "title": "单周第 1～3 周和第 2 周",
+   "expected": "同教室同节次，两条均有效",
+   "actual": "实测 2 ｜ 没有共同上课周，预检和登记均放行",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-06",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "",
+   "title": "校历范围",
+   "expected": "拒绝本学期未定义的周次和节次",
+   "actual": "第 26 周第 14 节超出校历 ｜ 1644 SP_PERIOD: 时段超出校历、周型或节次定义",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-07",
+   "module": "审计回归",
+   "ck": "C11",
+   "biz": "课程-学生选课",
+   "title": "误传往期窗口",
+   "expected": "拒绝跨学期选课",
+   "actual": "往期阶段已关闭 ｜ 1644 SP_ENROLL: 本人所在年级本学期选课窗口未开放",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-08",
+   "module": "审计回归",
+   "ck": "C11",
+   "biz": "课程-学生选课",
+   "title": "恰好到退选截止时刻",
+   "expected": "拒绝退选",
+   "actual": "精确到截止时刻 ｜ 1644 SP_WITHDRAW: 本学期退选窗口未开放或已截止",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-09",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "课程-学生选课",
+   "title": "无行政班的选修课与个人课表冲突",
+   "expected": "按真实课次拒绝",
+   "actual": "周三第 3、4 节冲突 ｜ 1644 SP_ENROLL: 与本学期已选课程时间冲突",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-10",
+   "module": "审计回归",
+   "ck": "C06",
+   "biz": "",
+   "title": "只改开课计划编号",
+   "expected": "拒绝课程不符的引用",
+   "actual": "替换计划也检查冗余 ｜ 1644 TRG: 教学班不能更换课程、学期或引用不匹配的计划",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-11",
+   "module": "审计回归",
+   "ck": "",
+   "biz": "",
+   "title": "学分非半分步长",
+   "expected": "拒绝 3.1 学分",
+   "actual": "学分须为 0.5 的倍数 ｜ 3819 Check constraint 'CK_COURSE_CREDITS' is violated.",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-12",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "考试-安排考试",
+   "title": "考生相同，监考及教室各异",
+   "expected": "拒绝学生撞考",
+   "actual": "相同 8 人不能同时参加两场考试 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-13",
+   "module": "审计回归",
+   "ck": "C16",
+   "biz": "考试-安排考试",
+   "title": "对已发布考试重复分配整场人数",
+   "expected": "重复发布被拒",
+   "actual": "禁止重复分配 ｜ 1644 SP_EXAM: 仅草稿可发布，已发布考试须另起修订",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-14",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "考试-安排考试",
+   "title": "发布参数与考表节次不同",
+   "expected": "拒绝错节",
+   "actual": "场次与实际占用同源 ｜ 1644 SP_EXAM: 节次与考试安排不一致",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-15",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "考试-学生考表",
+   "title": "当前个人考表",
+   "expected": "排除本人已获缓考和撤销场次",
+   "actual": "实测 EX20260102/0 ｜ 缓考后剩 1 场，另一场撤销后为 0",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-16",
+   "module": "审计回归",
+   "ck": "C17",
+   "biz": "",
+   "title": "错班成绩项冒充必录项",
+   "expected": "拒绝提交",
+   "actual": "项目数相同，项目归属错误 ｜ 1644 SP_SUBMIT: 成绩明细缺项或成绩项不属于本班",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-17",
+   "module": "审计回归",
+   "ck": "C21",
+   "biz": "成绩-教师改分",
+   "title": "第二份未结改分单",
+   "expected": "同一成绩在办时拒绝",
+   "actual": "同一旧值不能重复申请 ｜ 1644 SP_APPLY: 该成绩已有在办改分申请",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-18",
+   "module": "审计回归",
+   "ck": "C20",
+   "biz": "成绩-教师改分",
+   "title": "其他学院初审",
+   "expected": "拒绝跨学院审批",
+   "actual": "错误学院 ｜ 1644 SP_APPROVE: 审批岗位或学院不匹配",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-19",
+   "module": "审计回归",
+   "ck": "C21",
+   "biz": "成绩-改分事务失败",
+   "title": "原值已变",
+   "expected": "本单终审批复与写分一并撤销",
+   "actual": "旧值失效 ｜ 1644 SP_APPROVE: 原成绩或修改资格已变化",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-20",
+   "module": "审计回归",
+   "ck": "C21",
+   "biz": "成绩-教师改分",
+   "title": "改分明细和总评同步",
+   "expected": "原值 95，新值 96，两处均为 96",
+   "actual": "实测 95.0/96.0/96.0/96.0 ｜ 改分前后值可核对",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-21",
+   "module": "审计回归",
+   "ck": "C17",
+   "biz": "",
+   "title": "平时 80 期末 90，获批后期末 95",
+   "expected": "30% 与 70% 加权，87.0 改至 90.5",
+   "actual": "实测 87.0/90.5 ｜ 总评按项目重算一次",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-22",
+   "module": "审计回归",
+   "ck": "C27",
+   "biz": "成绩-查学生某课成绩",
+   "title": "正考失败后补考通过",
+   "expected": "保留两次成绩，学分只计一次",
+   "actual": "实测 58.0,76.0/1 ｜ 历史两条，达标课程一条",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-23",
+   "module": "审计回归",
+   "ck": "C13",
+   "biz": "",
+   "title": "审批与退学生效分离",
+   "expected": "终审仍在读，执行生效后退学",
+   "actual": "实测 1/4/2 ｜ 按 CT03 规则生效",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-24",
+   "module": "审计回归",
+   "ck": "C20",
+   "biz": "",
+   "title": "原值快照发生变化",
+   "expected": "保持学籍，单据记冲突",
+   "actual": "实测 1/3 ｜ 异动生效时检查原值",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-25",
+   "module": "审计回归",
+   "ck": "C28",
+   "biz": "毕设-学生选题",
+   "title": "休学生提交选题申请",
+   "expected": "拒绝非在读学生",
+   "actual": "核对本人学籍和课题届别 ｜ 1644 TRG: 仅在读学生可以申请本届已发布课题",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-26",
+   "module": "审计回归",
+   "ck": "C28",
+   "biz": "毕设-学生选题",
+   "title": "同一学生同届第二个任务",
+   "expected": "拒绝第二次确认",
+   "actual": "同届限一个有效任务 ｜ 1644 TRG: 学生本届已有毕设任务",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-27",
+   "module": "审计回归",
+   "ck": "",
+   "biz": "评教-学生评分",
+   "title": "跨评价批次答题",
+   "expected": "拒绝错批次指标",
+   "actual": "A 批的指标不能作为 B 批答案 ｜ 1644 TRG: 答卷的指标、批次、时间或教学班不匹配",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-28",
+   "module": "审计回归",
+   "ck": "C23",
+   "biz": "",
+   "title": "有效培养方案缺失",
+   "expected": "零条正式结论",
+   "actual": "实测 0 ｜ 缺方案列为待核",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-29",
+   "module": "审计回归",
+   "ck": "C23",
+   "biz": "",
+   "title": "恰好达到总量和分类要求",
+   "expected": "3 人毕业、5 人不毕业",
+   "actual": "实测 S2023003,S2023004,S2023008 ｜ 核对达标学生名单",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-30",
+   "module": "审计回归",
+   "ck": "C28",
+   "biz": "毕设-学生选题",
+   "title": "教师确认最后一个课题名额",
+   "expected": "新建一个任务，其余申请失效",
+   "actual": "实测 1/5 ｜ 确认选题和失效同步",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-31",
+   "module": "审计回归",
+   "ck": "C28",
+   "biz": "毕设-学生选题",
+   "title": "已满课题再次确认",
+   "expected": "拒绝第三个任务",
+   "actual": "终审时核对容量 ｜ 1644 SP_TOPIC: 课题容量已满",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-32",
+   "module": "审计回归",
+   "ck": "C26",
+   "biz": "考试-缓考名单",
+   "title": "缓考终审只释放本人占用",
+   "expected": "本人释放，其他 6 位学生及 3 项考务资源仍有效",
+   "actual": "实测 0/6/3 ｜ 缓考释放范围",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "FH-33",
+   "module": "审计回归",
+   "ck": "C15",
+   "biz": "课程-教师调课",
+   "title": "原课次无法唯一定位",
+   "expected": "拒绝覆盖整个教学班的课表",
+   "actual": "原安排有两段，必须传入明确的安排号 ｜ 1644 SP_SHIFT: 原课次不唯一，需指定调整对象",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-01",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "两个人同抢最后一个名额，只有一个能选中",
+   "expected": "两侧同时发起，只一人成功，已选人数与有效修读均为 1",
+   "actual": "两侧开始时刻相差 16 毫秒，成功 1 人，失败方提示「SP_ENROLL: 教学班已满，超出选课容量」；已选人数 1、有效修读 1",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-02",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "名额判定在锁内完成：持锁期间对手阻塞超时且不留痕",
+   "expected": "对手锁等待超时后失败且无残留，锁释放后重试成功",
+   "actual": "两侧开始时刻相差 0 毫秒，已等到 A/lock；对手持锁期间选课被阻塞并在 2 秒后超时「Lock wait timeout exceeded; try restarting transa…」，该生此时修读 0 条；锁释放后重试成功，已选人数 1",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-03",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "两个教学班同时抢同一教室同一格位",
+   "expected": "两侧同时发起，只有一条占用落库，只有一个教学班转为已排课",
+   "actual": "两侧开始时刻相差 0 毫秒，成功 1 个，失败方提示「SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用」；该格位有效占用 1 条，转为已排课的教学班 1 个",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-04",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "同一学生并发重复提交同一门课",
+   "expected": "两侧同时发起，只有一条有效修读",
+   "actual": "两侧开始时刻相差 0 毫秒，成功 1 次，另一侧提示「SP_ENROLL: 本学期已修读该课程，重修请另走重修入口」；该生该教学班的有效修读 1 条",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-05",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "同一修读记录被两个会话同时退选",
+   "expected": "只退成功一次，已选人数只减一，不出现负数",
+   "actual": "两侧开始时刻相差 16 毫秒，成功 1 次，另一侧提示「SP_WITHDRAW: 只有已选状态可以退选」；已选人数 1 → 0，修读状态 2",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-06",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "同一教学班的退选与选课交错到达",
+   "expected": "两侧都完成且无锁等待超时，人数与有效修读一致",
+   "actual": "两侧开始时刻相差 0 毫秒，退选成功、选课成功，锁等待超时与死锁 0 次；已选人数 1、有效修读 1",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-07",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "时段区间相交的两次占用登记",
+   "expected": "区间相交的第二个占用被拦下，房间里不留两条相交的有效占用",
+   "actual": "两侧开始时刻相差 0 毫秒；1-2 节占用尚未提交时，2-3 节被拦下（提示「SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用」），A-103 周五的有效占用 1 条",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "HG-08",
+   "module": "并发",
+   "ck": "",
+   "biz": "",
+   "title": "二十个会话同抢五个名额",
+   "expected": "恰好五人成功、十五人被拒，已选人数与有效修读均为 5",
+   "actual": "20 个会话在 1 毫秒内同时抢 5 个名额：成功 5 人、被拒 15 人；已选人数 5、有效修读 5",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-01",
+   "module": "成绩",
+   "ck": "C29",
+   "biz": "成绩-查学生某课成绩",
+   "title": "学生查询本人某学期某门课程成绩，已完成评教",
+   "expected": "返回总评 95.0 与绩点 4.0",
+   "actual": "实测 95.0/4.0 ｜ 数据库系统原理 95 分，绩点 4.0",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-02",
+   "module": "成绩",
+   "ck": "C29",
+   "biz": "成绩-查学生某课成绩",
+   "title": "未完成评教时，成绩单视图遮蔽分数与绩点",
+   "expected": "计算机网络成绩返回空，评教状态为应评",
+   "actual": "实测 遮蔽/遮蔽/1 ｜ 评教未完成，分数与绩点均不返回",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-03",
+   "module": "成绩",
+   "ck": "C29",
+   "biz": "成绩-学生查学期成绩",
+   "title": "学生查询某学期所有课程成绩",
+   "expected": "2025-2026-1 返回 4 门课程，其中 3 门已评教可见分数；未发布的成绩记录不进视图",
+   "actual": "实测 4/3/0 ｜ 4 门课中 3 门评教已完成可见分数；未发布的 GR000049 无成绩号、分数及绩点",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-04",
+   "module": "成绩",
+   "ck": "",
+   "biz": "成绩-查教师课程全部成绩",
+   "title": "教师查询自己所授某学期某门课程的全体学生成绩",
+   "expected": "王慧敏的软件工程教学班返回 8 名学生及各自总评",
+   "actual": "实测 S2023001:89.0,S2023002:76.0,S2023003:83.0,S2023004:70.0,S2023005:66.0,S2023006:62.0,S2023007:80.0,S2023008:92.0 ｜ 逐人核对有效修读的成绩",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-05",
+   "module": "成绩",
+   "ck": "",
+   "biz": "成绩-查教师课程全部成绩",
+   "title": "非本人授课的教师看不到该教学班名单",
+   "expected": "陈立群查询王慧敏的教学班返回 0 行",
+   "actual": "实测 0 ｜ 名单按授课教师裁剪",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-06",
+   "module": "成绩",
+   "ck": "",
+   "biz": "成绩-成绩分布",
+   "title": "为教师生成某教学班的成绩分布",
+   "expected": "数据库系统原理：优 3 人、良 2 人、中 1 人、及格 1 人、不及格 1 人",
+   "actual": "实测 不及格:1,及格:1,中:1,良:2,优:3 ｜ 五档分布与原始成绩一致",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-07",
+   "module": "成绩",
+   "ck": "",
+   "biz": "成绩-专业年级不及格课程",
+   "title": "教务员统计某专业某年级学生的所有不及格课程",
+   "expected": "计算机专业 2023 级共 7 条不及格记录，涉及 5 名学生",
+   "actual": "实测 7/5 ｜ 只统计已发布成绩，未发布的不计入",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-08",
+   "module": "成绩",
+   "ck": "",
+   "biz": "成绩-不及格学分",
+   "title": "教务员统计某同学的不及格学分总数",
+   "expected": "王芳不及格学分合计 7.0（计算机网络 3.0 + 操作系统 4.0）",
+   "actual": "实测 7.0 ｜ 按课程学分累加，重复修读不重复计",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-09",
+   "module": "成绩",
+   "ck": "C27",
+   "biz": "成绩-专业选修学分",
+   "title": "教务员统计毕业年级每位同学获得的专业选修课学分总数",
+   "expected": "8 名毕业年级学生中 7 人得 4.0 学分、1 人得 2.0 学分，合计 30.0",
+   "actual": "实测 4.0,4.0,4.0,4.0,4.0,4.0,2.0,4.0 ｜ 按学号顺序核对，零学分学生仍保留",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-10",
+   "module": "成绩",
+   "ck": "C17",
+   "biz": "成绩-超100分记录",
+   "title": "在成绩记录中插入一条大于 100 分的成绩",
+   "expected": "被 CHECK 约束拒绝，插入不成功",
+   "actual": "总评 105 分超出 0-100 值域 ｜ 3819 Check constraint 'CK_GRADE_RECORD_TOTAL_SCORE' is violated.",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-11",
+   "module": "成绩",
+   "ck": "C05",
+   "biz": "",
+   "title": "同一选课记录重复录入正考成绩",
+   "expected": "同一修读的正考成绩记录唯一，第二条被拒绝",
+   "actual": "选课记录号与成绩标记构成唯一键 ｜ 1062 Duplicate entry '1-1' for key 'grade_record.GRADE_RECORD_UK1'",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-12",
+   "module": "成绩",
+   "ck": "C21",
+   "biz": "",
+   "title": "改写已发布成绩的身份列",
+   "expected": "触发器拒绝修改选课记录号，已发布成绩不可换行",
+   "actual": "已发布成绩的身份列被触发器锁定 ｜ 1644 TRG: 已发布成绩的身份列不可改写",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-13",
+   "module": "成绩",
+   "ck": "C20",
+   "biz": "",
+   "title": "审批人审批本人提交的单据",
+   "expected": "被拒绝，审批人与申请人不得为同一人",
+   "actual": "申请人 T002 与审批人相同 ｜ 1644 SP_APPROVE: 审批人不得审批本人提交的单据",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-14",
+   "module": "成绩",
+   "ck": "C20",
+   "biz": "",
+   "title": "修改审批记录",
+   "expected": "触发器拒绝更新，审批记录只可追加",
+   "actual": "审批留痕不允许改写 ｜ 1644 TRG: 审批记录只可追加，不允许修改",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-15",
+   "module": "成绩",
+   "ck": "C21",
+   "biz": "成绩-教师改分",
+   "title": "教师给自己承担的某门课程中的某个学生修改成绩",
+   "expected": "终审通过后总评由 58.0 改为 62.0，并记录生效时间",
+   "actual": "实测 62.0/1 ｜ 改分申请单与审批单联动，总评更新且记生效时间",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-16",
+   "module": "成绩",
+   "ck": "C12",
+   "biz": "成绩-教师改分",
+   "title": "同一张审批单重复终审",
+   "expected": "单据已办结，第二次审批被拒绝",
+   "actual": "状态已是通过，不能再审 ｜ 1644 SP_APPROVE: 该审批单已办结，不能重复审批",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-17",
+   "module": "成绩",
+   "ck": "C14",
+   "biz": "成绩-改分事务失败",
+   "title": "成绩修改事务在第三步失败时整笔回滚",
+   "expected": "申请单与成绩修改都不落库，数据库回到操作前状态",
+   "actual": "实测 1/0/95.0 ｜ 第三步被拒绝，回滚后既没有改分申请，也没有改动成绩",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-18",
+   "module": "成绩",
+   "ck": "C17",
+   "biz": "",
+   "title": "成绩明细缺项时整班提交",
+   "expected": "被拒绝，缺项不允许提交",
+   "actual": "周敏的期末明细为空，禁止提交 ｜ 1644 SP_SUBMIT: 成绩明细缺项或成绩项不属于本班",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-19",
+   "module": "成绩",
+   "ck": "C17",
+   "biz": "",
+   "title": "成绩项权重合计不等于 10000 基点时提交",
+   "expected": "被拒绝，权重校验不通过",
+   "actual": "总评项权重被改为 6000 基点 ｜ 1644 SP_SUBMIT: 成绩项权重合计不等于 10000 基点",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-20",
+   "module": "成绩",
+   "ck": "C14",
+   "biz": "",
+   "title": "整班提交、两级审批后发布成绩",
+   "expected": "登分状态变为已提交，两级审批通过后写入发布时间",
+   "actual": "实测 8/3/8 ｜ 8 条成绩全部已提交并发布",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-21",
+   "module": "成绩",
+   "ck": "C14",
+   "biz": "",
+   "title": "未经审核直接发布成绩",
+   "expected": "被拒绝，没有通过的审核单不能发布",
+   "actual": "该教学班没有通过的审核单 ｜ 1644 SP_PUBLISH: 该教学班成绩尚未通过审核，不能发布",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-22",
+   "module": "成绩",
+   "ck": "C14",
+   "biz": "",
+   "title": "退回后更正重提",
+   "expected": "8 人回到已录，重提生成新单",
+   "actual": "实测 8/1/4 ｜ 整班可重提且保留原退回单",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-23",
+   "module": "成绩",
+   "ck": "C14",
+   "biz": "",
+   "title": "退回后仍尝试发布",
+   "expected": "本轮终审退回后拒绝发布",
+   "actual": "终审退回后禁止发布 ｜ 1644 SP_PUBLISH: 该教学班成绩尚未通过审核，不能发布",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "CJ-24",
+   "module": "成绩",
+   "ck": "C17",
+   "biz": "",
+   "title": "成绩取边界值 0、100 与越界值 −0.1、100.1",
+   "expected": "0 与 100 可以入库，−0.1 与 100.1 被 CHECK 拒绝",
+   "actual": "实测 00/11 ｜ 总评 0 与 100 可入库，−0.1 与 100.1 越界被拒绝",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "JS-01",
+   "module": "教室",
+   "ck": "C15",
+   "biz": "教室-借用",
+   "title": "借用一间教室举办讲座",
+   "expected": "借用写入一条占用，来源类型为借用；同一时段再借被拒绝",
+   "actual": "实测 0/1/3 ｜ 初审前后无占用，终审按原申请占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "JS-02",
+   "module": "教室",
+   "ck": "C15",
+   "biz": "教室-借用",
+   "title": "同一教室同一时段重复借用",
+   "expected": "被拒绝，时间资源冲突",
+   "actual": "该时段已被借用占用 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "JS-03",
+   "module": "教室",
+   "ck": "",
+   "biz": "教室-空闲查询",
+   "title": "查询某教室某一周的空闲时间",
+   "expected": "A101 在 2026-2027-1 周三只有 3-4 节被占，其余 10 个节次空闲",
+   "actual": "实测 82/1,2,5,6,7,8,9,10,11,12 ｜ 第 8 周全周空闲 82 节，逐项核对周三的空闲节次",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-01",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "学生账号直接写受控表",
+   "expected": "被拒绝，业务账号没有任何基表写权限",
+   "actual": "学生账号直接向 enrollment 插行：被拒绝（ERROR 1142 (42000) at line 1: INSERT command denied to user 'edu_stud…）",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-02",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "学生账号直接读受控基表",
+   "expected": "被拒绝，读也只能经视图",
+   "actual": "学生账号直接查成绩基表：被拒绝（ERROR 1142 (42000) at line 1: SELECT command denied to user 'edu_stud…）",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-03",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "过程执行权按角色分配：学生、教师、教务员各验一个方向",
+   "expected": "越权调用被拒，有权限的角色能进入业务校验",
+   "actual": "学生调发布过程被拒（ERROR 1370 (42000) at line 1: execute comman…），教务员能进入业务校验（ERROR 1644 (45000) at line 1: SP_PUBLISH: 该教…），教师调审批过程被拒（ERROR 1370 (42000) at line 1: execute comman…）",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-04",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "学生账号经视图读成绩单",
+   "expected": "可以读到，授权按角色放开视图",
+   "actual": "学生账号按本人身份查成绩单视图：返回 10 行",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-05",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "学生账号在成绩单视图里能否看到其他学生的记录",
+   "expected": "视图按本人裁剪，学生只能看到自己的成绩；未声明身份时一行不返回",
+   "actual": "学生账号按本人身份读到 1 名学生；未声明身份时返回 0 行，行级范围由视图按会话身份裁剪",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-06",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "院系岗账号在院系视图里能否看到其他学院的教学班",
+   "expected": "视图带本院系条件，院系岗只看本院系，教务处岗看全校",
+   "actual": "院系岗账号范围为 C01 时读到 15 个教学班，换成 C02 读到 0 个；教务处岗读全量 15 个，行级范围随会话身份变化",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-07",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "教师账号在教学班名单视图里能否看到其他教师的名单",
+   "expected": "视图按授课教师裁剪，教师只看到本人教学班的名单",
+   "actual": "教师账号以 T002 身份读到 1 名教师的名单，以 T004 身份读到 1 名；未声明身份时返回 0 行，名单按授课教师裁剪",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-08",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "只读报表账号能查不能写",
+   "expected": "可查视图，无写权限也不可调过程",
+   "actual": "只读报表账号查视图成功（0 行），删修读被拒、调选课过程被拒（ERROR 1370 (42000) at line 1: execute command denied to use…）",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-09",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "操作日志是否由写入口自动留痕",
+   "expected": "写入口在执行成功时写入操作日志，可追溯到人、对象与时间",
+   "actual": "教务员登记占用后日志新增 1 条，事件「占用登记」、操作人 A001，留痕由写入口自动写入",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-10",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "证件号是否明文入库（表结构核对）",
+   "expected": "只存哈希，结构上没有明文列",
+   "actual": "学生表与证件号相关的列只有 id_card_hash，明文证件号在结构上不存在",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-11",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "未完成评教时视图是否遮蔽分数",
+   "expected": "分数与绩点不返回，列级遮蔽在视图内",
+   "actual": "评教未完成但已有成绩记录的行 1 条，其中返回非空分数的 0 条；评教已完成的行返回分数的 5 条，列级遮蔽在视图内成立",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-12",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "教师查实际考生与指标汇总",
+   "expected": "本班 7 人、他班 0 人、5 项得分，原始答案拒绝访问",
+   "actual": "本班 7 人，他班 0 人，本人 5 项指标实际返回 5 项，原始答案被拒绝",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "QX-13",
+   "module": "权限",
+   "ck": "",
+   "biz": "非功能-安全与权限",
+   "title": "学生账号查询个人考表",
+   "expected": "正常 2 场、已获准缓考者仅 1 场",
+   "actual": "正常应考 EX20260101,EX20260102，获准缓考 EX20260102",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "BS-01",
+   "module": "毕设",
+   "ck": "C28",
+   "biz": "毕设-学生选题",
+   "title": "学生选择毕设题目",
+   "expected": "选题申请写入，状态为待审；学籍非在读的学生被拒绝选题",
+   "actual": "实测 1/1/T001 ｜ 申请已写入且指向导师陈立群的题目",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "BS-02",
+   "module": "毕设",
+   "ck": "",
+   "biz": "毕设-教师出题",
+   "title": "教师出毕设题目",
+   "expected": "题目落库，导师为出题教师，容量为 3 时可被查询",
+   "actual": "实测 1/T001/3 ｜ 题目已发布，导师与容量正确",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "BS-03",
+   "module": "毕设",
+   "ck": "C17",
+   "biz": "毕设-教师出题",
+   "title": "出题时把容量填成 0",
+   "expected": "被 CHECK 约束拒绝，容量必须大于 0",
+   "actual": "容量 0 不符合 CHECK ｜ 3819 Check constraint 'CK_THESIS_TOPIC_CAPACITY' is violated.",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "BS-04",
+   "module": "毕设",
+   "ck": "",
+   "biz": "毕设-未选题名单",
+   "title": "教务员查询还未选择毕设题目的学生名单",
+   "expected": "2023 级 8 人中 3 人尚未形成毕设任务",
+   "actual": "实测 3/S2023006,S2023007,S2023008 ｜ 三人未选题",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "BS-05",
+   "module": "毕设",
+   "ck": "",
+   "biz": "毕设-毕设90分以上",
+   "title": "教务员统计毕设成绩 90 分以上的学生名单",
+   "expected": "按已发布成绩统计，共 2 人：张伟 92 分、李娜 95 分",
+   "actual": "实测 2/S2023001,S2023003 ｜ 两人优秀，未发布的不计入",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "BS-06",
+   "module": "毕设",
+   "ck": "C21",
+   "biz": "毕设-学生选题",
+   "title": "覆盖已审通过的阶段提交文件",
+   "expected": "触发器拒绝改写文件名与校验值",
+   "actual": "该阶段提交已审通过 ｜ 1644 TRG: 已审阶段提交的文件不得覆盖，需重新提交",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-01",
+   "module": "约束边界",
+   "ck": "C01",
+   "biz": "",
+   "title": "插入一个已存在的学院代码",
+   "expected": "主键冲突，业务码唯一",
+   "actual": "学院代码是主键 ｜ 1062 Duplicate entry 'C01' for key 'college.PRIMARY'",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-02",
+   "module": "约束边界",
+   "ck": "C02",
+   "biz": "",
+   "title": "两个学生用同一个证件号哈希",
+   "expected": "唯一约束拒绝，证件号哈希不可重复",
+   "actual": "复用张伟的证件号哈希 ｜ 1062 Duplicate entry '17c46ad30dd296cc42ea1c78056ab33804f16bf7316cbbca3fbd75a57f3f0379' for key 'student.STUDENT_UK1'",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-03",
+   "module": "约束边界",
+   "ck": "C03",
+   "biz": "",
+   "title": "给已有学籍的学生再插一条学籍",
+   "expected": "主键冲突，一人只有一条当前学籍",
+   "actual": "学号已是学籍表主键 ｜ 1062 Duplicate entry 'S2023001' for key 'student_status.PRIMARY'",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-04",
+   "module": "约束边界",
+   "ck": "C04",
+   "biz": "",
+   "title": "同一教师同一生效日期重复登记职称",
+   "expected": "复合主键冲突",
+   "actual": "工号加生效日期是主键 ｜ 1062 Duplicate entry 'T002-2018-09-01' for key 'title_change.PRIMARY'",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-05",
+   "module": "约束边界",
+   "ck": "C06",
+   "biz": "",
+   "title": "专业挂到一个不存在的学院",
+   "expected": "外键拒绝",
+   "actual": "学院代码 C99 不存在 ｜ 1452 Cannot add or update a child row: a foreign key constraint fails (`edu_system`.`major`, CONSTRAINT `FK_MAJOR_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `c",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-06",
+   "module": "约束边界",
+   "ck": "C08",
+   "biz": "",
+   "title": "检查班级表是否冗余存了学院、学生表是否冗余存了学籍状态",
+   "expected": "两张表都没有这些列，学院经专业传递、学籍状态在学籍表",
+   "actual": "实测 0 ｜ 冗余列在结构上不存在",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-07",
+   "module": "约束边界",
+   "ck": "C09",
+   "biz": "",
+   "title": "删除一张已被业务单引用的审批单",
+   "expected": "外键 RESTRICT 拒绝删除",
+   "actual": "缓考单与审批记录都引用了它 ｜ 1451 Cannot delete or update a parent row: a foreign key constraint fails (`edu_system`.`approval_step`, CONSTRAINT `FK_APPROVAL_STEP_APPROVAL` FOREIGN KEY (`approva",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-08",
+   "module": "约束边界",
+   "ck": "C10",
+   "biz": "",
+   "title": "把教学班状态改成一个不存在的值",
+   "expected": "CHECK 拒绝，状态值域受控",
+   "actual": "状态只允许 1 到 6 ｜ 3819 Check constraint 'CK_TEACHING_CLASS_STATUS' is violated.",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-09",
+   "module": "约束边界",
+   "ck": "C11",
+   "biz": "",
+   "title": "把选课状态改成一个不存在的值",
+   "expected": "CHECK 拒绝，选课状态只有已选与已退选",
+   "actual": "选课状态只允许 1 与 2 ｜ 3819 Check constraint 'CK_ENROLLMENT_STATUS' is violated.",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-10",
+   "module": "约束边界",
+   "ck": "C13",
+   "biz": "",
+   "title": "检查异动状态机是否由数据表达",
+   "expected": "change_rule 表里登记了每类异动允许的起止状态，新增类别不改代码",
+   "actual": "实测 CT01:1>2,CT02:2>1 ｜ 休学与复学的迁移方向正确",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-11",
+   "module": "约束边界",
+   "ck": "C19",
+   "biz": "",
+   "title": "对同一个成绩项同时发起两条查卷申请",
+   "expected": "第二条被拒绝，同一查卷目标至多一条在办申请",
+   "actual": "第一条在办时，第二条查卷申请被触发器拒绝 ｜ 1644 TRG: 同一成绩项已有在办的查卷申请，至多一项进行中",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-12",
+   "module": "约束边界",
+   "ck": "C23",
+   "biz": "",
+   "title": "毕业资格核算逐人校验",
+   "expected": "成绩不完整时跳过。补全后 8 人要求学分均为 160，已获学分不足，逐人判为不毕业",
+   "actual": "实测 0/8/160.0/160.0/8/17.0,13.0,20.0,20.0,17.0,13.0,18.0,20.0 ｜ 待核入库数、结论数、最低与最高要求、正确结论数、逐人实得学分",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-13",
+   "module": "约束边界",
+   "ck": "C26",
+   "biz": "",
+   "title": "给成绩记录打上缓考标记但不挂缓考申请",
+   "expected": "被拒绝，缓考标记须有获准的缓考申请作依据",
+   "actual": "没有获准的缓考申请，缓考标记被触发器拒绝 ｜ 1644 TRG: 缓考标记须有获准的缓考申请，不得单独落库",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-14",
+   "module": "约束边界",
+   "ck": "C15",
+   "biz": "",
+   "title": "时间片占用的节次取 0、15 与边界值 1、14",
+   "expected": "0 与 15 被 CHECK 拒绝，1 与 14 可以入库",
+   "actual": "实测 11/0 ｜ 起始节 0 与 15 越界被拒绝，边界 1 与 14 均可入库",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-15",
+   "module": "约束边界",
+   "ck": "C15",
+   "biz": "",
+   "title": "时间片占用的周次取 0、27 与边界值 1、26",
+   "expected": "0 与 27 被 CHECK 拒绝，1 与 26 可以入库",
+   "actual": "实测 11/0 ｜ 周次 0 与 27 越界被拒绝，1 到 26 是合法边界区间",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-16",
+   "module": "约束边界",
+   "ck": "C15",
+   "biz": "",
+   "title": "节次区间：相邻不算冲突、部分重叠算冲突、先校验区间合法性",
+   "expected": "1-2 与 3-4 可以共存，2-3 与 1-2 冲突，结束节小于起始节被 CHECK 拒绝",
+   "actual": "实测 1001 ｜ 结束节小于起始节被拒绝，相邻 3-4 可入库，2-3 与 1-2 相交被拒",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-17",
+   "module": "约束边界",
+   "ck": "C15",
+   "biz": "",
+   "title": "星期取 0、8 与边界值 1、7",
+   "expected": "0 与 8 被 CHECK 拒绝，1 与 7 可以入库",
+   "actual": "实测 11/0 ｜ 星期 0 与 8 越界被拒绝，边界 1 与 7 均可入库",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YS-18",
+   "module": "约束边界",
+   "ck": "C15",
+   "biz": "",
+   "title": "单双周：单周与双周相交可共存，全周与单双周相交都冲突；周次不相交的两次登记可以并存",
+   "expected": "节次区间相交时，单双周互斥的两次占用允许并存，周型为全周的第三次被挡住；周次区间不相交的登记各有各的主键，可以并存；与已有行完全同区间的重复登记被拒绝",
+   "actual": "实测 00101 ｜ 单周 1-2 入库、双周 2-3 与它节次相交仍可入库、全周 3-4 与双周那行相交被拒；周次 17-18 与 1-16 不相交，可以并存；同为 1-16 全周 1-2 的重复登记被拒",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-01",
+   "module": "综合验收",
+   "ck": "C16",
+   "biz": "考试-安排考试",
+   "title": "少配一个名额",
+   "expected": "合计 119，拒绝发布",
+   "actual": "按实际应考集核对总数 ｜ 1644 SP_EXAM: 分室人数合计与应考名单不符",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-02",
+   "module": "综合验收",
+   "ck": "C16",
+   "biz": "考试-安排考试",
+   "title": "两班 120 人按学号分两室",
+   "expected": "各 60 人，120 个不同学号，125 条占用",
+   "actual": "实测 120/60/60/125 ｜ 核对考生集合与三类资源",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-03",
+   "module": "综合验收",
+   "ck": "",
+   "biz": "考试-学生考表",
+   "title": "第二室首位考生查本人考场",
+   "expected": "只返回 A103",
+   "actual": "实测 A103 ｜ 按分配结果定位个人考场",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-04",
+   "module": "综合验收",
+   "ck": "",
+   "biz": "考试-考试学生名单",
+   "title": "合场后任课教师仅查本人班级",
+   "expected": "本班 60 人，首尾学号正确",
+   "actual": "实测 60/TEST001/TEST060 ｜ 按教学班裁剪名单",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-05",
+   "module": "综合验收",
+   "ck": "C26",
+   "biz": "考试-缓考名单",
+   "title": "分别核对补考与获准缓考",
+   "expected": "补考仅修读 6，缓考仅修读 2 并绑定获准申请",
+   "actual": "实测 R2-D:2:DF2026001,R2-M:6:- ｜ 补缓考名单及审批来源",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-06",
+   "module": "综合验收",
+   "ck": "C26",
+   "biz": "",
+   "title": "其他学生补考录分",
+   "expected": "没有个人分配即拒绝",
+   "actual": "不能把正考通过者补录进名单 ｜ 1644 SP_EXAM_GRADE: 场次、教师、修读或得分不符",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-07",
+   "module": "综合验收",
+   "ck": "C27",
+   "biz": "成绩-查学生某课成绩",
+   "title": "正考 58，补考 76",
+   "expected": "终审前隐藏补考，终审后保留正考，计入补考 76",
+   "actual": "实测 0/正考:58.0:0,补考:76.0:1 ｜ 最高成绩与考试来源绑定",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-08",
+   "module": "综合验收",
+   "ck": "C26",
+   "biz": "",
+   "title": "缓考分数与获准申请可追溯",
+   "expected": "真实考试及获准缓考单相符",
+   "actual": "实测 R2-D/DF2026001/82.0 ｜ 缓考证据链",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-09",
+   "module": "综合验收",
+   "ck": "C19",
+   "biz": "评教-学生评分",
+   "title": "合讲只评一人",
+   "expected": "缺另一名教师的必答项",
+   "actual": "漏评时拒绝 ｜ 1644 SP_REVIEW: 请一次提交所有教师的必答题，每题限一份答案",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-10",
+   "module": "综合验收",
+   "ck": "C22",
+   "biz": "评教-学生评分",
+   "title": "最后一位教师评分越界",
+   "expected": "整次提交撤销",
+   "actual": "后半段失败也撤销前半段 ｜ 1644 TRG: 评教得分超出该指标声明的分制",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-11",
+   "module": "综合验收",
+   "ck": "C19",
+   "biz": "评教-学生评分",
+   "title": "同一修读重复提交",
+   "expected": "已评后拒绝",
+   "actual": "一门课仅提交一次 ｜ 1644 SP_REVIEW: 本课已评",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-12",
+   "module": "综合验收",
+   "ck": "C29",
+   "biz": "评教-学生评分",
+   "title": "匿名答卷、评分与完成标记",
+   "expected": "失败残留 0，四张答卷，两条完成，逐师均分 5 与 2",
+   "actual": "实测 0/4/2/T001:5.0,T006:2.0 ｜ 各教师得分独立",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-13",
+   "module": "综合验收",
+   "ck": "C22",
+   "biz": "评教-课程详细结果",
+   "title": "合讲教师只能看到本人得分",
+   "expected": "仅返回 2.00",
+   "actual": "实测 2.00 ｜ 不展示另一位教师的分数",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-14",
+   "module": "综合验收",
+   "ck": "C15",
+   "biz": "课程-教师调课",
+   "title": "第 8 周单次调课并换教师",
+   "expected": "原段拆为 1～7、9～16 周，新课仅第 8 周",
+   "actual": "实测 1-7:3:101:T006,8-8:6:103:T001,9-16:3:101:T006 ｜ 原时段与目标时段均按批准范围保存",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-15",
+   "module": "综合验收",
+   "ck": "C15",
+   "biz": "课程-教师调课",
+   "title": "课表同步",
+   "expected": "五名学生新时段有效，原时段只有当周释放",
+   "actual": "实测 15/5/0 ｜ 学生三段占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-16",
+   "module": "综合验收",
+   "ck": "C12",
+   "biz": "课程-教师调课",
+   "title": "重复办理原单",
+   "expected": "禁止重复生效",
+   "actual": "已处理单据保持原结果 ｜ 1644 SP_SHIFT: 仅审批通过且未生效的单据可办理",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-17",
+   "module": "综合验收",
+   "ck": "C15",
+   "biz": "课程-教师调课",
+   "title": "单周部分区间改双周",
+   "expected": "保留周四全段，三个周六和五次周二",
+   "actual": "实测 1/3/5 ｜ 按实际周计数",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-18",
+   "module": "综合验收",
+   "ck": "C15",
+   "biz": "教室-借用",
+   "title": "申请后房间被占",
+   "expected": "终审复验发现冲突",
+   "actual": "终审失败回滚 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-19",
+   "module": "综合验收",
+   "ck": "C12",
+   "biz": "教室-借用",
+   "title": "冲突后审批与时段",
+   "expected": "单据留在终审，仅一条初审轨迹",
+   "actual": "实测 2/1 ｜ 审批和占用同成同败",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-20",
+   "module": "综合验收",
+   "ck": "C23",
+   "biz": "",
+   "title": "任务和课程同时出现",
+   "expected": "20 加 8 恰好达标，独立毕设只计一次",
+   "actual": "实测 28.0/毕业 ｜ 同一成果去重",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-21",
+   "module": "综合验收",
+   "ck": "C23",
+   "biz": "",
+   "title": "毕设不合格和缺结果",
+   "expected": "已发布 59 分不毕业，缺任务待核",
+   "actual": "实测 20.0/不毕业/0 ｜ 区分未发布与不及格",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-22",
+   "module": "综合验收",
+   "ck": "C27",
+   "biz": "",
+   "title": "普通课程有同名成绩，毕设尚未发布",
+   "expected": "不得替代独立毕设结论",
+   "actual": "实测 0 ｜ 未发布毕设列入待核",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-23",
+   "module": "综合验收",
+   "ck": "C15",
+   "biz": "考试-安排考试",
+   "title": "合场考试第一室安排副监考",
+   "expected": "副监考仅查到本人负责的第一室",
+   "actual": "实测 1/2 ｜ 副监考参与占用，工号与考场对应",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-24",
+   "module": "综合验收",
+   "ck": "C27",
+   "biz": "",
+   "title": "正考和补考均为 58",
+   "expected": "均未达标，保留两次记录，计入较早发布的正考",
+   "actual": "实测 2/正考/0 ｜ 同分决胜与学分达标分别核验",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-25",
+   "module": "综合验收",
+   "ck": "C27",
+   "biz": "成绩-成绩分布",
+   "title": "教师查询补考发布后的名单与分布",
+   "expected": "教师名单注明补考 76，中等两人，不及格零人",
+   "actual": "实测 补考/76.0/2/0 ｜ 按本次修读取一条有效实分",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-26",
+   "module": "综合验收",
+   "ck": "",
+   "biz": "课程-学生选课",
+   "title": "教学班仅限其他专业",
+   "expected": "拒绝跨专业选课",
+   "actual": "按当前学籍判定 ｜ 1644 SP_ENROLL: 专业不在限选范围",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-27",
+   "module": "综合验收",
+   "ck": "",
+   "biz": "课程-学生选课",
+   "title": "限选名单增加该生当前专业",
+   "expected": "成功修读且只占一个名额",
+   "actual": "实测 1/S2024002 ｜ 核对修读和教学班人数",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-28",
+   "module": "综合验收",
+   "ck": "C23",
+   "biz": "",
+   "title": "培养方案把毕设归入必修类别",
+   "expected": "任务满足必修门槛，总学分仍为 28",
+   "actual": "实测 28.0/毕业 ｜ 类别与总学分共用认定结果",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "YH-29",
+   "module": "综合验收",
+   "ck": "C26",
+   "biz": "",
+   "title": "补考结束前一秒提交实分",
+   "expected": "当场尚未结束，拒绝录分",
+   "actual": "按末节下课时刻判断 ｜ 1644 SP_EXAM_GRADE: 场次、教师、修读或得分不符",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-01",
+   "module": "考试",
+   "ck": "C16",
+   "biz": "考试-安排考试",
+   "title": "给某学期的一门课程安排考试",
+   "expected": "考场与监考写入，考试状态转为已发布，教室、监考教师各一条及 8 位学生占用",
+   "actual": "实测 2/1/1/10 ｜ 一场一室、一名监考、八名学生",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-02",
+   "module": "考试",
+   "ck": "C15",
+   "biz": "考试-安排考试",
+   "title": "同一时段把另一场考试排进已被占用的教室",
+   "expected": "被拒绝，考场时间冲突",
+   "actual": "B201 在同一日期同一节次已被 EXTEST01 占用 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-03",
+   "module": "考试",
+   "ck": "C15",
+   "biz": "考试-安排考试",
+   "title": "考场空闲但监考教师在同一时段已有监考",
+   "expected": "被拒绝，监考教师冲突",
+   "actual": "周海涛同一时段已在 B201 监考 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-04",
+   "module": "考试",
+   "ck": "C16",
+   "biz": "考试-安排考试",
+   "title": "把 8 人的考试排进 5 座的教室",
+   "expected": "被拒绝，考场容量不足",
+   "actual": "A104 只有 5 个座位 ｜ 1644 SP_EXAM: 考场容量不足或场地、监考信息不合法",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-05",
+   "module": "考试",
+   "ck": "",
+   "biz": "考试-排考事务失败",
+   "title": "排考在第二步失败时整笔回滚",
+   "expected": "考场占用不落库，考试仍是草稿状态",
+   "actual": "实测 1/0/0/1 ｜ 监考教师冲突导致排考失败，回滚后无占用与考场残留，考试仍为草稿",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-06",
+   "module": "考试",
+   "ck": "",
+   "biz": "考试-学生考表",
+   "title": "学生查询某个学期的个人考表",
+   "expected": "张伟 2025-2026-1 有 2 场考试，日期分别为 1 月 5 日与 1 月 7 日",
+   "actual": "实测 2/01-05,01-07 ｜ 两场考试，与所选课程对应",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-07",
+   "module": "考试",
+   "ck": "",
+   "biz": "考试-教师考表",
+   "title": "教师查询某个学期个人教授课程的考表",
+   "expected": "王慧敏 2025-2026-1 教两门课，只有数据库一门安排考试，因此考表 1 场",
+   "actual": "实测 1/1 ｜ 两门课中只有一门有考试",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-08",
+   "module": "考试",
+   "ck": "",
+   "biz": "考试-考试学生名单",
+   "title": "教师查询自己某学期某门课程的考试学生名单",
+   "expected": "在册 8 人，1 人获准缓考，原考场 7 人",
+   "actual": "实测 S2023001,S2023003,S2023004,S2023005,S2023006,S2023007,S2023008 ｜ 按本人教学班逐人核对考试名单",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-09",
+   "module": "考试",
+   "ck": "",
+   "biz": "考试-缓考名单",
+   "title": "教务员查询某个学期的所有缓考名单",
+   "expected": "2025-2026-1 有 1 条缓考申请，挂已通过的审批单",
+   "actual": "实测 1/AP202601000002/3 ｜ 一条缓考且审批已通过",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KS-10",
+   "module": "考试",
+   "ck": "C07",
+   "biz": "",
+   "title": "缓考申请挂一个不存在的审批单",
+   "expected": "被外键拒绝",
+   "actual": "审批单号不存在 ｜ 1452 Cannot add or update a child row: a foreign key constraint fails (`edu_system`.`exam_deferral`, CONSTRAINT `FK_EXAM_DEFERRAL_APPROVAL` FOREIGN KEY (`approval_no",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-01",
+   "module": "评教",
+   "ck": "",
+   "biz": "评教-发起评教",
+   "title": "教务员发起一次评教任务，设置起止时间并发布题目",
+   "expected": "新批次 5 道题目，权重合计 100",
+   "actual": "实测 5/100.0/2 ｜ 5 道题、权重合计 100、批次已开放",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-02",
+   "module": "评教",
+   "ck": "",
+   "biz": "评教-课程详细结果",
+   "title": "教师查询某一门课程的详细评教结果",
+   "expected": "软件工程课程返回 5 个指标项，每项由 8 份答卷平均",
+   "actual": "实测 8:4.20,8:4.30,8:4.40,8:4.50,8:4.60 ｜ 每题 8 份且按题号核对均值",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-03",
+   "module": "评教",
+   "ck": "",
+   "biz": "评教-教师学期结果",
+   "title": "教师查询自己某学期教授所有课程的综合得分",
+   "expected": "王慧敏 2025-2026-2 只有 1 门课，综合得分为 4.40",
+   "actual": "实测 C0006:4.40 ｜ 按教师本人可见范围核对课程号及加权综合得分",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-04",
+   "module": "评教",
+   "ck": "",
+   "biz": "评教-后10%名单",
+   "title": "教务员查询某学期评教成绩后 10% 的教师",
+   "expected": "2025-2026-2 共 4 名教师，后 10% 取 1 人，为周海涛",
+   "actual": "实测 T006 ｜ 按工号汇总后取人数向上取整的末 10%，同分按工号排序",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-05",
+   "module": "评教",
+   "ck": "C29",
+   "biz": "评教-学生评分",
+   "title": "学生为单教师教学班提交课程评分",
+   "expected": "答卷写入 5 条，修读行的评教状态由应评转已评并记时间",
+   "actual": "实测 5/2 ｜ 1 份答卷 5 条答案，评教状态转为已评",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-06",
+   "module": "评教",
+   "ck": "C22",
+   "biz": "评教-学生评分",
+   "title": "检查评教结果表里是否存了身份信息",
+   "expected": "review_answer 只有答卷号与指标代码，没有学号列与选课记录列",
+   "actual": "实测 0 ｜ 匿名性由表结构保证，不靠查询时过滤",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-07",
+   "module": "评教",
+   "ck": "C17",
+   "biz": "评教-学生评分",
+   "title": "提交一个超出题目 1-5 分制的评分",
+   "expected": "被拒绝，得分须落在该指标声明的分制内",
+   "actual": "1～5 分题不接受 9 分 ｜ 1644 TRG: 评教得分超出该指标声明的分制",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "PJ-08",
+   "module": "评教",
+   "ck": "C17",
+   "biz": "评教-学生评分",
+   "title": "提交 101 分的评分",
+   "expected": "由指标分制校验拒绝",
+   "actual": "1～5 分题不接受 101 分 ｜ 1644 TRG: 评教得分超出该指标声明的分制",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-01",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-学生课表",
+   "title": "查询某个学生某学期课表",
+   "expected": "张伟 2026-2027-1 有 2 条修读，其中人工智能导论落在周三 3-4 节",
+   "actual": "实测 2/3-3-4 ｜ 两条修读，一条已排课落在周三 3-4 节",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-02",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-教师课表",
+   "title": "查询某个教师某学期课表",
+   "expected": "周海涛 2026-2027-1 教 1 个教学班，周三 3-4 节，在 A-101",
+   "actual": "实测 1/3-3-A-101 ｜ 一个教学班，课时与教室正确",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-03",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-班级课表",
+   "title": "查询某个班级某一学期课表",
+   "expected": "计科2301 在 2026-2027-1 有 2 门课：周三 3-4 与周四 1-2",
+   "actual": "实测 C1003:3-3,C2002:4-1 ｜ 两门课的时间格位正确",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-04",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-教室课表",
+   "title": "查询某个教室某一学期课表",
+   "expected": "A101 在 2026-2027-1 只有 1 条占用，周三 3-4 节",
+   "actual": "实测 1/3-3/1 ｜ 只有一条有效占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-05",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-选修课名单",
+   "title": "教师查询自己开设的某一门选修课有哪些学生选修",
+   "expected": "周海涛的人工智能导论（C1003）有 5 名学生选修",
+   "actual": "实测 5/5 ｜ 名单按授课教师裁剪，5 人无重复",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-06",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-开课情况统计",
+   "title": "教务员统计本学期所有课程的开课情况",
+   "expected": "2026-2027-1 共 7 个教学班，其中 3 个尚未排课，全部归属计算机学院",
+   "actual": "实测 7/3/1/C01 ｜ 7 个教学班、3 个待排课、1 个开课学院",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-07",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-排课",
+   "title": "教务员为某一门课程排课",
+   "expected": "计算机网络排到 A102 周二 1-2 节后，教学班转为已排课，教室、教师、班级三类占用各写一条",
+   "actual": "实测 2/0/3 ｜ 状态转已排课，三类资源占用齐备",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-08",
+   "module": "课程",
+   "ck": "C15",
+   "biz": "课程-排课冲突",
+   "title": "同一时间把另一个教学班排进已被占用的教室",
+   "expected": "被拒绝，提示时间资源冲突",
+   "actual": "A101 周三 3-4 已被 OP2610001 占用 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-09",
+   "module": "课程",
+   "ck": "C15",
+   "biz": "课程-排课冲突",
+   "title": "教室空闲但授课教师在同一时段已有课",
+   "expected": "被拒绝，教师资源冲突在教室占用之后被拦下",
+   "actual": "实测 1/1/0 ｜ 陈立群周三 3-4 已在 A102 上课，排课在教师这一步被拦下；失败前教室占用已写入，回滚后无残留",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-10",
+   "module": "课程",
+   "ck": "C15",
+   "biz": "课程-排课冲突",
+   "title": "教室与教师都空闲，但学生班级在同一时段已有课",
+   "expected": "被拒绝，班级资源冲突",
+   "actual": "计科2301 周三 3-4 已有人工智能导论 ｜ 1644 SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-11",
+   "module": "课程",
+   "ck": "C16",
+   "biz": "课程-排课冲突",
+   "title": "把 6 人的教学班排进 5 座的小教室",
+   "expected": "被拒绝，教室容量不足",
+   "actual": "A104 只有 5 个座位，教学班已选 6 人 ｜ 1644 SP_SCHEDULE: 教室容量不足，无法覆盖开放名额与排课人数",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-12",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-排课冲突",
+   "title": "把课排进维修中的教室与不允许排课的报告厅",
+   "expected": "两处都被拒绝，教室状态与教室类型都参与判定",
+   "actual": "实测 11 ｜ A105 维修中、B301 是不可排课的报告厅，两处都被拒绝",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-13",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-排课事务失败",
+   "title": "排课过程中第二步失败时整笔回滚",
+   "expected": "教室占用不落库，教学班仍是待排课",
+   "actual": "实测 1/0/1 ｜ 排课在教师冲突处失败，无占用残留，教学班仍为待排课",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-14",
+   "module": "课程",
+   "ck": "C16",
+   "biz": "课程-学生选课",
+   "title": "选一门已选满的选修课",
+   "expected": "被拒绝，已选人数已达容量上限",
+   "actual": "人工智能导论 A 班 5 个名额已满 ｜ 1644 SP_ENROLL: 教学班已满，超出选课容量",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-15",
+   "module": "课程",
+   "ck": "C16",
+   "biz": "课程-学生选课",
+   "title": "选一门尚有余量的选修课",
+   "expected": "选课记录写入、已选人数加一、该生时间片占用复制一条",
+   "actual": "实测 1/1/1 ｜ 名额、修读记录、学生占用三者同步",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-16",
+   "module": "课程",
+   "ck": "C18",
+   "biz": "课程-学生选课",
+   "title": "同一学期重复修读同一门课程",
+   "expected": "被拒绝，一人一学期一门课至多一条有效修读",
+   "actual": "张伟本学期已修人工智能导论，不允许再选 B 班 ｜ 1644 SP_ENROLL: 本学期已修读该课程，重修请另走重修入口",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-17",
+   "module": "课程",
+   "ck": "C24",
+   "biz": "课程-学生选课",
+   "title": "学籍状态非在读的学生选课",
+   "expected": "被拒绝，休学学生不得选课",
+   "actual": "该生学籍已置为休学 ｜ 1644 SP_ENROLL: 学籍非在读，不得选课",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-18",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-学生选课",
+   "title": "未修完先修课就选后续课程",
+   "expected": "被拒绝，先修要求不满足",
+   "actual": "数据结构要求先修程序设计基础且成绩不低于 60，该生尚无该课成绩 ｜ 1644 SP_ENROLL: 未满足该课程的先修要求",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-19",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-学生选课",
+   "title": "选一门与本学期已选课程时间冲突的课",
+   "expected": "被拒绝，学生时间片冲突",
+   "actual": "孙浩已在周三 3-4 有人工智能导论 ｜ 1644 SP_ENROLL: 与本学期已选课程时间冲突",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-20",
+   "module": "课程",
+   "ck": "C11",
+   "biz": "课程-学生选课",
+   "title": "学生在退选截止前退掉一门课，随后又选回同一门课",
+   "expected": "退选后选课记录转已退选、已选人数减一、学生占用作废；再选回时不撞已作废的占用行",
+   "actual": "实测 0/2/0|0/1/1 ｜ 退选后名额退回、状态已退选、占用作废；再选成功，占用行复用已作废的那一条",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-21",
+   "module": "课程",
+   "ck": "C12",
+   "biz": "课程-教师调课",
+   "title": "教师申请调课，两级审批通过后生效",
+   "expected": "原周一 3-4 的教室、教师、班级与学生占用全部作废，改为周四 3-4 在 A103",
+   "actual": "实测 1/1/1/8/11/0 ｜ 教室、教师、班级各 1 条加 8 名学生，共 11 条全部搬到周四 3-4，周一无残留",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-22",
+   "module": "课程",
+   "ck": "C12",
+   "biz": "课程-教师调课",
+   "title": "调课审批尚未通过，就先改课表",
+   "expected": "被拒绝，调课须在审批通过后生效",
+   "actual": "该调课单仍是待审状态 ｜ 1644 SP_SHIFT: 仅审批通过且未生效的单据可办理",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-23",
+   "module": "课程",
+   "ck": "",
+   "biz": "课程-调课统计",
+   "title": "教务员统计某学院所有教师在某学期的调课情况",
+   "expected": "2025-2026-2 计算机学院共 1 张调课单，已通过",
+   "actual": "实测 T001:0,T002:0,T003:0,T004:1,T006:0,T007:0 ｜ 教师所属学院逐人核对已通过调课，含零次",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-24",
+   "module": "课程",
+   "ck": "C25",
+   "biz": "课程-排课冲突",
+   "title": "派一个没有该课程授课资格的教师去排课",
+   "expected": "被拒绝，先校验授课资格，未进入占用登记",
+   "actual": "孙雅琴没有计算机网络（C0005）的授课资格 ｜ 1644 SP_SCHEDULE: 该教师不具备本课程的授课资格",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-25",
+   "module": "课程",
+   "ck": "C12",
+   "biz": "课程-调课申请",
+   "title": "教师选新时段提交调课申请：写调课单与待审审批单，提交时只做预检",
+   "expected": "调课单记下目标周次与节次，审批单停在待审，原占用一行不动",
+   "actual": "实测 1/6/1/1/8 ｜ 调课单记目标星期与起始节，审批单待审，原占用仍是 8 行",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "KC-26",
+   "module": "课程",
+   "ck": "C12",
+   "biz": "课程-停课生效",
+   "title": "停课申请两级通过后生效：只作废占用，不登记新时段，教学班置停课",
+   "expected": "该教学班的 5 条有效占用全部作废，教学班状态转为停课",
+   "actual": "实测 0/4/2 ｜ 占用全部作废，教学班置停课，单据类型为停课",
+   "verdict": "PASS"
+  }
+ ],
+ "file_errors": []
+}

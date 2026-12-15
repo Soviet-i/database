@@ -1,0 +1,30 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-03　自动／手动排课
+
+actor "教务管理员（院系岗）" as A
+participant ":系统" as S
+
+A -> S : 自动排课(开课编号[])
+activate S
+S --> A : 候选方案与冲突明细
+A -> S : 确认排课(候选id)
+S --> A : 时间片占用已生成，教学班→已排课
+deactivate S
+
+A -> S : 手动排课(开课编号, 周次, 星期, 起始节, 结束节, 教室)
+activate S
+S --> A : 冲突提示（教室／教师／班级）
+S --> A : 占用已生成
+deactivate S
+@enduml

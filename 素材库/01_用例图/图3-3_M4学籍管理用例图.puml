@@ -1,0 +1,72 @@
+@startuml 图3-4_M4学籍管理用例图
+' =====================================================================
+' 图 3-4　M4 学籍管理用例图（横版）
+' 版式：与图 3-2 同一套——参与者在系统框上方一行，用例在框内一行，
+'       公共子流程（UC-00-01）在框内下方。
+' 关系：全体 include UC-00-01；UC-04-06 的可选分支"生成学籍证明"用 extend。
+' 时序：申请→审批→生效是同一张单据状态的三次推进，不是 include／extend，图中不连线。
+' @straighten：render_puml.py 渲染后调用 straighten_svg.py 把连线拉直、标注白底避让。
+' =====================================================================
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam nodesep 20
+skinparam ranksep 60
+skinparam ArrowColor #3A3A3A
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 13
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 15
+}
+
+actor "教务管理员" as Admin
+actor "教师" as Teacher
+actor "学生" as Student
+
+rectangle "教务管理系统（M4 学籍管理）" {
+  usecase "UC-04-01\n维护学生基本信息" as U401
+  usecase "UC-04-02\n提交学籍异动申请" as U402
+  usecase "UC-04-03\n审批学籍异动" as U403
+  usecase "UC-04-04\n学籍异动生效" as U404
+  usecase "UC-04-05\n毕业资格审核" as U405
+  usecase "UC-04-06\n学籍查询与学籍证明" as U406
+  usecase "UC-00-01\n身份校验与角色鉴权" as P0
+  usecase "生成学籍证明" as E1
+}
+
+' ---- 主要参与者与用例 ----
+Student -- U402
+Teacher -- U402
+Student -- U406
+Admin -- U401
+Admin -- U403
+Admin -- U404
+Admin -- U405
+Admin -- U406
+
+' ---- include：全体用例都先过身份校验，图上只标一处 ----
+U401 ..> P0 : <<include>>
+U402 ..> P0
+U403 ..> P0
+U404 ..> P0
+U405 ..> P0
+U406 ..> P0
+
+' ---- extend：查询时可选"打印学籍证明" ----
+E1 .up.> U406 : <<extend>>
+
+' ---- 排版辅助：固定参与者左右次序与用例行次序 ----
+Admin -[hidden]right- Teacher
+Teacher -[hidden]right- Student
+U401 -[hidden]right- U402
+U402 -[hidden]right- U403
+U403 -[hidden]right- U404
+U404 -[hidden]right- U405
+U405 -[hidden]right- U406
+@enduml

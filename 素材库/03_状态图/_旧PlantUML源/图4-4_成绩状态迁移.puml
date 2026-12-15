@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #47647F
+skinparam BackgroundColor white
+skinparam defaultTextAlignment center
+!pragma layout smetana
+title 图 4-4  登分、批次与发布状态迁移
+state "录入中\n登分窗口" as Draft
+state "已提交\n待院系岗初审" as Submitted
+state "审核中\n待教务处岗终审" as Reviewing
+state "已退回\n封存本轮保留" as Returned
+state "待发布\n审批通过" as Ready
+state "已发布\n可作查询依据" as Published
+state "更正申请在审\n原发布仍有效" as Correcting
+[*] --> Draft : 确认名单与计分方案
+Draft --> Submitted : 教师整批提交
+Submitted --> Reviewing : 院系岗初审通过
+Submitted --> Returned : 院系岗退回
+Reviewing --> Ready : 教务处岗终审通过
+Reviewing --> Returned : 教务处岗退回
+Returned --> Draft : 开启下一轮草稿
+Ready --> Published : 教务处岗确认发布\n整班追加发布事件
+Published --> Correcting : 发起改分
+Correcting --> Published : 通过后追加发布事件\n退回则保留原发布
+note right of Correcting
+  改分审批状态归独立审批单
+  原发布批次仍为已发布
+end note
+@enduml

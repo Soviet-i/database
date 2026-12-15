@@ -1,0 +1,26 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-05-01　教室资源维护
+
+actor "教务管理员（院系岗）" as A
+participant ":系统" as S
+
+A -> S : 查询教室(校区, 教学楼号)
+activate S
+S --> A : 教室清单（容量／类型／状态）
+A -> S : 新增教室(教学楼号, 教室号, 容量, 教室类型id, 教学功能区)
+S --> A : 受理结果（楼内教室号唯一性校验）
+A -> S : 修改教室状态(教室号, 停用／维修／锁定／可用)
+S --> A : 状态已更新（有效占用不受影响，仍保留）
+deactivate S
+@enduml

@@ -1,0 +1,73 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e12) at (2.200,15.600) {{\pno{E1／E2}}\\教务管理员};
+  \node[ent] (i1) at (2.200,10.600) {{\pno{I1}}\\共享课程与人员};
+  \node[ent] (e4) at (15.600,6.400) {{\pno{E4}}\\学生};
+  \node[ent] (e3) at (24.600,13.800) {{\pno{E3}}\\教师};
+  \node[ent] (i3) at (3.400,3.000) {{\pno{I3}}\\评教准入};
+
+  % ---------------- 处理 ----------------
+  \node[proc] (p71) at (8.000,10.600) {{\pno{P07.1}}\\批次与资格};
+  \node[proc] (p72) at (15.000,10.600) {{\pno{P07.2}}\\评价与调查提交};
+  \node[proc] (p73) at (21.200,10.600) {{\pno{P07.3}}\\结果汇总};
+  \node[proc] (p74) at (3.400,6.600) {{\pno{P07.4}}\\查分准入};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d1) at (8.000,14.200) {D51／D52\\评价批次与问卷指标};
+  \node[store] (d2) at (11.000,8.200) {D6 选课记录};
+  \node[store] (d3) at (20.600,6.200) {D53 评教结果};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e12.south) -- (2.200,12.600) -- (6.800,12.600) -- (p71.north -| 6.800,0);   % E1／E2→P07.1
+  \draw[flow] (i1.east) -- (p71.west);   % I1→P07.1
+  \draw[flow] (p71.north) -- (d1.south);   % P07.1→D51/52
+  \draw[flow] (p71.south -| 9.000,0) -- (9.000,9.200) -- (10.600,9.200) -- (d2.north -| 10.600,0);   % P07.1→D6
+  \draw[flow] (d1.east |- 0,14.300) -- (12.600,14.300) -- (12.600,10.300) -- (p72.west |- 0,10.300);   % D51/52→P07.2
+  \draw[flow] (d1.north) -- (8.000,15.500) -- (20.800,15.500) -- (p73.north -| 20.800,0);   % D51/52→P07.3
+  \draw[flow] (d2.east |- 0,8.500) -- (13.700,8.500) -- (p72.south -| 13.700,0);   % D6→P07.2
+  \draw[flow] (p72.south -| 14.400,0) -- (14.400,8.100) -- (d2.east |- 0,8.100);   % P07.2→D6
+  \draw[flow] (e4.north -| 15.200,0) -- (p72.south -| 15.200,0);   % E4→P07.2
+  \draw[flow] (p72.south -| 16.000,0) -- (e4.north -| 16.000,0);   % P07.2→E4
+  \draw[flow] (p72.east |- 0,10.300) -- (19.000,10.300) -- (19.000,6.500) -- (d3.west |- 0,6.500);   % P07.2→D53
+  \draw[flow] (d3.north -| 20.600,0) -- (p73.south -| 20.600,0);   % D53→P07.3
+  \draw[flow] (d1.west |- 0,14.100) -- (0.600,14.100) -- (0.600,6.600) -- (p74.west);   % D51/52→P07.4
+  \draw[flow] (d2.west |- 0,7.900) -- (8.200,7.900) -- (8.200,6.900) -- (p74.east |- 0,6.900);   % D6→P07.4
+  \draw[flow] (i3.north -| 2.800,0) -- (p74.south -| 2.800,0);   % I3→P07.4
+  \draw[flow] (p74.south -| 4.000,0) -- (i3.north -| 4.000,0);   % P07.4→I3
+  \draw[flow] (d2.south -| 10.600,0) -- (10.600,5.000) -- (22.300,5.000) -- (p73.south -| 22.300,0);   % D6→P07.3
+  \draw[flow] (e12.north) -- (2.200,16.600) -- (21.200,16.600) -- (p73.north -| 21.200,0);   % E1／E2→P07.3
+  \draw[flow] (p73.north -| 21.600,0) -- (21.600,17.200) -- (1.600,17.200) -- (e12.north -| 1.600,0);   % P07.3→E1／E2
+  \draw[flow] (p73.north -| 22.400,0) -- (22.400,12.600) -- (24.600,12.600) -- (e3.south -| 24.600,0);   % P07.3→E3
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=south] at (4.400,12.800) {批次配置};
+  \node[lab, anchor=south] at (4.940,10.780) {授课与修读数据};
+  \node[lab, anchor=west] at (8.180,12.500) {发布批次与指标};
+  \node[lab, anchor=south] at (9.900,9.420) {写评教状态};
+  \node[lab, anchor=east] at (12.420,12.600) {冻结指标与问卷};
+  \node[lab, anchor=south] at (14.000,15.720) {批次与指标口径};
+  \node[lab, anchor=east] at (13.520,9.200) {本人修读与评教状态};
+  \node[lab, anchor=north] at (13.300,7.900) {评教完成状态};
+  \node[lab, anchor=east] at (15.020,7.250) {任务查询或评价提交};
+  \node[lab, anchor=west] at (16.180,8.200) {可评任务、问卷与处理结果};
+  \node[lab, anchor=east] at (18.820,7.400) {匿名答卷};
+  \node[lab, anchor=west] at (20.780,8.200) {评教结果样本};
+  \node[lab, anchor=west] at (0.780,9.000) {必评指标集};
+  \node[lab, anchor=west] at (8.380,7.400) {必评完成状态};
+  \node[lab, anchor=east] at (2.620,4.600) {本人修读请求};
+  \node[lab, anchor=west] at (4.180,4.600) {ALLOW/BLOCK/CONFIG\_ERROR};
+  \node[lab, anchor=west] at (22.550,8.000) {参评与完成计数};
+  \node[lab, anchor=south] at (15.000,16.780) {生成发布请求};
+  \node[lab, anchor=south] at (12.000,17.380) {范围内统计};
+  \node[lab, anchor=west] at (24.780,12.900) {授权统计};
+
+  \dfdlegend{16.00}{1.60}
+
+\end{tikzpicture}
+\end{document}

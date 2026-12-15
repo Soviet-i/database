@@ -1,0 +1,71 @@
+@startuml
+' 图 4-7  学籍异动业务流程图（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #1F4E79
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #BF8F00
+skinparam swimlaneBorderColor #808080
+skinparam ConditionEndStyle hline
+skinparam defaultFontSize 12
+
+title 图 4-7　学籍异动业务流程图
+
+|学生|
+start
+:填写异动申请
+（类别、原因、附件、期望生效学期、目标归属）;
+|系统|
+:① 校验当前学籍状态是否允许该类别
+（查异动类别规则）;
+if (B1 类别不匹配?) then (是)
+  :拒绝，**不生成单据**，列出允许的类别;
+  stop
+endif
+:② 校验同类未办结单据;
+if (B2 存在同类未办结?) then (是)
+  :拒绝，提示原单号与提交时间;
+  stop
+endif
+:③ 校验归属变更类必填目标归属;
+if (B3 缺目标归属?) then (是)
+  :拒绝，高亮缺项;
+  stop
+endif
+:④ 校验生效学期 ≥ 当前学期;
+if (B4 生效学期过早?) then (是)
+  :拒绝，要求重选;
+  stop
+endif
+:生成异动单号 XJ-YYYYMM-NNN
+**固化学籍原值快照**
+创建审批单（环节=院系岗初审）;
+:单据置「待生效」，登记生效学期，**锁定不可编辑**;
+|教务管理员|
+:院系岗初审;
+if (B6 驳回?) then (是)
+  |系统|
+  :单据退回，通知学生修改后重提;
+  stop
+endif
+|教务管理员|
+:教务处岗终审;
+if (B7 驳回?) then (是)
+  |系统|
+  :单据退回，通知学生修改后重提;
+  stop
+endif
+:学期初批量生效;
+|系统|
+if (B8 原值快照 = 当前学籍?) then (否)
+  :该单置「冲突待裁决」
+  **不改学籍**，转人工;
+else (是)
+  :更新学籍（学院/专业/班级/年级/状态）
+  异动单置「已生效」;
+endif
+:通知学生、原院系、新院系;
+stop
+
+@enduml

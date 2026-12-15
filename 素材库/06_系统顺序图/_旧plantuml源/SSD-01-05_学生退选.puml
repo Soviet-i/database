@@ -1,0 +1,24 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-05　学生退选
+
+actor 学生 as A
+participant ":系统" as S
+
+A -> S : 查询已选课程(学年学期)
+activate S
+S --> A : 已选清单（含免听标识）
+A -> S : 退选(选课记录号)
+S --> A : 退选结果（已退选／已关闭退选）
+deactivate S
+@enduml

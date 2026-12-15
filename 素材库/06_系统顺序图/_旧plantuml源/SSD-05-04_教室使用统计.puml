@@ -1,0 +1,23 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-05-04　教室使用统计
+
+actor "教务管理员（院系岗）" as D
+participant ":系统" as S
+
+D -> S : 统计教室使用(学年学期, 维度, 周次区间)
+activate S
+S --> D : 使用学时与利用率（按楼／按类型／按借用单位）
+S --> D : 明细表（可导出）
+deactivate S
+@enduml

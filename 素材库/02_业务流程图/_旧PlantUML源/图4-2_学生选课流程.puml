@@ -1,0 +1,70 @@
+@startuml
+' 图 4-2　学生选课与退选业务流程图（UC-01-04／05）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #1F4E79
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #BF8F00
+skinparam SwimlaneBorderColor #1F4E79
+
+title 图 4-2　学生选课与退选业务流程图
+
+|学生|
+start
+:进入选课管理;
+|系统|
+:按选课阶段（正选／补选）\n展示可选教学班;
+:显示名额、上课时间、授课教师;
+|学生|
+repeat
+  :选择教学班，点击「选课」;
+  |系统|
+  if (处于选课开放时段？) then (否)
+    :提示「已关闭选课」;
+    |学生|
+    :返回列表;
+    kill
+  else (是)
+  endif
+  if (满足选课资格？\n年级／专业限选) then (否)
+    :提示「条件不符」;
+  elseif (先修课已修？) then (否)
+    :提示「未满足先修条件」;
+  elseif (与已选课程时间不冲突？) then (否)
+    :提示「时间冲突」;
+  elseif (剩余名额 > 0？) then (否)
+    :提示「名额已满」，推荐其他教学班;
+  else (通过)
+    :对教学班「已选人数」加行级锁;
+    if (锁后仍有名额？) then (否)
+      :提示「名额已满」（并发抢占）;
+    else (是)
+      :创建选课记录（状态＝已选）;
+      :创建时间片占用（资源类型＝学生）;
+      :教学班已选人数 +1;
+      :提示「选课成功」;
+    endif
+  endif
+  |学生|
+repeat while (继续选课？) is (是)
+-> 否;
+
+:打开已选课程列表;
+if (需要退选？) then (是)
+  |系统|
+  if (处于退选时段？) then (否)
+    :提示「已关闭退选」;
+  else (是)
+    :选课记录状态 → 已退选\n记退选时间;
+    :对应时间片占用 → 已作废;
+    :教学班已选人数 −1;
+    :提示「退选成功」;
+  endif
+  |学生|
+  :确认结果;
+else (否)
+endif
+stop
+@enduml

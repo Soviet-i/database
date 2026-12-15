@@ -1,0 +1,65 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (i1) at (1.600,13.200) {{\pno{I1}}\\共享课程与人员};
+  \node[ent] (t3) at (1.600,6.200) {{\pno{E3}}\\教师};
+  \node[ent] (s4) at (25.400,5.200) {{\pno{E4}}\\学生};
+  \node[ent] (a12) at (13.100,1.450) {{\pno{E1／E2}}\\教务管理员};
+
+  % ---------------- 处理 ----------------
+  \node[proc, minimum width=5.200cm] (p81) at (7.200,10.200) {{\pno{P08.1}}\\课题申报审核};
+  \node[proc, minimum width=5.200cm] (p82) at (19.600,10.200) {{\pno{P08.2}}\\选题确认};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d1) at (7.000,14.400) {D58 毕设课题};
+  \node[store] (d3) at (19.600,14.400) {D61 毕设阶段要求};
+  \node[store] (d2) at (9.600,4.300) {D59／D60\\选题申请与毕设任务};
+  \node[store] (d6) at (15.400,4.300) {D7 审批单／记录};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (i1.east |- 0,13.200) -- (3.300,13.200) -- (3.300,9.827) -- (p81.west |- 0,9.827);   % I1→P08.1
+  \draw[flow] (t3.east |- 0,5.800) -- (4.894,5.800) -- (p81.south -| 4.894,0);   % E3→P08.1
+  \draw[flow] (p81.west |- 0,10.573) -- (4.100,10.573) -- (4.100,6.600) -- (t3.east |- 0,6.600);   % P08.1→E3
+  \draw[flow] (p81.north -| 7.200,0) -- (d1.south -| 7.200,0);   % P08.1→D1
+  \draw[flow] (p81.south -| 7.200,0) -- (7.200,5.100) -- (9.070,5.100) -- (d2.north -| 9.070,0);   % P08.1→D2
+  \draw[flow] (p81.south -| 8.353,0) -- (8.353,7.100) -- (14.870,7.100) -- (d6.north -| 14.870,0);   % P08.1→D7
+  \draw[flow] (d6.north -| 15.930,0) -- (15.930,8.700) -- (9.506,8.700) -- (p81.south -| 9.506,0);   % D7→P08.1
+  \draw[flow] (d1.south -| 6.500,0) -- (6.500,12.600) -- (17.294,12.600) -- (p82.north -| 17.294,0);   % D58→P08.2
+  \draw[flow] (d3.south -| 19.600,0) -- (p82.north -| 19.600,0);   % D61→P08.2
+  \draw[flow] (d2.north -| 9.600,0) -- (9.600,7.900) -- (17.294,7.900) -- (p82.south -| 17.294,0);   % D59/60→P08.2
+  \draw[flow] (p82.south -| 21.906,0) -- (21.906,5.500) -- (10.130,5.500) -- (d2.north -| 10.130,0);   % P08.2→D2
+  \draw[flow] (s4.north -| 25.300,0) -- (25.300,10.500) -- (p82.east |- 0,10.500);   % E4→P08.2
+  \draw[flow] (p82.east |- 0,9.900) -- (24.700,9.900) -- (24.700,6.070) -- (s4.north -| 24.700,0);   % P08.2→E4
+  \draw[flow] (t3.east |- 0,6.200) -- (20.753,6.200) -- (p82.south -| 20.753,0);   % E3→P08.2
+  \draw[flow] (a12.north -| 13.100,0) -- (13.100,3.150) -- (6.047,3.150) -- (p81.south -| 6.047,0);   % E1／E2→P08.1
+  \draw[flow] (a12.north -| 11.802,0) -- (11.802,2.800) -- (18.447,2.800) -- (p82.south -| 18.447,0);   % E1／E2→P08.2
+  \draw[flow] (p82.south -| 19.600,0) -- (19.600,2.100) -- (14.398,2.100) -- (a12.north -| 14.398,0);   % P08.2→E1／E2
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=west] at (3.520,11.514) {人员资格};
+  \node[lab, anchor=north] at (3.916,5.210) {课题与导师信息};
+  \node[lab, anchor=east] at (3.880,8.587) {审核结果};
+  \node[lab, anchor=west] at (7.420,11.497) {发布课题};
+  \node[lab, anchor=north] at (7.200,4.880) {课题与导师关系};
+  \node[lab, anchor=west] at (8.573,8.303) {课题审批单};
+  \node[lab, anchor=south] at (12.718,8.920) {课题审批结论};
+  \node[lab, anchor=south] at (11.897,12.820) {可报课题与限选规则};
+  \node[lab, anchor=west] at (19.820,12.402) {阶段要求与前置条件};
+  \node[lab, anchor=south] at (13.447,8.120) {既有选题申请与任务容量};
+  \node[lab, anchor=west] at (22.126,7.503) {选题申请与确认任务};
+  \node[lab, anchor=west] at (25.520,8.087) {选题申请与查询};
+  \node[lab, anchor=north] at (23.463,9.680) {选题结果};
+  \node[lab, anchor=south] at (11.845,6.420) {接收结论};
+  \node[lab, anchor=south] at (9.573,3.370) {审核意见};
+  \node[lab, anchor=east] at (11.582,2.362) {届别与管理范围};
+  \node[lab, anchor=west] at (19.820,4.174) {选题与阶段进度统计};
+
+  \dfdlegend{1.00}{-0.70}
+
+\end{tikzpicture}
+\end{document}

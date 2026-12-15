@@ -1,0 +1,10 @@
+@startuml
+title SSD-07-04
+hide footbox
+actor "学生" as A0
+participant "教务系统" as S
+A0 -> S: listMySurveys(业务输入)
+S --> A0: 结果或拒绝原因
+A0 -> S: submitSurvey(业务输入)
+S --> A0: 结果或拒绝原因
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-03-05  成绩查卷
+actor "学生" as A
+actor "授课教师" as T
+actor "授权教务管理员" as D
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 查询查卷资格和记录
+alt 返回可申请性、状态或遮蔽结果
+SYS --> A: 返回可申请性、状态或遮蔽结果
+else 校验失败或既有结果
+SYS --> A: 越权时拒绝
+end
+A -> SYS: 2. 提交查卷申请
+alt 返回待审与申请号
+SYS --> A: 返回待审与申请号
+else 校验失败或既有结果
+SYS --> A: 重复返回原单，门槛不满足时拒绝
+end
+group 按当前环节或查询范围调用
+T -> SYS: 3. 记录查卷审核意见
+alt 返回已记意见或审核决定
+SYS --> T: 返回已记意见或审核决定
+else 校验失败或既有结果
+SYS --> T: 过期版本或权限不符时无变更
+end
+D -> SYS: 3. 记录查卷审核意见
+alt 返回已记意见或审核决定
+SYS --> D: 返回已记意见或审核决定
+else 校验失败或既有结果
+SYS --> D: 过期版本或权限不符时无变更
+end
+end
+@enduml

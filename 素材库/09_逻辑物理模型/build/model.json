@@ -1,0 +1,10270 @@
+{
+ "tables": [
+  {
+   "code": "college",
+   "name": "学院",
+   "domain": "组织与人员",
+   "pk": [
+    "college_code"
+   ],
+   "columns": [
+    {
+     "code": "college_code",
+     "name": "college_code",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "type",
+     "name": "type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "campus",
+     "name": "campus",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "short_name",
+     "name": "学院简称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "leader_no",
+     "name": "负责人工号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "phone",
+     "name": "联系电话",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    }
+   ],
+   "references": [],
+   "unique": []
+  },
+  {
+   "code": "major",
+   "name": "专业",
+   "domain": "组织与人员",
+   "pk": [
+    "major_code"
+   ],
+   "columns": [
+    {
+     "code": "major_code",
+     "name": "major_code",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "discipline",
+     "name": "discipline",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "duration_years",
+     "name": "duration_years",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "degree_type",
+     "name": "degree_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "national_code",
+     "name": "部颁专业代码",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "national_name",
+     "name": "部颁专业名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 80,
+     "scale": null,
+     "logical": "VA80",
+     "type": "VARCHAR(80)"
+    },
+    {
+     "code": "direction",
+     "name": "专业方向说明",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "college_code",
+     "name": "college_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "college_code"
+     ],
+     "ref": "college",
+     "nullable": false,
+     "joins": [
+      [
+       "college_code",
+       "college_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "class",
+   "name": "班级",
+   "domain": "组织与人员",
+   "pk": [
+    "class_no"
+   ],
+   "columns": [
+    {
+     "code": "class_no",
+     "name": "class_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "grade_year",
+     "name": "grade_year",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "major_code",
+     "name": "major_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "major_code"
+     ],
+     "ref": "major",
+     "nullable": false,
+     "joins": [
+      [
+       "major_code",
+       "major_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": true,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "student",
+   "name": "学生",
+   "domain": "组织与人员",
+   "pk": [
+    "student_no"
+   ],
+   "columns": [
+    {
+     "code": "student_no",
+     "name": "学号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "入学分配，终身不变",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "姓名",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "gender",
+     "name": "性别",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1 男 / 2 女",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "birth_date",
+     "name": "出生日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "id_card_hash",
+     "name": "证件号哈希",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": true,
+     "note": "SHA-256 摘要，明文不落库（C02）",
+     "base": "CHAR",
+     "length": 64,
+     "scale": null,
+     "logical": "A64",
+     "type": "CHAR(64)"
+    },
+    {
+     "code": "ethnic",
+     "name": "民族",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "hometown",
+     "name": "生源地",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "duration_years",
+     "name": "学制",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "年",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "enroll_year",
+     "name": "入学级",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "入学年份，永不改",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "enroll_date",
+     "name": "入学日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "enroll_major_code",
+     "name": "入学专业代码",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "逻辑引用 `major`，入学即固定；逻辑引用",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "gaokao_no",
+     "name": "高考考生号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "phone",
+     "name": "联系电话",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "email",
+     "name": "电子邮箱",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 100,
+     "scale": null,
+     "logical": "VA100",
+     "type": "VARCHAR(100)"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "id_card_hash"
+    ]
+   ]
+  },
+  {
+   "code": "teacher",
+   "name": "教师",
+   "domain": "组织与人员",
+   "pk": [
+    "teacher_no"
+   ],
+   "columns": [
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "title",
+     "name": "title",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "employ_status",
+     "name": "employ_status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "gender",
+     "name": "性别",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "birth_date",
+     "name": "出生日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "id_card_hash",
+     "name": "证件号哈希",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 64,
+     "scale": null,
+     "logical": "A64",
+     "type": "CHAR(64)"
+    },
+    {
+     "code": "education",
+     "name": "学历",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "degree",
+     "name": "学位",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "research_field",
+     "name": "研究方向",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "hire_date",
+     "name": "入职日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "phone",
+     "name": "联系电话",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "email",
+     "name": "电子邮箱",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 100,
+     "scale": null,
+     "logical": "VA100",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "code": "college_code",
+     "name": "college_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "teaching_college_code",
+     "name": "college_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "college_code"
+     ],
+     "ref": "college",
+     "nullable": false,
+     "joins": [
+      [
+       "college_code",
+       "college_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "teaching_college_code"
+     ],
+     "ref": "college",
+     "nullable": true,
+     "joins": [
+      [
+       "teaching_college_code",
+       "college_code"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "id_card_hash"
+    ]
+   ]
+  },
+  {
+   "code": "admin",
+   "name": "教务管理员",
+   "domain": "组织与人员",
+   "pk": [
+    "staff_no"
+   ],
+   "columns": [
+    {
+     "code": "staff_no",
+     "name": "staff_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "post",
+     "name": "post",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "data_scope",
+     "name": "data_scope",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "phone",
+     "name": "联系电话",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "employ_status",
+     "name": "在职状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "college_code",
+     "name": "college_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "college_code"
+     ],
+     "ref": "college",
+     "nullable": false,
+     "joins": [
+      [
+       "college_code",
+       "college_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "term",
+   "name": "学期",
+   "domain": "课程与选课",
+   "pk": [
+    "term_code"
+   ],
+   "columns": [
+    {
+     "code": "term_code",
+     "name": "term_code",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "academic_year",
+     "name": "academic_year",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 9,
+     "scale": null,
+     "logical": "A9",
+     "type": "CHAR(9)"
+    },
+    {
+     "code": "term_no",
+     "name": "term_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "weeks",
+     "name": "weeks",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "current_flag",
+     "name": "current_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "start_date",
+     "name": "开始日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "end_date",
+     "name": "结束日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [],
+   "unique": []
+  },
+  {
+   "code": "timeslot",
+   "name": "节次基准",
+   "domain": "教室与时间资源",
+   "pk": [
+    "term_code",
+    "period_no"
+   ],
+   "columns": [
+    {
+     "code": "term_code",
+     "name": "term_code",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "period_no",
+     "name": "period_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "period_minutes",
+     "name": "period_minutes",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "break_minutes",
+     "name": "break_minutes",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "start_time",
+     "name": "起始时刻",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TIME",
+     "length": null,
+     "scale": null,
+     "logical": "TM",
+     "type": "TIME"
+    },
+    {
+     "code": "end_time",
+     "name": "结束时刻",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TIME",
+     "length": null,
+     "scale": null,
+     "logical": "TM",
+     "type": "TIME"
+    },
+    {
+     "code": "slot_type",
+     "name": "节次类型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "timeslot_occupancy",
+   "name": "时间片占用",
+   "domain": "教室与时间资源",
+   "pk": [
+    "resource_type",
+    "resource_id",
+    "term_code",
+    "weekday",
+    "start_period",
+    "start_week",
+    "end_week",
+    "week_parity"
+   ],
+   "columns": [
+    {
+     "code": "resource_type",
+     "name": "资源类型",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 教室 / 2 教师 / 3 班级 / 4 考场 / 5 学生",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "resource_id",
+     "name": "资源标识",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "教室取\"楼-教室号\"，其余取业务码",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "term_code",
+     "name": "学年学期码",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`term`",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "weekday",
+     "name": "星期",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1–7",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "start_period",
+     "name": "起始节",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1–14",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "start_week",
+     "name": "起始周",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1–26，与结束周、单双周一起构成占用的生效区间",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "end_week",
+     "name": "结束周",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1–26",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "week_parity",
+     "name": "单双周",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "0 全周 / 1 单周 / 2 双周",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "end_period",
+     "name": "结束节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "大于等于起始节",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "source_type",
+     "name": "来源类型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 排课 / 2 排考 / 3 借用 / 4 调课 / 5 停课",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "source_doc_no",
+     "name": "来源单据号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "排课取开课编号，借用取审批单号",
+     "base": "VARCHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "VA30",
+     "type": "VARCHAR(30)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 有效 / 0 已作废，只作废不删除",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "session_no",
+     "name": "上课安排号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "按安排定位排课、调课和选课占用",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "session_no"
+     ],
+     "ref": "class_session",
+     "nullable": true,
+     "joins": [
+      [
+       "session_no",
+       "session_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "approval",
+   "name": "审批单",
+   "domain": "审批与审计",
+   "pk": [
+    "approval_no"
+   ],
+   "columns": [
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "类型前缀＋年月＋随机后缀，写入时生成，不依赖计数",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "biz_type",
+     "name": "业务类型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 调课 / 2 停课 / 3 免听 / 4 缓考 / 5 改分 / 6 查卷 / 7 学籍异动 / 8 借用 / 9 毕设变更 / 10 成绩审核",
+     "base": "CHAR",
+     "length": 2,
+     "scale": null,
+     "logical": "A2",
+     "type": "CHAR(2)"
+    },
+    {
+     "code": "current_step",
+     "name": "当前环节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 院系岗初审 / 2 教务处岗终审（C12）",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "applicant_type",
+     "name": "申请人类型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "教师／学生／管理员",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "applicant_no",
+     "name": "申请人编号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "逻辑引用，不建外键",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "open_no",
+     "name": "教学班编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`teaching_class`；调课、停课指向",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "enroll_no",
+     "name": "选课记录号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`enrollment`；免听指向",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "apply_time",
+     "name": "申请时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "reason",
+     "name": "申请事由",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "confirm_no",
+     "name": "教师确认人工号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "免听的前置确认，不计入审批环节",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "confirm_result",
+     "name": "教师确认结果",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1 同意 / 2 不同意",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "confirm_time",
+     "name": "教师确认时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": true,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "enroll_no"
+     ],
+     "ref": "enrollment",
+     "nullable": true,
+     "joins": [
+      [
+       "enroll_no",
+       "enroll_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "approval_step",
+   "name": "审批记录",
+   "domain": "审批与审计",
+   "pk": [
+    "step_id"
+   ],
+   "columns": [
+    {
+     "code": "step_id",
+     "name": "记录号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "自增",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`approval`，与环节序号构成 UK",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "step_ord",
+     "name": "环节序号",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "1、2 两环",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "step_name",
+     "name": "环节名",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "院系岗初审 / 教务处岗终审",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "admin_no",
+     "name": "审批人工号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`admin`；不得等于申请人（C20）",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "result",
+     "name": "审批结果",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 同意 / 2 退回",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "opinion",
+     "name": "审批意见",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "approve_time",
+     "name": "审批时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "只追加，触发器拒绝改删（C20）",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "joins": [
+      [
+       "admin_no",
+       "staff_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ]
+  },
+  {
+   "code": "audit_log",
+   "name": "操作日志",
+   "domain": "审批与审计",
+   "pk": [
+    "log_no"
+   ],
+   "columns": [
+    {
+     "code": "log_no",
+     "name": "log_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "obj_type",
+     "name": "obj_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "obj_id",
+     "name": "obj_id",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 40,
+     "scale": null,
+     "logical": "A40",
+     "type": "CHAR(40)"
+    },
+    {
+     "code": "operator_no",
+     "name": "operator_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "event",
+     "name": "event",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "oper_time",
+     "name": "oper_time",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "source_ip",
+     "name": "来源IP",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 45,
+     "scale": null,
+     "logical": "VA45",
+     "type": "VARCHAR(45)"
+    }
+   ],
+   "references": [],
+   "unique": []
+  },
+  {
+   "code": "attachment",
+   "name": "附件",
+   "domain": "课程与选课",
+   "pk": [
+    "attachment_no"
+   ],
+   "columns": [
+    {
+     "code": "attachment_no",
+     "name": "attachment_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "doc_type",
+     "name": "doc_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 2,
+     "scale": null,
+     "logical": "A2",
+     "type": "CHAR(2)"
+    },
+    {
+     "code": "material_type",
+     "name": "material_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "file_name",
+     "name": "file_name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "storage_uri",
+     "name": "storage_uri",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "uploader_no",
+     "name": "上传人工号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "upload_time",
+     "name": "上传时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": true,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "course",
+   "name": "课程",
+   "domain": "课程与选课",
+   "pk": [
+    "course_no"
+   ],
+   "columns": [
+    {
+     "code": "course_no",
+     "name": "course_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "credits",
+     "name": "credits",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 3,
+     "scale": 1,
+     "logical": "N3,1",
+     "type": "DECIMAL(3,1)"
+    },
+    {
+     "code": "total_hours",
+     "name": "total_hours",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "type",
+     "name": "type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "en_name",
+     "name": "英文名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "lecture_hours",
+     "name": "讲课学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "practice_hours",
+     "name": "实践学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "intro",
+     "name": "课程简介",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "college_code",
+     "name": "college_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "college_code"
+     ],
+     "ref": "college",
+     "nullable": false,
+     "joins": [
+      [
+       "college_code",
+       "college_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "program",
+   "name": "培养方案",
+   "domain": "课程与选课",
+   "pk": [
+    "program_no"
+   ],
+   "columns": [
+    {
+     "code": "program_no",
+     "name": "program_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "grade_year",
+     "name": "grade_year",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "version_no",
+     "name": "version_no",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "duration_years",
+     "name": "学制",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "total_credits",
+     "name": "总学分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "total_hours",
+     "name": "总学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "req_major",
+     "name": "必修学分要求",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "req_limited",
+     "name": "限选学分要求",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "req_free",
+     "name": "任选学分要求",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "effect_year",
+     "name": "生效学年",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "name",
+     "grade_year",
+     "version_no"
+    ]
+   ]
+  },
+  {
+   "code": "program_major",
+   "name": "方案适用专业",
+   "domain": "课程与选课",
+   "pk": [
+    "program_no",
+    "major_code"
+   ],
+   "columns": [
+    {
+     "code": "program_no",
+     "name": "program_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "major_code",
+     "name": "major_code",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "is_primary",
+     "name": "is_primary",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "program_no"
+     ],
+     "ref": "program",
+     "nullable": false,
+     "joins": [
+      [
+       "program_no",
+       "program_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "major_code"
+     ],
+     "ref": "major",
+     "nullable": false,
+     "joins": [
+      [
+       "major_code",
+       "major_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "program_item",
+   "name": "培养方案条目",
+   "domain": "课程与选课",
+   "pk": [
+    "item_no"
+   ],
+   "columns": [
+    {
+     "code": "item_no",
+     "name": "item_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "gpa_flag",
+     "name": "gpa_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "is_thesis",
+     "name": "is_thesis",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "suggest_term",
+     "name": "建议开课学期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "credits",
+     "name": "学分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 3,
+     "scale": 1,
+     "logical": "N3,1",
+     "type": "DECIMAL(3,1)"
+    },
+    {
+     "code": "total_hours",
+     "name": "总学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "lecture_hours",
+     "name": "讲课学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "practice_hours",
+     "name": "实践学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "program_no",
+     "name": "program_no",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "course_no",
+     "name": "course_no",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "requirement_no",
+     "name": "requirement_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "assessment_no",
+     "name": "assessment_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "program_no"
+     ],
+     "ref": "program",
+     "nullable": false,
+     "joins": [
+      [
+       "program_no",
+       "program_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "course_no"
+     ],
+     "ref": "course",
+     "nullable": false,
+     "joins": [
+      [
+       "course_no",
+       "course_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "requirement_no"
+     ],
+     "ref": "study_requirement",
+     "nullable": false,
+     "joins": [
+      [
+       "requirement_no",
+       "requirement_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "assessment_no"
+     ],
+     "ref": "assessment_type",
+     "nullable": false,
+     "joins": [
+      [
+       "assessment_no",
+       "assessment_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "program_no",
+     "course_no"
+    ]
+   ]
+  },
+  {
+   "code": "study_requirement",
+   "name": "修读要求",
+   "domain": "课程与选课",
+   "pk": [
+    "requirement_no"
+   ],
+   "columns": [
+    {
+     "code": "requirement_no",
+     "name": "requirement_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "major_credit_flag",
+     "name": "major_credit_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "sort_no",
+     "name": "sort_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "name"
+    ]
+   ]
+  },
+  {
+   "code": "assessment_type",
+   "name": "考核方式",
+   "domain": "课程与选课",
+   "pk": [
+    "assessment_no"
+   ],
+   "columns": [
+    {
+     "code": "assessment_no",
+     "name": "assessment_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "exam_flag",
+     "name": "exam_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "compose_desc",
+     "name": "compose_desc",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "name"
+    ]
+   ]
+  },
+  {
+   "code": "course_prerequisite",
+   "name": "课程先修",
+   "domain": "课程与选课",
+   "pk": [
+    "course_no",
+    "prereq_course_no"
+   ],
+   "columns": [
+    {
+     "code": "course_no",
+     "name": "course_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "prereq_course_no",
+     "name": "prereq_course_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "prereq_type",
+     "name": "prereq_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "min_score",
+     "name": "min_score",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "course_no"
+     ],
+     "ref": "course",
+     "nullable": false,
+     "joins": [
+      [
+       "course_no",
+       "course_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "prereq_course_no"
+     ],
+     "ref": "course",
+     "nullable": false,
+     "joins": [
+      [
+       "prereq_course_no",
+       "course_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "plan",
+   "name": "开课计划",
+   "domain": "课程与选课",
+   "pk": [
+    "plan_no"
+   ],
+   "columns": [
+    {
+     "code": "plan_no",
+     "name": "plan_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "mismatch_flag",
+     "name": "mismatch_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "credits",
+     "name": "学分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 3,
+     "scale": 1,
+     "logical": "N3,1",
+     "type": "DECIMAL(3,1)"
+    },
+    {
+     "code": "total_hours",
+     "name": "总学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "lecture_hours",
+     "name": "讲课学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "practice_hours",
+     "name": "实践学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "planned_class_count",
+     "name": "计划班级数",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "confirm_flag",
+     "name": "已确认标志",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "course_no",
+     "name": "course_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "term_code",
+     "name": "term_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "college_code",
+     "name": "college_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "assessment_no",
+     "name": "assessment_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "staff_no",
+     "name": "staff_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "course_no"
+     ],
+     "ref": "course",
+     "nullable": false,
+     "joins": [
+      [
+       "course_no",
+       "course_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "college_code"
+     ],
+     "ref": "college",
+     "nullable": false,
+     "joins": [
+      [
+       "college_code",
+       "college_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "assessment_no"
+     ],
+     "ref": "assessment_type",
+     "nullable": false,
+     "joins": [
+      [
+       "assessment_no",
+       "assessment_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "staff_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "joins": [
+      [
+       "staff_no",
+       "staff_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "teaching_class",
+   "name": "教学班",
+   "domain": "课程与选课",
+   "pk": [
+    "open_no"
+   ],
+   "columns": [
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "前缀 OP＋学年后两位＋学期＋四位顺序号，由开课计划维护时发放",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "plan_no",
+     "name": "开课计划编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`plan`",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "course_no",
+     "name": "课程号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "受控冗余，见 6.1.3",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "term_code",
+     "name": "学年学期码",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "受控冗余，见 6.1.3",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "group_name",
+     "name": "分组名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "capacity",
+     "name": "选课容量",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "selected_count",
+     "name": "已选人数",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "默认 0，只由选课与退选过程加减（C16）",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "scheduled_count",
+     "name": "排课人数",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 待排课 / 2 已排课 / 3 可选 / 4 停课 / 5 已结课 / 6 已撤销（C10）",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "teach_mode",
+     "name": "上课方式",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1 常规授课，2 需多媒体教室",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "weekly_hours",
+     "name": "周学时",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "weekly_sessions",
+     "name": "每周上课次数",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "可变参数",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "periods_per_session",
+     "name": "每次连排节数",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "与上一列共同决定周学时",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "plan_no"
+     ],
+     "ref": "plan",
+     "nullable": false,
+     "joins": [
+      [
+       "plan_no",
+       "plan_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "teaching_assignment",
+   "name": "教学班授课",
+   "domain": "课程与选课",
+   "pk": [
+    "open_no",
+    "teacher_no"
+   ],
+   "columns": [
+    {
+     "code": "open_no",
+     "name": "open_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "teach_role",
+     "name": "teach_role",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "assigned_hours",
+     "name": "assigned_hours",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "class_group",
+   "name": "教学班合班",
+   "domain": "课程与选课",
+   "pk": [
+    "open_no",
+    "class_no"
+   ],
+   "columns": [
+    {
+     "code": "open_no",
+     "name": "open_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "class_no",
+     "name": "class_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "is_primary",
+     "name": "is_primary",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "class_no"
+     ],
+     "ref": "class",
+     "nullable": false,
+     "joins": [
+      [
+       "class_no",
+       "class_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "enrollment_window",
+   "name": "选课阶段",
+   "domain": "课程与选课",
+   "pk": [
+    "window_no"
+   ],
+   "columns": [
+    {
+     "code": "window_no",
+     "name": "window_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "category",
+     "name": "category",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "grade_year",
+     "name": "grade_year",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "name",
+     "name": "阶段名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "open_time",
+     "name": "开放时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "close_time",
+     "name": "截止时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "term_code",
+     "name": "term_code",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "enrollment",
+   "name": "选课记录",
+   "domain": "课程与选课",
+   "pk": [
+    "enroll_no"
+   ],
+   "columns": [
+    {
+     "code": "enroll_no",
+     "name": "选课记录号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "自增；重修另起一行",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "student_no",
+     "name": "学号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`student`",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`teaching_class`",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "window_no",
+     "name": "选课阶段编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`enrollment_window`",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "course_no",
+     "name": "课程号",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "受控冗余，支撑 C18",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "term_code",
+     "name": "学年学期码",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "受控冗余，支撑 C18",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "enroll_time",
+     "name": "选课时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 已选 / 2 已退选（C11）",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "study_nature",
+     "name": "修读性质",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 初修 / 2 重修 / 3 补修",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "exempt_flag",
+     "name": "免听标识",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "与状态正交",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "withdraw_time",
+     "name": "退选时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "makeup_term",
+     "name": "补重学期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "review_flag",
+     "name": "评教状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 应评 / 2 已评，默认应评（C29）",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "review_time",
+     "name": "评教时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "完成评教时写入",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "active_flag",
+     "name": "有效标志",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": true,
+     "note": "生成列：状态为已选取 1，否则取 NULL；与学号、课程号、学期码构成 UK（C18）",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "window_no"
+     ],
+     "ref": "enrollment_window",
+     "nullable": false,
+     "joins": [
+      [
+       "window_no",
+       "window_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "student_no",
+     "course_no",
+     "term_code",
+     "active_flag"
+    ]
+   ]
+  },
+  {
+   "code": "schedule_change",
+   "name": "调课单",
+   "domain": "课程与选课",
+   "pk": [
+    "change_no"
+   ],
+   "columns": [
+    {
+     "code": "change_no",
+     "name": "调课单号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "前缀＋日期＋随机后缀，写入时生成",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`teaching_class`，指向要调整的教学班",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "change_type",
+     "name": "变更类型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 调课 / 2 停课",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "applicant_no",
+     "name": "申请人工号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "教师工号，逻辑引用",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "apply_time",
+     "name": "申请时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "reason",
+     "name": "申请事由",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "target_building_code",
+     "name": "目标教学楼号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`room`；停课与不换教室时为空",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "target_room_no",
+     "name": "目标教室号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "与上一列共同指向目标教室",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "target_weekday",
+     "name": "目标星期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1–7；停课为空",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "target_start_period",
+     "name": "目标起始节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1–14",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "target_end_period",
+     "name": "目标结束节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "不小于目标起始节",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "target_start_week",
+     "name": "目标起始周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1–26",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "target_end_week",
+     "name": "目标结束周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1–26，不小于目标起始周",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "target_week_parity",
+     "name": "目标单双周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "0 全周 / 1 单周 / 2 双周",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "approval_no",
+     "name": "审批单号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`approval`，一单一审批",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "session_no",
+     "name": "原安排号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "原时间、教师与地点由原安排保留，整班停课时可空",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "from_week",
+     "name": "原起始周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "调整范围起点",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "through_week",
+     "name": "原结束周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "调整范围终点",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "target_teacher_no",
+     "name": "目标任课工号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "调课后承担该段课次的教师",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "effect_time",
+     "name": "生效时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "防止重复办理",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "target_building_code",
+      "target_room_no"
+     ],
+     "ref": "room",
+     "nullable": true,
+     "joins": [
+      [
+       "target_building_code",
+       "building_code"
+      ],
+      [
+       "target_room_no",
+       "room_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "session_no"
+     ],
+     "ref": "class_session",
+     "nullable": true,
+     "joins": [
+      [
+       "session_no",
+       "session_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "target_teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": true,
+     "joins": [
+      [
+       "target_teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "approval_no"
+    ]
+   ]
+  },
+  {
+   "code": "grade_record",
+   "name": "成绩记录",
+   "domain": "成绩",
+   "pk": [
+    "grade_record_no"
+   ],
+   "columns": [
+    {
+     "code": "grade_record_no",
+     "name": "成绩记录号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "一条选课记录可有多条，靠成绩标记区分",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "enroll_no",
+     "name": "选课记录号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`enrollment`；与成绩标记构成 UK（C05）",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "grade_mark",
+     "name": "成绩标记",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "1 正考 / 2 补考 / 3 重修 / 4 缓考 / 5 缺考 / 6 作弊 / 7 免修",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "mark_reason",
+     "name": "标记依据",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "缓考、缺考、作弊等特殊标记必须有依据（C17）",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "total_score",
+     "name": "总评成绩",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "0–100，未录为空",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "entry_status",
+     "name": "登分状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 未录 / 2 已录 / 3 已提交（C14）",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "entry_time",
+     "name": "录入时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "pub_time",
+     "name": "发布时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "为空即未发布；发布只写本列（C14）",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "exam_no",
+     "name": "考试编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "补缓考成绩引用实际考试，原修读和考试类型须匹配",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "enroll_no"
+     ],
+     "ref": "enrollment",
+     "nullable": false,
+     "joins": [
+      [
+       "enroll_no",
+       "enroll_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "exam_no"
+     ],
+     "ref": "exam_schedule",
+     "nullable": true,
+     "joins": [
+      [
+       "exam_no",
+       "exam_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "enroll_no",
+     "grade_mark"
+    ]
+   ]
+  },
+  {
+   "code": "grade_item_score",
+   "name": "成绩明细",
+   "domain": "成绩",
+   "pk": [
+    "grade_record_no",
+    "item_no"
+   ],
+   "columns": [
+    {
+     "code": "grade_record_no",
+     "name": "成绩记录号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`grade_record`",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "item_no",
+     "name": "成绩项号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`grading_item`",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "score",
+     "name": "得分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "0–100，未录为空；缺项禁止提交（C17）",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "entry_mode",
+     "name": "录入方式",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "单录／导入",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "grade_record_no"
+     ],
+     "ref": "grade_record",
+     "nullable": false,
+     "joins": [
+      [
+       "grade_record_no",
+       "grade_record_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "item_no"
+     ],
+     "ref": "grading_item",
+     "nullable": false,
+     "joins": [
+      [
+       "item_no",
+       "item_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "grading_scheme",
+   "name": "计分方案",
+   "domain": "成绩",
+   "pk": [
+    "open_no"
+   ],
+   "columns": [
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`teaching_class`，一个教学班一套方案",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "status",
+     "name": "方案状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 草稿 / 2 已确认 / 3 停用",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "weight_precision",
+     "name": "权重精度",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "权重按基点计，合计 10000",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "rounding_rule",
+     "name": "舍入方式",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1 四舍五入／2 进位／3 截断，总评只舍入一次",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "pass_threshold",
+     "name": "及格线",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "0–100，随方案冻结",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "gpa_rule_no",
+     "name": "绩点规则编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`gpa_rule`，方案冻结所引的规则版本",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "gpa_ver_no",
+     "name": "绩点规则版本",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "与上一列共同指向规则版本，换版不追溯",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "gpa_rule_no",
+      "gpa_ver_no"
+     ],
+     "ref": "gpa_rule",
+     "nullable": true,
+     "joins": [
+      [
+       "gpa_rule_no",
+       "gpa_rule_no"
+      ],
+      [
+       "gpa_ver_no",
+       "gpa_ver_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "grading_item",
+   "name": "成绩项",
+   "domain": "成绩",
+   "pk": [
+    "item_no"
+   ],
+   "columns": [
+    {
+     "code": "item_no",
+     "name": "item_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "item_code",
+     "name": "item_code",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "weight_point",
+     "name": "weight_point",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 0,
+     "logical": "N5",
+     "type": "DECIMAL(5,0)"
+    },
+    {
+     "code": "included",
+     "name": "included",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "sort_no",
+     "name": "sort_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "grading_scheme",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "open_no",
+     "item_code"
+    ]
+   ]
+  },
+  {
+   "code": "grade_change",
+   "name": "改分申请",
+   "domain": "成绩",
+   "pk": [
+    "grade_change_no"
+   ],
+   "columns": [
+    {
+     "code": "grade_change_no",
+     "name": "改分申请号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "只追加，不覆盖旧单",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "grade_record_no",
+     "name": "成绩记录号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`grade_record`",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "item_no",
+     "name": "成绩项号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`grading_item`；改总评时为空",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "term_code",
+     "name": "申请学期码",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "old_score",
+     "name": "原成绩",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "申请时该总评或成绩项的值",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "new_score",
+     "name": "新成绩",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "审批通过后写入成绩记录的值",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "reason",
+     "name": "变更原因",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "evidence_ref",
+     "name": "凭据引用",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "查卷结论或材料引用",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "apply_time",
+     "name": "申请时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "effect_time",
+     "name": "生效时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "审批通过并写入成绩记录的时间",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "approval_no",
+     "name": "审批单号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`approval`，一单一张",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "prev_change_no",
+     "name": "重提前序单号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "自引用，退回后新单可指旧单",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "grade_check_no",
+     "name": "查卷申请号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`grade_check`，可作为改分依据",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "grade_record_no"
+     ],
+     "ref": "grade_record",
+     "nullable": false,
+     "joins": [
+      [
+       "grade_record_no",
+       "grade_record_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "item_no"
+     ],
+     "ref": "grading_item",
+     "nullable": true,
+     "joins": [
+      [
+       "item_no",
+       "item_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "prev_change_no"
+     ],
+     "ref": "grade_change",
+     "nullable": true,
+     "joins": [
+      [
+       "prev_change_no",
+       "grade_change_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "grade_check_no"
+     ],
+     "ref": "grade_check",
+     "nullable": true,
+     "joins": [
+      [
+       "grade_check_no",
+       "grade_check_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "approval_no"
+    ]
+   ]
+  },
+  {
+   "code": "grade_check",
+   "name": "查卷申请",
+   "domain": "成绩",
+   "pk": [
+    "grade_check_no"
+   ],
+   "columns": [
+    {
+     "code": "grade_check_no",
+     "name": "查卷申请号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "grade_record_no",
+     "name": "成绩记录号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`grade_record`，固定申请时的成绩",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "item_no",
+     "name": "成绩项号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`grading_item`；查总评时为空",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "reason",
+     "name": "申请原因",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "target_type",
+     "name": "目标类别",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 总评 / 2 成绩项",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "check_conclusion",
+     "name": "查卷结论",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "apply_time",
+     "name": "申请时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "approval_no",
+     "name": "审批单号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`approval`，一单一张",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "grade_record_no"
+     ],
+     "ref": "grade_record",
+     "nullable": false,
+     "joins": [
+      [
+       "grade_record_no",
+       "grade_record_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "item_no"
+     ],
+     "ref": "grading_item",
+     "nullable": true,
+     "joins": [
+      [
+       "item_no",
+       "item_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "approval_no"
+    ]
+   ]
+  },
+  {
+   "code": "paper_analysis",
+   "name": "试卷分析",
+   "domain": "成绩",
+   "pk": [
+    "open_no"
+   ],
+   "columns": [
+    {
+     "code": "open_no",
+     "name": "open_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "body",
+     "name": "body",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "record_time",
+     "name": "record_time",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "gpa_rule",
+   "name": "绩点规则",
+   "domain": "成绩",
+   "pk": [
+    "gpa_rule_no",
+    "gpa_ver_no"
+   ],
+   "columns": [
+    {
+     "code": "gpa_rule_no",
+     "name": "规则编号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "一套分段绩点一个编号",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "gpa_ver_no",
+     "name": "版本号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "换版新增一组行，不改旧行",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "effect_scope",
+     "name": "生效范围",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 启用 / 2 停用",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [],
+   "unique": []
+  },
+  {
+   "code": "gpa_rule_band",
+   "name": "绩点档位",
+   "domain": "成绩",
+   "pk": [
+    "gpa_rule_no",
+    "gpa_ver_no",
+    "band_no"
+   ],
+   "columns": [
+    {
+     "code": "gpa_rule_no",
+     "name": "规则编号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`gpa_rule`，一个版本一组档位",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "gpa_ver_no",
+     "name": "版本号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "与规则编号共同指向规则版本",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "band_no",
+     "name": "档位序号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "一个档位一行",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "band_name",
+     "name": "档位名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "优／良／中／及格，或 A／B／C",
+     "base": "VARCHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "VA10",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "code": "lower_bound",
+     "name": "起始分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "upper_bound",
+     "name": "结束分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "upper_included",
+     "name": "边界归属",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "1 含上界，0 不含上界",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "points",
+     "name": "绩点",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "0–5",
+     "base": "DECIMAL",
+     "length": 3,
+     "scale": 1,
+     "logical": "N3,1",
+     "type": "DECIMAL(3,1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "gpa_rule_no",
+      "gpa_ver_no"
+     ],
+     "ref": "gpa_rule",
+     "nullable": false,
+     "joins": [
+      [
+       "gpa_rule_no",
+       "gpa_rule_no"
+      ],
+      [
+       "gpa_ver_no",
+       "gpa_ver_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "exam_schedule",
+   "name": "考试安排",
+   "domain": "考试",
+   "pk": [
+    "exam_no"
+   ],
+   "columns": [
+    {
+     "code": "exam_no",
+     "name": "考试编号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "name",
+     "name": "活动名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "type",
+     "name": "考试类别",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 正考 / 2 补考 / 3 缓考",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "term_code",
+     "name": "学年学期码",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`term`",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "exam_stage",
+     "name": "考试学期类别",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "期初／期中／期末",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "exam_date",
+     "name": "考试日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "start_period",
+     "name": "起始节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1–14",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "end_period",
+     "name": "结束节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "不小于起始节",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 草稿 / 2 已发布 / 3 已替换 / 4 已撤销",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "revision",
+     "name": "修订号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "改期新增修订，不覆盖旧行",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "prev_exam_no",
+     "name": "前序考试编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "自引用，替换关系",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "cancel_reason",
+     "name": "撤销原因",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "prev_exam_no"
+     ],
+     "ref": "exam_schedule",
+     "nullable": true,
+     "joins": [
+      [
+       "prev_exam_no",
+       "exam_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "exam_class",
+   "name": "考试覆盖教学班",
+   "domain": "考试",
+   "pk": [
+    "exam_no",
+    "open_no"
+   ],
+   "columns": [
+    {
+     "code": "exam_no",
+     "name": "exam_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "open_no",
+     "name": "open_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "exam_no"
+     ],
+     "ref": "exam_schedule",
+     "nullable": false,
+     "joins": [
+      [
+       "exam_no",
+       "exam_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "exam_room",
+   "name": "考场分配",
+   "domain": "考试",
+   "pk": [
+    "exam_no",
+    "room_seq_no"
+   ],
+   "columns": [
+    {
+     "code": "exam_no",
+     "name": "exam_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "room_seq_no",
+     "name": "room_seq_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "capacity_snapshot",
+     "name": "capacity_snapshot",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "assigned_count",
+     "name": "assigned_count",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "alloc_time",
+     "name": "alloc_time",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "building_code",
+     "name": "教学楼号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "room_no",
+     "name": "教室号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "exam_no"
+     ],
+     "ref": "exam_schedule",
+     "nullable": false,
+     "joins": [
+      [
+       "exam_no",
+       "exam_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "building_code",
+      "room_no"
+     ],
+     "ref": "room",
+     "nullable": false,
+     "joins": [
+      [
+       "building_code",
+       "building_code"
+      ],
+      [
+       "room_no",
+       "room_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "exam_invigilator",
+   "name": "监考安排",
+   "domain": "考试",
+   "pk": [
+    "exam_no",
+    "room_seq_no",
+    "teacher_no"
+   ],
+   "columns": [
+    {
+     "code": "exam_no",
+     "name": "exam_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "room_seq_no",
+     "name": "room_seq_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "invigilator_role",
+     "name": "invigilator_role",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "exam_no",
+      "room_seq_no"
+     ],
+     "ref": "exam_room",
+     "nullable": false,
+     "joins": [
+      [
+       "exam_no",
+       "exam_no"
+      ],
+      [
+       "room_seq_no",
+       "room_seq_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "exam_deferral",
+   "name": "缓考申请",
+   "domain": "考试",
+   "pk": [
+    "deferral_no"
+   ],
+   "columns": [
+    {
+     "code": "deferral_no",
+     "name": "deferral_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "reason",
+     "name": "reason",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "material_ref",
+     "name": "material_ref",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "apply_date",
+     "name": "申请日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "enroll_no",
+     "name": "选课记录号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "exam_no",
+     "name": "考试编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "prev_deferral_no",
+     "name": "deferral_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "enroll_no"
+     ],
+     "ref": "enrollment",
+     "nullable": false,
+     "joins": [
+      [
+       "enroll_no",
+       "enroll_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "exam_no"
+     ],
+     "ref": "exam_schedule",
+     "nullable": false,
+     "joins": [
+      [
+       "exam_no",
+       "exam_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "prev_deferral_no"
+     ],
+     "ref": "exam_deferral",
+     "nullable": true,
+     "joins": [
+      [
+       "prev_deferral_no",
+       "deferral_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "approval_no"
+    ]
+   ]
+  },
+  {
+   "code": "student_status",
+   "name": "学籍",
+   "domain": "学籍",
+   "pk": [
+    "student_no"
+   ],
+   "columns": [
+    {
+     "code": "student_no",
+     "name": "学号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "与 `student` 同键，一人一条（C03）",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "current_grade",
+     "name": "当前年级",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "留级会变",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "status",
+     "name": "学籍状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 在读 / 2 休学 / 3 保留学籍 / 4 退学 / 5 肄业 / 6 毕业 / 7 结业",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "study_status",
+     "name": "在校状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 在校 / 2 离校",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "effect_term",
+     "name": "状态生效学期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "逻辑引用 `term`",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "expect_grad_date",
+     "name": "预计毕业日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "college_code",
+     "name": "当前学院代码",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`college`",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "major_code",
+     "name": "当前专业代码",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`major`",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "class_no",
+     "name": "当前班级编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`class`",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "college_code"
+     ],
+     "ref": "college",
+     "nullable": false,
+     "joins": [
+      [
+       "college_code",
+       "college_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "major_code"
+     ],
+     "ref": "major",
+     "nullable": false,
+     "joins": [
+      [
+       "major_code",
+       "major_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "class_no"
+     ],
+     "ref": "class",
+     "nullable": false,
+     "joins": [
+      [
+       "class_no",
+       "class_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "status_change",
+   "name": "学籍异动",
+   "domain": "学籍",
+   "pk": [
+    "change_no"
+   ],
+   "columns": [
+    {
+     "code": "change_no",
+     "name": "异动单号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "只追加",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "student_no",
+     "name": "学号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`student`",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "type_code",
+     "name": "异动类别",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`change_type`",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "apply_time",
+     "name": "申请时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "effect_term",
+     "name": "生效学期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "逻辑引用 `term`",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "old_snapshot",
+     "name": "原值快照",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "学院／专业／班级／年级／状态，生效前须等于当前学籍（C20）",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "new_value",
+     "name": "目标值",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "空表示该项不变",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "reason",
+     "name": "异动原因",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "effect_status",
+     "name": "生效状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 待生效 / 2 已生效 / 3 冲突待裁决",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "effect_time",
+     "name": "生效时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "effect_operator",
+     "name": "生效人工号",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "approval_no",
+     "name": "审批单号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`approval`，异动单不存审核字段（C08）",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "type_code"
+     ],
+     "ref": "change_type",
+     "nullable": false,
+     "joins": [
+      [
+       "type_code",
+       "type_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "change_type",
+   "name": "异动类别",
+   "domain": "学籍",
+   "pk": [
+    "type_code"
+   ],
+   "columns": [
+    {
+     "code": "type_code",
+     "name": "type_code",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "category",
+     "name": "category",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "change_affil",
+     "name": "change_affil",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    },
+    {
+     "code": "effect_rule",
+     "name": "effect_rule",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "is_final",
+     "name": "is_final",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "name"
+    ]
+   ]
+  },
+  {
+   "code": "change_rule",
+   "name": "异动类别规则",
+   "domain": "学籍",
+   "pk": [
+    "type_code",
+    "from_status"
+   ],
+   "columns": [
+    {
+     "code": "type_code",
+     "name": "type_code",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "from_status",
+     "name": "原学籍状态",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "to_status",
+     "name": "to_status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "remark",
+     "name": "remark",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "type_code"
+     ],
+     "ref": "change_type",
+     "nullable": false,
+     "joins": [
+      [
+       "type_code",
+       "type_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "family",
+   "name": "家庭成员",
+   "domain": "学籍",
+   "pk": [
+    "student_no",
+    "name",
+    "relation"
+   ],
+   "columns": [
+    {
+     "code": "student_no",
+     "name": "student_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "name",
+     "name": "姓名",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "relation",
+     "name": "关系",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "id_type",
+     "name": "id_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "id_no",
+     "name": "id_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 64,
+     "scale": null,
+     "logical": "A64",
+     "type": "CHAR(64)"
+    },
+    {
+     "code": "phone",
+     "name": "phone",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "working",
+     "name": "working",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "grad_audit",
+   "name": "毕业资格审核",
+   "domain": "学籍",
+   "pk": [
+    "student_no",
+    "batch_no"
+   ],
+   "columns": [
+    {
+     "code": "student_no",
+     "name": "student_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "batch_no",
+     "name": "batch_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "required_credits",
+     "name": "required_credits",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "earned_credits",
+     "name": "earned_credits",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "audit_conclusion",
+     "name": "audit_conclusion",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "VA10",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "code": "auditor_no",
+     "name": "auditor_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "audit_time",
+     "name": "审核时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "remark",
+     "name": "备注",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "building",
+   "name": "教学楼",
+   "domain": "教室与时间资源",
+   "pk": [
+    "building_code"
+   ],
+   "columns": [
+    {
+     "code": "building_code",
+     "name": "building_code",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "campus",
+     "name": "campus",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "floors",
+     "name": "floors",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [],
+   "unique": []
+  },
+  {
+   "code": "room_type",
+   "name": "教室类型",
+   "domain": "教室与时间资源",
+   "pk": [
+    "room_type_no"
+   ],
+   "columns": [
+    {
+     "code": "room_type_no",
+     "name": "room_type_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "name",
+     "name": "name",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "schedulable_flag",
+     "name": "schedulable_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TINYINT",
+     "length": 1,
+     "scale": null,
+     "logical": "BL",
+     "type": "TINYINT(1)"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "name"
+    ]
+   ]
+  },
+  {
+   "code": "room",
+   "name": "教室",
+   "domain": "教室与时间资源",
+   "pk": [
+    "building_code",
+    "room_no"
+   ],
+   "columns": [
+    {
+     "code": "building_code",
+     "name": "教学楼号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`building`",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "room_no",
+     "name": "教室号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "楼内唯一",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "name",
+     "name": "教室名称",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 50,
+     "scale": null,
+     "logical": "VA50",
+     "type": "VARCHAR(50)"
+    },
+    {
+     "code": "room_type_no",
+     "name": "教室类型编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`room_type`",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "capacity",
+     "name": "容量",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "考场容量快照的来源",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "function_area",
+     "name": "教学功能区",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 可用 / 2 维修 / 3 停用 / 4 锁定",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "building_code"
+     ],
+     "ref": "building",
+     "nullable": false,
+     "joins": [
+      [
+       "building_code",
+       "building_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "room_type_no"
+     ],
+     "ref": "room_type",
+     "nullable": false,
+     "joins": [
+      [
+       "room_type_no",
+       "room_type_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "title_change",
+   "name": "职称变更",
+   "domain": "组织与人员",
+   "pk": [
+    "teacher_no",
+    "effect_date"
+   ],
+   "columns": [
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "effect_date",
+     "name": "生效日期",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "title",
+     "name": "title",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "assess_date",
+     "name": "assess_date",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "remark",
+     "name": "备注",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "teaching_qualification",
+   "name": "授课资格",
+   "domain": "组织与人员",
+   "pk": [
+    "teacher_no",
+    "course_no"
+   ],
+   "columns": [
+    {
+     "code": "teacher_no",
+     "name": "teacher_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "course_no",
+     "name": "course_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "valid_from",
+     "name": "valid_from",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "course_no"
+     ],
+     "ref": "course",
+     "nullable": false,
+     "joins": [
+      [
+       "course_no",
+       "course_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "review_batch",
+   "name": "评价批次",
+   "domain": "评教",
+   "pk": [
+    "batch_no"
+   ],
+   "columns": [
+    {
+     "code": "batch_no",
+     "name": "批次号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "type",
+     "name": "评价类别",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "课程评价／满意度调查",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "year",
+     "name": "年度",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "term_code",
+     "name": "学期码",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "`term`",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "start_date",
+     "name": "开始日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "end_date",
+     "name": "截止日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 草拟 / 2 开放 / 3 关闭 / 4 结果已发布",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "min_sample",
+     "name": "最小样本阈值",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "低于则抑制结果",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "pub_time",
+     "name": "结果发布时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "为空即结果不可见",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "review_item",
+   "name": "问卷指标",
+   "domain": "评教",
+   "pk": [
+    "item_code"
+   ],
+   "columns": [
+    {
+     "code": "item_code",
+     "name": "指标代码",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "item_title",
+     "name": "item_title",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "item_type",
+     "name": "item_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "required_flag",
+     "name": "required_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "options",
+     "name": "options",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "value_range",
+     "name": "value_range",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "VA10",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "code": "weight",
+     "name": "weight",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DECIMAL",
+     "length": 4,
+     "scale": 1,
+     "logical": "N4,1",
+     "type": "DECIMAL(4,1)"
+    },
+    {
+     "code": "sort_no",
+     "name": "sort_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "batch_no",
+     "name": "批次号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "batch_no"
+     ],
+     "ref": "review_batch",
+     "nullable": false,
+     "joins": [
+      [
+       "batch_no",
+       "batch_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "review_answer",
+   "name": "评教答案",
+   "domain": "评教",
+   "pk": [
+    "answer_no",
+    "item_code"
+   ],
+   "columns": [
+    {
+     "code": "answer_no",
+     "name": "答卷号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "同一份答卷的题目靠本列聚合",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "item_code",
+     "name": "指标代码",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`review_item`",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "num_score",
+     "name": "数值得分",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "按题目分制",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "opt_answer",
+     "name": "选项答案",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "限定选项",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "text_answer",
+     "name": "文本答案",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "文本题",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "answer_no"
+     ],
+     "ref": "review_sheet",
+     "nullable": false,
+     "joins": [
+      [
+       "answer_no",
+       "answer_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "item_code"
+     ],
+     "ref": "review_item",
+     "nullable": false,
+     "joins": [
+      [
+       "item_code",
+       "item_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "thesis_topic",
+   "name": "毕设课题",
+   "domain": "毕业设计",
+   "pk": [
+    "topic_no"
+   ],
+   "columns": [
+    {
+     "code": "topic_no",
+     "name": "topic_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "grad_year",
+     "name": "grad_year",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "title_cn",
+     "name": "title_cn",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 100,
+     "scale": null,
+     "logical": "VA100",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "code": "title_en",
+     "name": "title_en",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 100,
+     "scale": null,
+     "logical": "VA100",
+     "type": "VARCHAR(100)"
+    },
+    {
+     "code": "abstract",
+     "name": "abstract",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "tutor_outside",
+     "name": "tutor_outside",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "capacity",
+     "name": "capacity",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "pub_status",
+     "name": "pub_status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "source",
+     "name": "来源",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "type",
+     "name": "类型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "research_dir",
+     "name": "研究方向",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 60,
+     "scale": null,
+     "logical": "VA60",
+     "type": "VARCHAR(60)"
+    },
+    {
+     "code": "apply_limit",
+     "name": "申报上限",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "scope",
+     "name": "限选范围",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "tutor_no",
+     "name": "teacher_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "tutor_no2",
+     "name": "teacher_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "tutor_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "tutor_no",
+       "teacher_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "tutor_no2"
+     ],
+     "ref": "teacher",
+     "nullable": true,
+     "joins": [
+      [
+       "tutor_no2",
+       "teacher_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": true,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "thesis_topic_apply",
+   "name": "选题申请",
+   "domain": "毕业设计",
+   "pk": [
+    "apply_no"
+   ],
+   "columns": [
+    {
+     "code": "apply_no",
+     "name": "apply_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "status",
+     "name": "status",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "opinion",
+     "name": "opinion",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "withdraw_reason",
+     "name": "withdraw_reason",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "apply_time",
+     "name": "申请时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "handle_time",
+     "name": "处理时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "student_no",
+     "name": "学号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "topic_no",
+     "name": "topic_no",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "topic_no"
+     ],
+     "ref": "thesis_topic",
+     "nullable": false,
+     "joins": [
+      [
+       "topic_no",
+       "topic_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "thesis_project",
+   "name": "毕设任务",
+   "domain": "毕业设计",
+   "pk": [
+    "project_no"
+   ],
+   "columns": [
+    {
+     "code": "project_no",
+     "name": "任务号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "student_no",
+     "name": "学号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`student`",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "topic_no",
+     "name": "课题编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`thesis_topic`",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "apply_no",
+     "name": "选题申请号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "`thesis_topic_apply`，一个申请至多形成一个任务",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "status",
+     "name": "任务状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 进行中 / 2 已完成 / 3 已终止",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "confirm_date",
+     "name": "确认日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "total_score",
+     "name": "总评成绩",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "0–100，未录入为空",
+     "base": "DECIMAL",
+     "length": 5,
+     "scale": 1,
+     "logical": "N5,1",
+     "type": "DECIMAL(5,1)"
+    },
+    {
+     "code": "grade_level",
+     "name": "等级",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "优／良／中／及格／不及格",
+     "base": "VARCHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "VA10",
+     "type": "VARCHAR(10)"
+    },
+    {
+     "code": "score_time",
+     "name": "成绩录入时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "pub_time",
+     "name": "成绩发布时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "为空即未发布",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "correct_reason",
+     "name": "更正原因",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "student_no"
+     ],
+     "ref": "student",
+     "nullable": false,
+     "joins": [
+      [
+       "student_no",
+       "student_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "topic_no"
+     ],
+     "ref": "thesis_topic",
+     "nullable": false,
+     "joins": [
+      [
+       "topic_no",
+       "topic_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "apply_no"
+     ],
+     "ref": "thesis_topic_apply",
+     "nullable": false,
+     "joins": [
+      [
+       "apply_no",
+       "apply_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "apply_no"
+    ]
+   ]
+  },
+  {
+   "code": "thesis_stage_req",
+   "name": "毕设阶段要求",
+   "domain": "毕业设计",
+   "pk": [
+    "req_no"
+   ],
+   "columns": [
+    {
+     "code": "req_no",
+     "name": "req_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "grad_year",
+     "name": "grad_year",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "stage",
+     "name": "stage",
+     "pk": false,
+     "fk": false,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "stage_name",
+     "name": "stage_name",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "VA20",
+     "type": "VARCHAR(20)"
+    },
+    {
+     "code": "stage_order",
+     "name": "stage_order",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "material_type",
+     "name": "material_type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "submit_role",
+     "name": "submit_role",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "required_flag",
+     "name": "required_flag",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "pre_rule",
+     "name": "pre_rule",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "start_date",
+     "name": "开始日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    },
+    {
+     "code": "end_date",
+     "name": "截止日期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATE",
+     "length": null,
+     "scale": null,
+     "logical": "D",
+     "type": "DATE"
+    }
+   ],
+   "references": [],
+   "unique": [
+    [
+     "grad_year",
+     "stage"
+    ]
+   ]
+  },
+  {
+   "code": "thesis_material",
+   "name": "毕设阶段提交",
+   "domain": "毕业设计",
+   "pk": [
+    "task_no",
+    "req_no"
+   ],
+   "columns": [
+    {
+     "code": "task_no",
+     "name": "task_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "req_no",
+     "name": "req_no",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "submit_time",
+     "name": "submit_time",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "audit_result",
+     "name": "audit_result",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "audit_opinion",
+     "name": "audit_opinion",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "auditor_no",
+     "name": "auditor_no",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "file_name",
+     "name": "文件名",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "storage_uri",
+     "name": "存储路径",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
+     "code": "checksum",
+     "name": "文件校验值",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 64,
+     "scale": null,
+     "logical": "A64",
+     "type": "CHAR(64)"
+    },
+    {
+     "code": "audit_time",
+     "name": "审核时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "task_no"
+     ],
+     "ref": "thesis_project",
+     "nullable": false,
+     "joins": [
+      [
+       "task_no",
+       "project_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "req_no"
+     ],
+     "ref": "thesis_stage_req",
+     "nullable": false,
+     "joins": [
+      [
+       "req_no",
+       "req_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": true,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "thesis_change",
+   "name": "毕设变更申请",
+   "domain": "毕业设计",
+   "pk": [
+    "change_no"
+   ],
+   "columns": [
+    {
+     "code": "change_no",
+     "name": "change_no",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "type",
+     "name": "type",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "effect_time",
+     "name": "effect_time",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "old_value",
+     "name": "原值快照",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "new_value",
+     "name": "拟值快照",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "reason",
+     "name": "原因",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": true,
+     "note": "",
+     "base": "TEXT",
+     "length": null,
+     "scale": null,
+     "logical": "TXT",
+     "type": "TEXT"
+    },
+    {
+     "code": "project_no",
+     "name": "任务号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "approval_no",
+     "name": "单据号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": false,
+     "note": "",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "project_no"
+     ],
+     "ref": "thesis_project",
+     "nullable": false,
+     "joins": [
+      [
+       "project_no",
+       "project_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "approval_no"
+    ]
+   ]
+  },
+  {
+   "code": "exam_assignment",
+   "name": "应考分配",
+   "domain": "考试",
+   "pk": [
+    "exam_no",
+    "enroll_no"
+   ],
+   "columns": [
+    {
+     "code": "exam_no",
+     "name": "考试编号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "与考场序号共同定位考场",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "enroll_no",
+     "name": "选课记录号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "每场每条修读只有一个考场",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "room_seq_no",
+     "name": "考场序号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "同场内序号",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "deferral_no",
+     "name": "缓考申请号",
+     "pk": false,
+     "fk": true,
+     "uk": true,
+     "nullable": true,
+     "note": "后续缓考场次指向获准申请",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "alloc_time",
+     "name": "分配时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "发布时刻",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "exam_no",
+      "room_seq_no"
+     ],
+     "ref": "exam_room",
+     "nullable": false,
+     "joins": [
+      [
+       "exam_no",
+       "exam_no"
+      ],
+      [
+       "room_seq_no",
+       "room_seq_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "enroll_no"
+     ],
+     "ref": "enrollment",
+     "nullable": false,
+     "joins": [
+      [
+       "enroll_no",
+       "enroll_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "deferral_no"
+     ],
+     "ref": "exam_deferral",
+     "nullable": true,
+     "joins": [
+      [
+       "deferral_no",
+       "deferral_no"
+      ]
+     ]
+    }
+   ],
+   "unique": [
+    [
+     "deferral_no"
+    ]
+   ]
+  },
+  {
+   "code": "review_sheet",
+   "name": "匿名答卷",
+   "domain": "评教",
+   "pk": [
+    "answer_no"
+   ],
+   "columns": [
+    {
+     "code": "answer_no",
+     "name": "答卷号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "每位被评教师独立随机生成",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "batch_no",
+     "name": "批次号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "对应一套问卷",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "与教师工号共同引用授课关系",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "teacher_no",
+     "name": "被评教师",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "按教师统计",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "submit_time",
+     "name": "提交时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "统计归档使用，按日保存",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "batch_no"
+     ],
+     "ref": "review_batch",
+     "nullable": false,
+     "joins": [
+      [
+       "batch_no",
+       "batch_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "open_no",
+      "teacher_no"
+     ],
+     "ref": "teaching_assignment",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ],
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "class_session",
+   "name": "上课安排",
+   "domain": "课程与选课",
+   "pk": [
+    "session_no"
+   ],
+   "columns": [
+    {
+     "code": "session_no",
+     "name": "安排号",
+     "pk": true,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "一段相同时间、教师、地点的课次",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "由教学班确定学期",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "teacher_no",
+     "name": "任课工号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "实际上课教师",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    },
+    {
+     "code": "building_code",
+     "name": "教学楼号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "与教室号共同引用教室",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "room_no",
+     "name": "教室号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "楼内编号",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "weekday",
+     "name": "星期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1～7",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "start_period",
+     "name": "起始节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "按学期作息",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "end_period",
+     "name": "结束节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "含结束节",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "start_week",
+     "name": "起始周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "按校历",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "end_week",
+     "name": "结束周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "含结束周",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "week_parity",
+     "name": "周型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "0 全周，1 单周，2 双周",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    },
+    {
+     "code": "status",
+     "name": "状态",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 有效，0 已替换或停课",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "teacher_no"
+     ],
+     "ref": "teacher",
+     "nullable": false,
+     "joins": [
+      [
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "building_code",
+      "room_no"
+     ],
+     "ref": "room",
+     "nullable": false,
+     "joins": [
+      [
+       "building_code",
+       "building_code"
+      ],
+      [
+       "room_no",
+       "room_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "room_booking",
+   "name": "教室借用单",
+   "domain": "教室与时间资源",
+   "pk": [
+    "approval_no"
+   ],
+   "columns": [
+    {
+     "code": "approval_no",
+     "name": "审批单号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "审批单保存申请人、事由和进度",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "term_code",
+     "name": "学年学期码",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "校历",
+     "base": "VARCHAR",
+     "length": 12,
+     "scale": null,
+     "logical": "VA12",
+     "type": "VARCHAR(12)"
+    },
+    {
+     "code": "building_code",
+     "name": "教学楼号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "与教室号共同定位",
+     "base": "CHAR",
+     "length": 8,
+     "scale": null,
+     "logical": "A8",
+     "type": "CHAR(8)"
+    },
+    {
+     "code": "room_no",
+     "name": "教室号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "目标教室",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "people_count",
+     "name": "使用人数",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1 至教室容量",
+     "base": "INT",
+     "length": null,
+     "scale": null,
+     "logical": "I",
+     "type": "INT"
+    },
+    {
+     "code": "weekday",
+     "name": "星期",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "1～7",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "start_period",
+     "name": "起始节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "按学期作息",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "end_period",
+     "name": "结束节",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "含结束节",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "start_week",
+     "name": "起始周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "按校历",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "end_week",
+     "name": "结束周",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "含结束周",
+     "base": "TINYINT",
+     "length": null,
+     "scale": null,
+     "logical": "TI",
+     "type": "TINYINT"
+    },
+    {
+     "code": "week_parity",
+     "name": "周型",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "0 全周，1 单周，2 双周",
+     "base": "CHAR",
+     "length": 1,
+     "scale": null,
+     "logical": "A1",
+     "type": "CHAR(1)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "approval",
+     "nullable": false,
+     "joins": [
+      [
+       "approval_no",
+       "approval_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "term_code"
+     ],
+     "ref": "term",
+     "nullable": false,
+     "joins": [
+      [
+       "term_code",
+       "term_code"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "building_code",
+      "room_no"
+     ],
+     "ref": "room",
+     "nullable": false,
+     "joins": [
+      [
+       "building_code",
+       "building_code"
+      ],
+      [
+       "room_no",
+       "room_no"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  },
+  {
+   "code": "class_major",
+   "name": "教学班限选专业",
+   "domain": "课程与选课",
+   "pk": [
+    "open_no",
+    "major_code"
+   ],
+   "columns": [
+    {
+     "code": "open_no",
+     "name": "开课编号",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "无限制行表示开放给全部专业",
+     "base": "CHAR",
+     "length": 10,
+     "scale": null,
+     "logical": "A10",
+     "type": "CHAR(10)"
+    },
+    {
+     "code": "major_code",
+     "name": "专业代码",
+     "pk": true,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "按当前学籍专业核验",
+     "base": "CHAR",
+     "length": 20,
+     "scale": null,
+     "logical": "A20",
+     "type": "CHAR(20)"
+    }
+   ],
+   "references": [
+    {
+     "cols": [
+      "open_no"
+     ],
+     "ref": "teaching_class",
+     "nullable": false,
+     "joins": [
+      [
+       "open_no",
+       "open_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "major_code"
+     ],
+     "ref": "major",
+     "nullable": false,
+     "joins": [
+      [
+       "major_code",
+       "major_code"
+      ]
+     ]
+    }
+   ],
+   "unique": []
+  }
+ ],
+ "indexes": {
+  "timeslot_occupancy": [
+   {
+    "source": "冲突复验（`sp_occupy`）",
+    "table": "timeslot_occupancy",
+    "cols": [
+     "resource_type",
+     "resource_id",
+     "term_code",
+     "weekday",
+     "start_period",
+     "status"
+    ],
+    "kind": "普通",
+    "reason": "加锁复验按这四列的字面顺序取等值、节次取范围，锁住同资源同星期的一小段，再在过程内判周次与节次区间相交；同区间是否有行另由主键定位（C15）"
+   },
+   {
+    "source": "班级课表（`v_class_schedule`）",
+    "table": "timeslot_occupancy",
+    "cols": [
+     "term_code",
+     "resource_type",
+     "resource_id",
+     "weekday"
+    ],
+    "kind": "普通",
+    "reason": "按学期与资源取整周网格，覆盖一次课表的全部行"
+   },
+   {
+    "source": "资源占用统计",
+    "table": "timeslot_occupancy",
+    "cols": [
+     "term_code",
+     "source_type"
+    ],
+    "kind": "普通",
+    "reason": "教室使用统计按来源类型分组，走覆盖索引"
+   }
+  ],
+  "enrollment": [
+   {
+    "source": "选课名单（`v_teacher_roster`）",
+    "table": "enrollment",
+    "cols": [
+     "open_no",
+     "status"
+    ],
+    "kind": "普通",
+    "reason": "按教学班取有效记录，退选行不进名单"
+   },
+   {
+    "source": "一人一课校验（`sp_enroll`）",
+    "table": "enrollment",
+    "cols": [
+     "student_no",
+     "course_no",
+     "term_code",
+     "active_flag"
+    ],
+    "kind": "唯一",
+    "reason": "既做 C18 的约束，也做\"选课前查重\"的访问路径"
+   },
+   {
+    "source": "评教准入（`v_student_transcript`）",
+    "table": "enrollment",
+    "cols": [
+     "student_no",
+     "open_no",
+     "review_flag"
+    ],
+    "kind": "普通",
+    "reason": "按学生与教学班取评教完成标记（C29）"
+   }
+  ],
+  "grade_record": [
+   {
+    "source": "登分待办",
+    "table": "grade_record",
+    "cols": [
+     "entry_status",
+     "pub_time"
+    ],
+    "kind": "普通",
+    "reason": "按登分状态取未提交与待发布记录，发布时间为空即未发布"
+   }
+  ],
+  "approval": [
+   {
+    "source": "待办审批（`v_pending_approval`）",
+    "table": "approval",
+    "cols": [
+     "current_step",
+     "status",
+     "apply_time"
+    ],
+    "kind": "普通",
+    "reason": "按岗位环节与状态取待办，按申请时间排序"
+   }
+  ],
+  "grading_item": [
+   {
+    "source": "成绩项查重",
+    "table": "grading_item",
+    "cols": [
+     "open_no",
+     "item_code"
+    ],
+    "kind": "唯一",
+    "reason": "一个教学班内成绩项编号唯一，兼作约束"
+   }
+  ],
+  "exam_deferral": [
+   {
+    "source": "缓考待安排",
+    "table": "exam_deferral",
+    "cols": [
+     "exam_no",
+     "enroll_no"
+    ],
+    "kind": "普通",
+    "reason": "按考试与修读定位缓考，判断同一场次同一修读是否已有有效申请"
+   }
+  ],
+  "status_change": [
+   {
+    "source": "学籍卡片",
+    "table": "status_change",
+    "cols": [
+     "student_no",
+     "apply_time"
+    ],
+    "kind": "普通",
+    "reason": "按学生取异动历史，按时间倒序"
+   }
+  ],
+  "thesis_material": [
+   {
+    "source": "待审材料",
+    "table": "thesis_material",
+    "cols": [
+     "audit_result",
+     "submit_time"
+    ],
+    "kind": "普通",
+    "reason": "按审核结论取待审与退回的阶段提交，按提交时间排序"
+   }
+  ],
+  "audit_log": [
+   {
+    "source": "审计检索",
+    "table": "audit_log",
+    "cols": [
+     "obj_type",
+     "obj_id",
+     "oper_time"
+    ],
+    "kind": "普通",
+    "reason": "按对象查操作历史；日志表写多读少，不建第二索引"
+   }
+  ],
+  "review_sheet": [
+   {
+    "source": "匿名答卷汇总",
+    "table": "review_sheet",
+    "cols": [
+     "batch_no",
+     "open_no"
+    ],
+    "kind": "普通",
+    "reason": "按批次与教学班取答卷，汇总与归档都走这条路径"
+   }
+  ]
+ }
+}

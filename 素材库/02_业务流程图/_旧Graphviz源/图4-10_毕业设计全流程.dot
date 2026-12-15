@@ -1,0 +1,37 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.35",nodesep="0.45",ranksep="0.65",fontname="Microsoft YaHei"];
+node [shape=box,style="rounded,filled",fillcolor="#F2F6FA",color="#7B8D9E",fontname="Microsoft YaHei",fontsize=13,margin="0.16,0.10"];
+edge [fontname="Microsoft YaHei",fontsize=11,color="#52677C"];
+n0 [label="教师\n申报课题与导师关系",shape=box,width=2.21,height=0.91];
+n1 [label="教务\n审核课题版本",shape=box,width=1.90,height=0.91];
+n2 [label="学生\n查询并提出选题申请",shape=box,width=2.21,height=0.91];
+n3 [label="教师\n确认资格和最终容量",shape=box,width=2.21,height=0.91];
+n4 [label="系统\n创建有效指导项目",shape=box,width=2.02,height=0.91];
+n5 [label="教师\n发布任务书",shape=box,width=1.90,height=0.91];
+n6 [label="学生\n提交开题材料",shape=box,width=1.90,height=0.91];
+n7 [label="教师\n审核具体材料版本",shape=box,width=2.02,height=0.91];
+n8 [label="学生\n依阶段要求提交中期 内审 定稿\n 查重",shape=box,width=3.18,height=1.19];
+n9 [label="教师\n审核版本并录入成绩",shape=box,width=2.21,height=0.91];
+n10 [label="教务\n审核并发布成绩",shape=box,width=1.90,height=0.91];
+n11 [label="学生\n查询本人已发布成绩",shape=box,width=2.21,height=0.91];
+reject [label="审核退回\n新增修订版",shape=box,width=1.90,height=0.91];
+fail [label="确认失败\n不建项目 不占名额",shape=box,width=2.12,height=0.91];
+change [label="题目或导师变更支线\n申请→意见→审批→原子生效",shape=box,width=2.97,height=0.91];
+n0 -> n1 [label=""];
+n1 -> n2 [label=""];
+n2 -> n3 [label=""];
+n3 -> n4 [label=""];
+n4 -> n5 [label=""];
+n5 -> n6 [label=""];
+n6 -> n7 [label=""];
+n7 -> n8 [label=""];
+n8 -> n9 [label=""];
+n9 -> n10 [label=""];
+n10 -> n11 [label=""];
+n1 -> n0 [label="退回修订"];
+n3 -> fail [label="资格/容量失败"];
+n7 -> reject [label="退回"];
+reject -> n6 [label="重新提交"];
+n4 -> change [label="需要变更"];
+change -> n8 [label="保留历史继续"];
+}

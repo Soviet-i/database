@@ -1,0 +1,20 @@
+@startuml
+' SSD-06-02　维护职称与授课资格（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-06-02　维护职称与授课资格
+autonumber
+actor "教务管理员（教务处岗）" as A
+participant 教务系统 as Sys
+A -> Sys : 选择教师(工号)
+Sys --> A : 现任职称 + 变更历史 + 授课资格
+A -> Sys : 登记职称变更(职称, 评定日期, 生效日期)
+Sys --> A : 校验结果 + 已写入
+A -> Sys : 维护授课资格(范围, 有效期)
+Sys --> A : 保存结果
+@enduml

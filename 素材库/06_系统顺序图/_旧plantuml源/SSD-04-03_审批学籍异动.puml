@@ -1,0 +1,23 @@
+@startuml
+' SSD-04-03　审批学籍异动（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-04-03　审批学籍异动
+autonumber
+actor "教务管理员（院系岗）" as D
+actor "教务管理员（教务处岗）" as U
+participant 教务系统 as Sys
+D -> Sys : 查询待办异动单()
+Sys --> D : 待办列表
+D -> Sys : 查看异动单(单号)
+Sys --> D : 异动信息 + 当前学籍实时状态 + 差异告警
+D -> Sys : 院系岗初审(单号, 结果=通过/驳回, 意见)
+Sys --> D : 已记录（当前环节＝教务处岗终审）
+U -> Sys : 教务处岗终审(单号, 结果=通过/驳回, 意见)
+Sys --> U : 审批结果 + 单据新状态
+@enduml

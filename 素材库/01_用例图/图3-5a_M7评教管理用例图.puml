@@ -1,0 +1,53 @@
+@startuml 图3-5a_M7评教管理用例图
+' =====================================================================
+' 图 3-5（a）　M7 评教管理用例图（横版）
+' 版式：与图 4-1 同一套——参与者在系统框上方一行，用例在框内一行。
+' 学生提交评价、教务管理员发布与汇总，教师只查询本人已发布的汇总。
+' 关系：本图不画 include／extend。评教准入（完成评教才可查成绩）画在总图 3-1 的 X1 上，
+'       避免同一条规则在两处出现两种画法。
+' @straighten：render_puml.py 渲染后调用 straighten_svg.py 把连线拉直、标注白底避让。
+' =====================================================================
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam ArrowColor #3A3A3A
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 13
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 15
+}
+
+actor "教务管理员" as Admin
+actor "学生" as Student
+actor "教师" as Teacher
+
+rectangle "教务管理系统（M7 评教管理）" {
+  usecase "UC-07-01\n发布与管理评价批次" as U701
+  usecase "UC-07-02\n学生提交课程评价" as U702
+  usecase "UC-07-03\n汇总发布与查询评教结果" as U703
+  usecase "UC-07-04\n满意度网上调查" as U704
+}
+
+' ---- 主要参与者与用例（按附表 A-2 的参与者列） ----
+Admin -- U701
+Student -- U702
+Admin -- U703
+Teacher -- U703 : 仅查本人汇总
+Student -- U704
+Admin -- U704
+
+' ---- 排版辅助：固定用例行次序 ----
+U701 -[hidden]right- U702
+U702 -[hidden]right- U703
+U703 -[hidden]right- U704
+@enduml
+
+

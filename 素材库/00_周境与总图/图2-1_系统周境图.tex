@@ -1,0 +1,144 @@
+% =====================================================================
+%  图 2-1　教务管理系统周境图（System Context Diagram）
+%  编译： python render_figs.py 图2-1      （TikZ + xeCJK，需 Windows 中文字体）
+%  导出： PDF 同目录同名；PNG 由 PyMuPDF 以 300 dpi 渲染，供 Markdown 嵌入
+%  口径： 参与者只有教务管理员、教师、学生三类；教务管理员的岗位细分写在图注里。
+%         外部系统只界定接口与数据状态，不纳入本系统设计（见《需求规格大纲》1.3.2）。
+%  布局： 中心框的上下边界必须包住全部六条外部连线与三条角色连线，否则箭头会悬空。
+% =====================================================================
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds}
+
+\definecolor{dblue}{HTML}{1F4E79}
+\definecolor{lblue}{HTML}{EDF4FB}
+\definecolor{cblue}{HTML}{A9C6E4}
+\definecolor{cteal}{HTML}{2E7D77}
+\definecolor{camber}{HTML}{B26B00}
+\definecolor{lamber}{HTML}{FDF4E6}
+\definecolor{ink}{HTML}{333333}
+\definecolor{grey}{HTML}{6B6B6B}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >={Stealth[length=4.2pt,width=3.6pt]},
+    every node/.style={text=ink},
+    lbl/.style={font=\fontsize{6.1}{7.3}\selectfont, align=center, inner sep=0pt},
+    lbll/.style={lbl, text width=3.55cm},
+    lblr/.style={lbl, text width=2.24cm},
+    chip/.style={fill=white, draw=cblue, line width=0.4pt, rounded corners=1.5pt,
+                 minimum height=0.50cm, text width=4.55cm, align=left, inner xsep=3pt, anchor=west,
+                 font=\fontsize{6.4}{7.6}\selectfont},
+    extbox/.style={fill=lamber, draw=camber, line width=0.7pt, rounded corners=2.5pt,
+                   align=center, minimum height=0.90cm, minimum width=2.60cm,
+                   font=\fontsize{6.8}{8}\selectfont},
+  ]
+
+  % ------------------------------------------------------------------
+  % 1. 中心：本系统（八个业务模块，仅作“本系统做什么”的索引）
+  % ------------------------------------------------------------------
+  \fill[draw=none, fill=lblue, rounded corners=4pt] (5.35,2.00) rectangle (11.05,9.20);
+  \draw[draw=dblue, line width=1.1pt, rounded corners=4pt] (5.35,2.00) rectangle (11.05,9.20);
+  \node[anchor=north] at (8.20,9.07) {\fontsize{11.5}{14}\selectfont\bfseries 教务管理系统};
+  \node[anchor=north] at (8.20,8.56) {\fontsize{6.6}{8}\selectfont\color{grey}本科教务管理系统 · 教学一体化服务平台（B/S）};
+
+  \node[chip] at (5.82,7.78) {M1　课程管理｜开课·排课·选课·调课};
+  \node[chip] at (5.82,7.15) {M2　考试管理｜排考·考表·缓考};
+  \node[chip] at (5.82,6.52) {M3　成绩管理｜录入·审核·改分·查卷};
+  \node[chip] at (5.82,5.89) {M4　学籍管理｜异动·生效·毕业审核};
+  \node[chip] at (5.82,5.26) {M5　教室管理｜资源·借用·使用统计};
+  \node[chip] at (5.82,4.63) {M6　教师管理｜信息·职称·授课资格};
+  \node[chip] at (5.82,4.00) {M7　评教管理｜批次·学生评价·汇总};
+  \node[chip] at (5.82,3.37) {M8　毕业设计｜课题·选题·材料·成绩};
+  \node[lbl, text=grey, font=\fontsize{5.9}{7.1}\selectfont, text width=4.6cm] at (8.20,2.70)
+       {8 个业务模块 · 41 个业务用例 · 3 个公共子流程};
+
+  % ------------------------------------------------------------------
+  % 2. 左：三类业务角色
+  % ------------------------------------------------------------------
+  \tikzset{
+    actorpic/.pic={
+      \fill (0,0.30) circle (0.11);
+      \draw[line width=1.5pt] (0,0.19) -- (0,-0.05);
+      \draw[line width=1.3pt] (-0.22,0.07) -- (0.22,0.07);
+      \draw[line width=1.3pt] (0,-0.05) -- (-0.15,-0.32);
+      \draw[line width=1.3pt] (0,-0.05) -- (0.15,-0.32);
+    }
+  }
+
+  \foreach \y/\nm in {7.90/教务管理员, 5.40/教师, 2.90/学生} {
+    \pic[cteal] at (1.15,\y) {actorpic};
+    \node[font=\fontsize{7.6}{9}\selectfont\bfseries, anchor=north] at (1.15,\y-0.40) {\nm};
+  }
+
+  \node[font=\fontsize{7}{8.4}\selectfont\bfseries, text=grey, anchor=north] at (1.15,9.62) {业务角色};
+
+  \draw[<->, dblue, line width=0.7pt] (1.38,7.90) -- (5.35,7.90);
+  \draw[<->, dblue, line width=0.7pt] (1.38,5.40) -- (5.35,5.40);
+  \draw[<->, dblue, line width=0.7pt] (1.38,2.90) -- (5.35,2.90);
+
+  \node[lbll, anchor=south] at (3.42,8.02)
+       {$\uparrow$ 开课计划、排课与排考指令\\$\uparrow$ 审批与审核结论\\$\downarrow$ 课表、占用告警、统计报表};
+  \node[lbll, anchor=south] at (3.42,5.52)
+       {$\uparrow$ 成绩、毕设材料、审核意见\\$\downarrow$ 待办、选课名单、课表};
+  \node[lbll, anchor=south] at (3.42,3.02)
+       {$\uparrow$ 选课/退选、各类申请、问卷\\$\downarrow$ 课表、考表、成绩、学籍结论};
+
+  % ------------------------------------------------------------------
+  % 3. 右：外部系统（只界定接口，不纳入设计）
+  % ------------------------------------------------------------------
+  \node[extbox] (cas)  at (14.68,8.30) {统一身份认证\\（校园门户 · CAS）};
+  \node[extbox] (zs)   at (14.68,7.10) {招生数据源\\（录取库）};
+  \node[extbox] (cw)   at (14.68,5.90) {财务缴费系统};
+  \node[extbox] (msg)  at (14.68,4.70) {消息／邮件网关};
+  \node[extbox] (sign) at (14.68,3.50) {可信电子凭证\\签章平台};
+  \node[extbox] (hr)   at (14.68,2.30) {人事系统};
+
+  \node[font=\fontsize{7}{8.4}\selectfont\bfseries, text=camber, anchor=north] at (14.68,9.62) {外部系统};
+
+  % CAS：身份断言进入本系统
+  \draw[-{Stealth[length=4pt]}, dashed, camber, line width=0.6pt] (13.38,8.30) -- (11.05,8.30);
+  \node[lblr, anchor=south] at (12.26,8.36)
+       {$\uparrow$ 身份断言·角色\\\textcolor{grey}{（只读）}};
+
+  % 招生：新生名单镜像
+  \draw[-{Stealth[length=4pt]}, dashed, camber, line width=0.6pt] (13.38,7.10) -- (11.05,7.10);
+  \node[lblr, anchor=south] at (12.26,7.16)
+       {$\uparrow$ 新生名单·考生号\\\textcolor{grey}{（镜像表）}};
+
+  % 财务：应缴明细出、缴费状态回
+  \draw[<->, camber, line width=0.6pt] (13.38,5.90) -- (11.05,5.90);
+  \node[lblr, anchor=south] at (12.26,5.96)
+       {$\downarrow$ 应缴与重修明细\\$\uparrow$ 缴费状态};
+
+  % 消息网关：通知出、回执回
+  \draw[<->, camber, line width=0.6pt] (13.38,4.70) -- (11.05,4.70);
+  \node[lblr, anchor=south] at (12.26,4.76)
+       {$\downarrow$ 待办与业务通知\\$\uparrow$ 送达回执};
+
+  % 签章平台：证明与摘要出、签章件回
+  \draw[<->, camber, line width=0.6pt] (13.38,3.50) -- (11.05,3.50);
+  \node[lblr, anchor=south] at (12.26,3.56)
+       {$\downarrow$ 证明签章申请\\$\uparrow$ 签章件·哈希};
+
+  % 人事：入职、离职事件进入本系统
+  \draw[-{Stealth[length=4pt]}, dashed, camber, line width=0.6pt] (13.38,2.30) -- (11.05,2.30);
+  \node[lblr, anchor=south] at (12.26,2.36)
+       {$\uparrow$ 入职／离职事件\\\textcolor{grey}{（只读）}};
+
+  % ------------------------------------------------------------------
+  % 4. 图例
+  % ------------------------------------------------------------------
+  \draw[<->, dblue, line width=0.7pt] (1.30,0.95) -- (2.40,0.95);
+  \node[lbl, anchor=west] at (2.47,0.95) {业务读写（角色 $\leftrightarrow$ 本系统，双向）};
+
+  \draw[-{Stealth[length=4pt]}, dashed, camber, line width=0.6pt] (7.55,0.95) -- (8.65,0.95);
+  \node[lbl, anchor=west] at (8.72,0.95) {只读引用／镜像（外部 $\rightarrow$ 本系统）};
+
+  \draw[<->, camber, line width=0.6pt] (13.20,0.95) -- (14.30,0.95);
+  \node[lbl, anchor=west] at (14.37,0.95) {接口调用（双向，含回执）};
+
+\end{tikzpicture}
+\end{document}

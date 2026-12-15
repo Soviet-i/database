@@ -1,0 +1,63 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e4) at (2.200,2.300) {{\pno{E3}}\\教师};
+
+  % ---------------- 处理 ----------------
+  \node[proc] (p321) at (5.600,6.000) {{\pno{B.P3.2.1}}\\识别请求与计分方案};
+  \node[proc] (p322) at (12.000,6.000) {{\pno{B.P3.2.2}}\\校核录入或整班提交};
+  \node[proc] (p323) at (19.000,6.000) {{\pno{B.P3.2.3}}\\保存、封存与回执};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d33) at (9.400,9.400) {D33 成绩记录};
+  \node[store] (dcfg) at (13.400,9.400) {D31／D32\\计分方案与成绩项};
+  \node[store] (t7) at (18.400,9.900) {D7 审批单／记录};
+  \node[store] (audit) at (23.000,9.400) {D20 操作日志};
+  \node[store] (d24) at (7.400,2.400) {D24 缓考申请};
+  \node[store] (t6) at (10.600,2.400) {D6 选课记录};
+  \node[store] (d34) at (17.700,2.400) {D34 成绩明细};
+  \node[store] (d38) at (21.000,2.400) {D38 绩点规则};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e4.north) -- (2.200,4.600) -- (5.600,4.600) -- (p321.south);   % E4→P3.2.1
+  \draw[flow] (p323.east) -- (23.100,6.000) -- (23.100,1.200) -- (2.200,1.200) -- (e4.south);   % P3.2.3→E4
+  \draw[flow] (p321.east) -- (p322.west);   % P3.2.1→P3.2.2
+  \draw[flow] (p322.east) -- (p323.west);   % P3.2.2→P3.2.3
+  \draw[flow] (d33.south) -- (9.400,7.550) -- (11.200,7.550) -- (p322.north -| 11.200,0);   % D33→P3.2.2
+  \draw[flow] (dcfg.south) -- (13.400,7.150) -- (12.800,7.150) -- (p322.north -| 12.800,0);   % D31/32→P3.2.2
+  \draw[flow] (d24.north) -- (7.400,4.600) -- (10.700,4.600) -- (p322.south -| 10.700,0);   % D24→P3.2.2
+  \draw[flow] (t6.north) -- (10.600,4.200) -- (11.400,4.200) -- (p322.south -| 11.400,0);   % D6→P3.2.2
+  \draw[flow] (d34.west) -- (13.250,2.400) -- (p322.south -| 13.250,0);   % D34→P3.2.2
+  \draw[flow] (d38.south) -- (21.000,1.550) -- (12.900,1.550) -- (p322.south -| 12.900,0);   % D38→P3.2.2
+  \draw[flow] (p322.south -| 12.600,0) -- (12.600,1.600) -- (4.600,1.600) -- (4.600,2.300) -- (e4.east);   % P3.2.2→E4
+  \draw[flow] (p323.south -| 17.700,0) -- (d34.north);   % P3.2.3→D34
+  \draw[flow] (p323.west |- 0,6.350) -- (16.600,6.350) -- (16.600,10.600) -- (9.950,10.600) -- (d33.north -| 9.950,0);   % P3.2.3→D33
+  \draw[flow] (p323.north -| 18.400,0) -- (t7.south);   % P3.2.3→D7
+  \draw[flow] (p323.north -| 20.000,0) -- (20.000,8.300) -- (23.000,8.300) -- (audit.south);   % P3.2.3→日志
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=west] at (2.420,3.687) {L32-01 成绩录入与提交请求};
+  \node[lab, anchor=south] at (22.080,6.220) {L32-02 录入或提交结果};
+  \node[lab, anchor=south] at (8.800,6.220) {已分类的录入及提交命令};
+  \node[lab, anchor=south] at (15.500,6.220) {通过验证的变更};
+  \node[lab, anchor=west] at (9.620,8.230) {L32-03 确认名册及成绩记录};
+  \node[lab, anchor=east] at (13.180,7.887) {L32-04 计分方案与成绩项构成};
+  \node[lab, anchor=west] at (7.620,3.745) {L32-05 获准缓考依据};
+  \node[lab, anchor=east] at (10.380,3.348) {L32-06 最新有效修读名单};
+  \node[lab, anchor=south] at (14.791,2.620) {L32-07 当前成绩明细草稿};
+  \node[lab, anchor=south] at (14.520,1.770) {L32-08 绩点规则与档位};
+  \node[lab, anchor=south] at (4.069,2.960) {L32-13 校验不通过的原因};
+  \node[lab, anchor=west] at (17.920,4.098) {L32-09 草稿得分或封存明细};
+  \node[lab, anchor=east] at (16.380,8.475) {L32-10 登分状态与发布时间};
+  \node[lab, anchor=west] at (18.620,8.650) {L32-11 成绩审批单};
+  \node[lab, anchor=west] at (20.220,7.497) {L32-12 录入及提交操作日志};
+
+  \dfdlegend{1.00}{0.28}
+
+\end{tikzpicture}
+\end{document}

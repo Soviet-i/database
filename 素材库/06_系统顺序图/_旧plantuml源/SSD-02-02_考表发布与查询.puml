@@ -1,0 +1,42 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-02-02  考表发布与查询
+actor "教务管理员" as A
+actor "学生" as S
+actor "教师" as T
+participant ":教务系统" as SYS
+
+alt 教务管理员发布或换版
+A -> SYS: 1. 发布或替换考表
+alt 返回发布版本或已处理结果
+SYS --> A: 返回发布版本或已处理结果
+else 校验失败或既有结果
+SYS --> A: 校验失败或写入中断时回滚，保留原考表及占用
+end
+else 教务管理员撤销发布
+A -> SYS: 2. 撤销已发布考表
+alt 返回撤销结果
+SYS --> A: 返回撤销结果
+else 校验失败或既有结果
+SYS --> A: 状态已变化或存在缓考引用时拒绝
+end
+else 学生查询本人考表
+S -> SYS: 3. 查询考表、考试学生名单与缓考
+SYS --> S: 本人考表与缓考进度
+else 教师按学期及课程查询
+T -> SYS: 3. 查询考表、考试学生名单与缓考
+SYS --> T: 授权考表、本人班应考和授权缓考记录
+else 教务管理员查询指定学期
+A -> SYS: 3. 查询考表、考试学生名单与缓考
+SYS --> A: 授权考表及学期获准缓考名单
+else 教师请求超出授课授权的名单
+T -> SYS: 3. 查询考表、考试学生名单与缓考
+SYS --> T: 拒绝未授权查询
+end
+@enduml

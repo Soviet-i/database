@@ -1,0 +1,71 @@
+@startuml
+' 图 4-9　教室借用业务流程图（UC-05-02／03）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #1F4E79
+skinparam ActivityFontSize 12
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #BF8F00
+skinparam ActivityDiamondFontSize 12
+skinparam SwimlaneBorderColor #1F4E79
+skinparam SwimlaneTitleFontSize 13
+skinparam TitleFontSize 15
+
+title 图 4-9　教室借用业务流程图
+
+|教师|
+start
+:选择学年学期、校区、教学楼;
+|系统|
+:按「教室 × 节次」绘制空闲网格\n（标注上课／考试／借用／锁定）;
+|教师|
+:按教室类型、容量、周次、节次筛选;
+repeat
+  :选中空闲格，填写借用事由与使用人数;
+  |系统|
+  if (该格是否空闲？) then (否)
+    :提示冲突，刷新网格;
+    |教师|
+    :改选其他时段;
+    |系统|
+  else (是)
+  endif
+repeat while (仍有冲突？) is (是)
+:创建审批单\n（业务类型＝借用，状态＝待审）;
+:通知教务管理员（院系岗）;
+
+|教务管理员|
+:查看待办，核对借用事由与时段;
+:院系岗初审;
+|系统|
+if (初审通过？) then (否)
+  :审批单状态 → 退回;
+  |教师|
+  :修改后重提;
+  kill
+else (是)
+endif
+:当前环节 → 教务处岗终审;
+
+|教务管理员|
+:教务处岗终审;
+|系统|
+if (终审通过？) then (否)
+  :审批单状态 → 退回;
+  |教师|
+  :转入线下协调;
+  kill
+else (是)
+endif
+:审批单状态 → 通过;
+:创建时间片占用\n（来源类型＝借用、来源单据号＝借用单号）;
+:通知申请人借用生效;
+
+|教师|
+:按申请时段使用教室;
+|系统|
+:借用期满或撤销时\n时间片占用 → 已作废（不删除）;
+stop
+@enduml

@@ -1,0 +1,60 @@
+@startuml 图3-5a_M5教室管理用例图
+' =====================================================================
+' 图 3-5（a）　M5 教室管理用例图（横版）
+' 版式：与图 3-2 同一套——参与者在系统框上方一行，用例在框内一行，
+'       公共子流程在框内下方。
+' 关系：借用申请 include 空闲教室检索 + UC-00-02；借用审批 include UC-00-02 + 审批流转。
+' 口径：本图只有教师与教务管理员参与，学生不碰教室管理，故不画学生。
+' @straighten：render_puml.py 渲染后调用 straighten_svg.py 把连线拉直、标注白底避让。
+' =====================================================================
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam nodesep 20
+skinparam ranksep 60
+skinparam ArrowColor #3A3A3A
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 13
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 15
+}
+
+actor "教务管理员" as Admin
+actor "教师" as Teacher
+
+rectangle "教务管理系统（M5 教室管理）" {
+  usecase "UC-05-01\n教室资源维护" as U501
+  usecase "UC-05-02\n教室借用申请" as U502
+  usecase "UC-05-03\n借用审批" as U503
+  usecase "UC-05-04\n教室使用统计" as U504
+  usecase "空闲教室检索" as C5
+  usecase "UC-00-02\n时间片占用与冲突校验" as P1
+  usecase "审批流转" as C4
+}
+
+' ---- 主要参与者与用例 ----
+Admin -- U501
+Teacher -- U502
+Admin -- U503
+Admin -- U504
+
+' ---- include：借用要检索空闲教室并校验时间片；审批要校验时间片并走审批流转 ----
+U502 ..> C5 : <<include>>
+U502 ..> P1 : <<include>>
+U503 ..> P1
+U503 ..> C4 : <<include>>
+
+' ---- 排版辅助：固定参与者左右次序与用例行次序 ----
+Admin -[hidden]right- Teacher
+U501 -[hidden]right- U502
+U502 -[hidden]right- U503
+U503 -[hidden]right- U504
+C5 -[hidden]right- P1
+P1 -[hidden]right- C4
+@enduml

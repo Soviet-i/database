@@ -1,0 +1,25 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-04　学生选课
+
+actor 学生 as A
+participant ":系统" as S
+
+A -> S : 查询可选教学班(学年学期)
+activate S
+S --> A : 教学班列表（名额／上课时间／教师）
+A -> S : 选课(开课编号)
+S --> A : 校核结果（条件不符／名额已满／时间冲突／先修未修）
+S --> A : 选课成功（选课记录号，状态＝已选）
+deactivate S
+@enduml

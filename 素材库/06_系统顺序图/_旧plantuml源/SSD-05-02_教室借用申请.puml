@@ -1,0 +1,25 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-05-02　教室借用申请
+
+actor 教师 as T
+participant ":系统" as S
+
+T -> S : 查询空闲教室(学年学期, 教学楼, 周次, 星期, 节次, 使用人数)
+activate S
+S --> T : 空闲网格（上课／考试／借用／锁定 四类标注）
+T -> S : 提交借用申请(教室号, 周次区间, 节次区间, 借用事由, 使用人数)
+S --> T : 冲突提示（该时段已被占用）
+S --> T : 单据号（状态＝待审）
+deactivate S
+@enduml

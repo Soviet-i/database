@@ -1,0 +1,20 @@
+@startuml
+' SSD-04-06　学籍查询与学籍证明（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-04-06　学籍查询与学籍证明
+autonumber
+actor 学生 as U
+participant 教务系统 as Sys
+U -> Sys : 打开学籍卡片()
+Sys --> U : 基本信息 + 当前学籍 + 异动附表（仅已生效）
+opt 生成学籍证明
+  U -> Sys : 选择证明类型与接收邮箱
+  Sys --> U : 生成结果 + 发送状态
+end
+@enduml

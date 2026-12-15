@@ -1,0 +1,26 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-01　开课计划维护
+
+actor "教务管理员（院系岗）" as A
+participant ":系统" as S
+
+A -> S : 开始开课计划维护(学年学期)
+activate S
+S --> A : 待开课课程清单（按专业与培养方案）
+A -> S : 设置开课属性(课程号[], 学分, 总学时, 考核方式)
+S --> A : 违和提示（学分／学时与方案条目不符）
+A -> S : 确认开课(已确认标志)
+S --> A : 开课计划已生成（状态＝待排课）
+deactivate S
+@enduml

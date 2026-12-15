@@ -1,0 +1,38 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-03-06  成绩查询与统计
+actor "学生" as A
+actor "授课教师" as T
+actor "教务管理员" as G
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 查询本人课程成绩
+alt 返回已允许显示的成绩和不可见状态
+SYS --> A: 返回已允许显示的成绩和不可见状态
+else 校验失败或既有结果
+SYS --> A: CONFIG_ERROR 时闭合并记录配置问题，身份错误时拒绝
+end
+alt 教师按指定学期及课程查询
+T -> SYS: 2. 查询或导出授权成绩统计
+SYS --> T: 授课班全量成绩明细或课程成绩分布
+else 教务管理员按管理范围统计
+G -> SYS: 2. 查询或导出授权成绩统计
+SYS --> G: 不及格课程、未通过学分或获专业选修学分
+else 身份或筛选范围越权
+SYS --> T: 拒绝未授权查询
+end
+opt 保存试卷分析
+T -> SYS: 3. 保存试卷分析
+alt 返回分析修订号
+SYS --> T: 返回分析修订号
+else 校验失败或既有结果
+SYS --> T: 批次、授权或版本不符则无写入
+end
+end
+@enduml

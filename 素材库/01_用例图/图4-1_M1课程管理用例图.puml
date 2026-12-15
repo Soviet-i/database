@@ -1,0 +1,86 @@
+@startuml 图3-2_M1课程管理用例图
+' =====================================================================
+' 图 4-1　M1 课程管理用例图（横版）
+' 版式：系统框在下方，参与者在框上方一行；九个用例一行排开，四条公共子流程在框内下方。
+' 连线：参与者 → 用例为实线（每名参与者从名字下方同一点引出）；
+'       用例 → 公共子流程为虚线，标注 <<include>>。
+' 口径：名额占用（UC-00-03）只挂在选课上，名额释放（UC-00-04）只挂在退选上；
+'       退选不做时间片冲突校验，冲突校验只挂在排课、选课与调课审批上。
+' @straighten：render_puml.py 渲染后调用 straighten_svg.py 把连线拉直、标注白底避让。
+' =====================================================================
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 95
+skinparam ArrowColor #3A3A3A
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 13
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F1F1F
+  FontSize 15
+}
+
+actor "教务管理员" as Admin
+actor "教师" as Teacher
+actor "学生" as Student
+
+rectangle "教务管理系统（M1 课程管理）" {
+  usecase "UC-01-01\n开课计划维护" as U101
+  usecase "UC-01-02\n教学班维护" as U102
+  usecase "UC-01-03\n自动／手动排课" as U103
+  usecase "UC-01-04\n学生选课" as U104
+  usecase "UC-01-05\n学生退选" as U105
+  usecase "UC-01-06\n调课申请" as U106
+  usecase "UC-01-07\n调课审批" as U107
+  usecase "UC-01-08\n免听申请" as U108
+  usecase "UC-01-09\n免听审批" as U109
+  usecase "UC-00-02\n时间片占用与冲突校验" as P1
+  usecase "UC-00-03\n名额占用" as P2
+  usecase "UC-00-04\n名额释放" as P3
+  usecase "UC-00-05\n两级审批流转" as P4
+}
+
+' ---- 主要参与者与用例 ----
+Admin -- U101
+Admin -- U102
+Admin -- U103
+Admin -- U107
+Admin -- U109
+Teacher -- U106
+Teacher -- U108
+Student -- U104
+Student -- U105
+Student -- U108
+
+' ---- include：冲突校验只给需要判冲突的用例 ----
+U103 ..> P1 : <<include>>
+U104 ..> P1
+U107 ..> P1
+' ---- include：选课占名额、退选放名额 ----
+U104 ..> P2 : <<include>>
+U105 ..> P3 : <<include>>
+' ---- include：两条审批用例共用两级审批流转 ----
+U107 ..> P4 : <<include>>
+U109 ..> P4
+
+' ---- 排版辅助：固定参与者左右次序、用例行次序与子流程行次序 ----
+Admin -[hidden]right- Teacher
+Teacher -[hidden]right- Student
+U101 -[hidden]right- U102
+U102 -[hidden]right- U103
+U103 -[hidden]right- U104
+U104 -[hidden]right- U105
+U105 -[hidden]right- U106
+U106 -[hidden]right- U107
+U107 -[hidden]right- U108
+U108 -[hidden]right- U109
+P1 -[hidden]right- P2
+P2 -[hidden]right- P3
+P3 -[hidden]right- P4
+@enduml

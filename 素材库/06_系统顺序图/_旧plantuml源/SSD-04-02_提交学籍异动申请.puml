@@ -1,0 +1,20 @@
+@startuml
+' SSD-04-02　提交学籍异动申请（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-04-02　提交学籍异动申请
+autonumber
+actor 学生 as S
+participant 教务系统 as Sys
+S -> Sys : 选择异动类别
+Sys --> S : 允许类别 + 规则说明 + 所需材料
+S -> Sys : 填写原因/附件/生效学期
+Sys --> S : 带出目标归属
+S -> Sys : 确认目标归属，提交()
+Sys --> S : 异动单号 XJ-202611-007 + 已提交等待初审
+@enduml

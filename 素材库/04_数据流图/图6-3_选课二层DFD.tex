@@ -1,0 +1,76 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e3) at (2.400,2.400) {{\pno{E4}}\\学生};
+
+  % ---------------- 处理 ----------------
+  \node[proc, minimum width=3.150cm] (p41) at (3.600,8.600) {{\pno{P4.1}}\\展示可选教学班};
+  \node[proc, minimum width=3.150cm] (p42) at (8.750,8.600) {{\pno{P4.2}}\\资格与窗口校验};
+  \node[proc, minimum width=3.150cm] (p43) at (13.900,8.600) {{\pno{P4.3}}\\时间冲突校验};
+  \node[proc, minimum width=3.150cm] (p44) at (19.050,8.600) {{\pno{P4.4}}\\占用名额};
+  \node[proc, minimum width=3.150cm] (p45) at (24.200,8.600) {{\pno{P4.5}}\\写记录与占用};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d8) at (2.900,10.900) {D8 选课阶段};
+  \node[store] (d2) at (7.900,10.900) {D2 课程};
+  \node[store] (d4) at (11.000,12.950) {D4 教学班};
+  \node[store] (d5) at (21.000,10.600) {D5 时间片占用};
+  \node[store] (d6) at (21.000,12.800) {D6 选课记录};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e3.north -| 1.500,0) -- (1.500,7.550) -- (3.100,7.550) -- (p41.south -| 3.100,0);   % E3→P4.1
+  \draw[flow] (d8.south -| 2.900,0) -- (p41.north -| 2.900,0);   % D8→P4.1
+  \draw[flow] (d4.west) -- (4.600,12.950) -- (p41.north -| 4.600,0);   % D4→P4.1
+  \draw[flow] (p41.south -| 4.700,0) -- (4.700,6.850) -- (1.900,6.850) -- (e3.north -| 1.900,0);   % P4.1→E3
+  \draw[flow] (e3.north -| 2.300,0) -- (2.300,6.150) -- (8.300,6.150) -- (p42.south -| 8.300,0);   % E3→P4.2
+  \draw[flow] (d8.north) -- (2.900,11.900) -- (6.250,11.900) -- (6.250,8.550) -- (p42.west |- 0,8.550);   % D8→P4.2
+  \draw[flow] (d2.south -| 7.900,0) -- (p42.north -| 7.900,0);   % D2→P4.2
+  \draw[flow] (d6.west) -- (19.400,12.800) -- (19.400,12.100) -- (9.700,12.100) -- (p42.north -| 9.700,0);   % D6→P4.2
+  \draw[flow] (d4.south -| 10.450,0) -- (10.450,11.600) -- (10.000,11.600) -- (p42.north -| 10.000,0);   % D4→P4.2
+  \draw[flow] (p42.east) -- (p43.west);   % P4.2→P4.3
+  \draw[flow] (p42.south -| 9.600,0) -- (9.600,5.450) -- (2.700,5.450) -- (e3.north -| 2.700,0);   % P4.2→E3
+  \draw[flow] (d5.west |- 0,10.400) -- (14.200,10.400) -- (p43.north -| 14.200,0);   % D5→P4.3
+  \draw[flow] (d6.south) -- (21.000,11.700) -- (13.300,11.700) -- (p43.north -| 13.300,0);   % D6→P4.3
+  \draw[flow] (p43.south -| 13.900,0) -- (13.900,4.750) -- (3.100,4.750) -- (e3.north -| 3.100,0);   % P4.3→E3
+  \draw[flow] (p43.east) -- (p44.west);   % P4.3→P4.4
+  \draw[flow] (d4.south -| 11.500,0) -- (11.500,10.000) -- (19.600,10.000) -- (p44.north -| 19.600,0);   % D4→P4.4
+  \draw[flow] (p44.north -| 18.200,0) -- (18.200,12.950) -- (d4.east);   % P4.4→D4
+  \draw[flow] (p44.south -| 19.400,0) -- (19.400,4.050) -- (3.500,4.050) -- (e3.north -| 3.500,0);   % P4.4→E3
+  \draw[flow] (p44.east) -- (p45.west);   % P4.4→P4.5
+  \draw[flow] (p45.north -| 24.400,0) -- (24.400,12.800) -- (d6.east);   % P4.5→D6
+  \draw[flow] (p45.north -| 23.000,0) -- (23.000,10.600) -- (d5.east);   % P4.5→D5
+  \draw[flow] (p45.south -| 24.200,0) -- (24.200,3.350) -- (3.900,3.350) -- (3.900,2.400) -- (e3.east);   % P4.5→E3
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=east] at (1.280,5.212) {查询可选教学班（学年学期）};
+  \node[lab, anchor=east] at (2.680,9.852) {当前开放的选课阶段};
+  \node[lab, anchor=south] at (7.116,13.170) {可选教学班清单};
+  \node[lab, anchor=west] at (4.920,7.378) {教学班列表（名额／时间／教师）};
+  \node[lab, anchor=east] at (8.000,6.990) {选课请求（开课编号）};
+  \node[lab, anchor=east] at (2.680,11.721) {当前是否在选课窗口};
+  \node[lab, anchor=west] at (8.120,9.852) {先修课程要求};
+  \node[lab, anchor=south] at (14.550,12.320) {个人已选记录（一学期一门课）};
+  \node[lab, anchor=west] at (10.240,9.620) {限选专业、选课容量};
+  \node[lab, anchor=north] at (11.325,7.690) {通过资格与窗口的请求};
+  \node[lab, anchor=west] at (9.820,6.678) {不满足先修或限选};
+  \node[lab, anchor=south] at (16.101,10.620) {已占用的时间区间};
+  \node[lab, anchor=west] at (21.220,12.005) {个人已选课程时段};
+  \node[lab, anchor=west] at (14.120,6.328) {时间冲突};
+  \node[lab, anchor=south] at (16.475,8.820) {无冲突的请求};
+  \node[lab, anchor=east] at (11.280,10.861) {剩余名额};
+  \node[lab, anchor=south] at (15.284,13.170) {已选人数 +1};
+  \node[lab, anchor=west] at (19.620,5.978) {名额已满};
+  \node[lab, anchor=south] at (21.625,8.820) {已占名额的请求};
+  \node[lab, anchor=west] at (24.620,11.047) {选课记录（状态＝已选）};
+  \node[lab, anchor=east] at (22.780,9.751) {时间片占用（资源类型＝学生）};
+  \node[lab, anchor=west] at (24.420,5.628) {选课成功};
+
+  \dfdlegend{0.90}{0.55}
+
+\end{tikzpicture}
+\end{document}

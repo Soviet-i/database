@@ -1,0 +1,31 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-03-02  录入并提交课程成绩
+actor "授课教师" as A
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 读取登分册
+alt 返回录入视图及版本
+SYS --> A: 返回录入视图及版本
+else 校验失败或既有结果
+SYS --> A: 越权或名册待处理时返回原因
+end
+A -> SYS: 2. 暂存成绩或导入
+alt 返回保存版本或逐行问题
+SYS --> A: 返回保存版本或逐行问题
+else 校验失败或既有结果
+SYS --> A: 任一行不合法时本次导入回滚，保留原有草稿
+end
+A -> SYS: 3. 提交教学班成绩
+alt 返回提交批次号及待初审状态
+SYS --> A: 返回提交批次号及待初审状态
+else 校验失败或既有结果
+SYS --> A: 失败保持操作前状态，重复请求仅回放已提交结果
+end
+@enduml

@@ -1,0 +1,100 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e1) at (1.300,13.100) {{\pno{E1}}\\教务管理员\\（院系岗）};
+  \node[ent] (e2) at (24.600,10.200) {{\pno{E2}}\\教务管理员\\（教务处岗）};
+  \node[ent] (e4) at (1.100,3.600) {{\pno{E4}}\\学生};
+  \node[ent] (i2) at (1.100,0.900) {{\pno{I2}}\\成绩域};
+
+  % ---------------- 处理 ----------------
+  \node[proc] (p401) at (4.600,10.200) {{\pno{P401}}\\学籍信息维护};
+  \node[proc] (p402) at (9.400,10.200) {{\pno{P402}}\\异动申请受理};
+  \node[proc] (p403) at (14.400,10.200) {{\pno{P403}}\\异动审批};
+  \node[proc] (p404) at (19.400,10.200) {{\pno{P404}}\\异动生效};
+  \node[proc] (p406) at (7.600,3.600) {{\pno{P406}}\\学籍查询与证明};
+  \node[proc] (p405) at (19.600,3.600) {{\pno{P405}}\\毕业资格审核};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d404) at (9.400,13.100) {D46／D47\\异动类别与规则};
+  \node[store] (t7) at (14.400,13.100) {D7 审批单／记录};
+  \node[store] (d44) at (4.600,7.000) {D15 学生};
+  \node[store] (d402) at (9.400,7.000) {D44 学籍};
+  \node[store] (d403) at (13.400,7.000) {D45 学籍异动};
+  \node[store] (d401) at (9.600,0.900) {D48 家庭成员};
+  \node[store] (d406) at (18.900,0.900) {D49 毕业资格审核};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e1.south -| 0.600,0) -- (0.600,9.850) -- (p401.west |- 0,9.850);   % E1→P401
+  \draw[flow] (p401.west |- 0,10.250) -- (1.300,10.250) -- (e1.south -| 1.300,0);   % P401→E1
+  \draw[flow] (d44.north -| 4.200,0) -- (p401.south -| 4.200,0);   % D15→P401
+  \draw[flow] (p401.south -| 5.000,0) -- (d44.north -| 5.000,0);   % P401→D15
+  \draw[flow] (e1.north -| 1.900,0) -- (1.900,14.350) -- (11.600,14.350) -- (11.600,10.500) -- (p403.west |- 0,10.500);   % E1→P403
+  \draw[flow] (e4.north -| 1.100,0) -- (1.100,4.450) -- (6.600,4.450) -- (6.600,10.300) -- (p402.west |- 0,10.300);   % E4→P402
+  \draw[flow] (d402.north -| 9.200,0) -- (p402.south -| 9.200,0);   % D44→P402
+  \draw[flow] (d404.south -| 9.600,0) -- (p402.north -| 9.600,0);   % D404→P402
+  \draw[flow] (p402.south -| 10.500,0) -- (10.500,8.150) -- (13.200,8.150) -- (d403.north -| 13.200,0);   % P402→D45
+  \draw[flow] (p402.north -| 10.400,0) -- (10.400,11.650) -- (13.850,11.650) -- (t7.south -| 13.850,0);   % P402→D7
+  \draw[flow] (p402.west |- 0,9.850) -- (7.350,9.850) -- (7.350,12.900) -- (e1.east |- 0,12.900);   % P402→E1
+  \draw[flow] (t7.south -| 14.400,0) -- (p403.north -| 14.400,0);   % D7→P403
+  \draw[flow] (p403.north -| 14.900,0) -- (t7.south -| 14.900,0);   % P403→D7
+  \draw[flow] (p403.south -| 13.900,0) -- (d403.north -| 13.900,0);   % P403→D45
+  \draw[flow] (p403.south -| 15.600,0) -- (15.600,9.200) -- (16.600,9.200) -- (16.600,2.200) -- (1.100,2.200) -- (e4.south -| 1.100,0);   % P403→E4
+  \draw[flow] (e2.west |- 0,10.400) -- (p404.east |- 0,10.400);   % E2→P404
+  \draw[flow] (p404.east |- 0,10.000) -- (e2.west |- 0,10.000);   % P404→E2
+  \draw[flow] (d403.east) -- (18.600,7.000) -- (p404.south -| 18.600,0);   % D45→P404
+  \draw[flow] (p404.south -| 19.600,0) -- (19.600,8.510) -- (9.900,8.510) -- (d402.north -| 9.900,0);   % P404→D44
+  \draw[flow] (e2.north -| 24.900,0) -- (24.900,11.800) -- (16.400,11.800) -- (16.400,10.100) -- (p403.east |- 0,10.100);   % E2→P403
+  \draw[flow] (e2.south -| 24.600,0) -- (24.600,2.600) -- (20.600,2.600) -- (p405.south -| 20.600,0);   % E2→P405
+  \draw[flow] (p405.east |- 0,3.900) -- (23.600,3.900) -- (e2.south -| 23.600,0);   % P405→E2
+  \draw[flow] (i2.south -| 1.100,0) -- (1.100,0.120) -- (17.150,0.120) -- (17.150,3.900) -- (p405.west |- 0,3.900);   % I2→P405
+  \draw[flow] (p405.south -| 18.900,0) -- (d406.north -| 18.900,0);   % P405→D49
+  \draw[flow] (p405.north -| 19.100,0) -- (19.100,5.950) -- (13.800,5.950) -- (d403.south -| 13.800,0);   % P405→D45
+  \draw[flow] (p406.north -| 7.000,0) -- (7.000,5.600) -- (4.600,5.600) -- (d44.south -| 4.600,0);   % P406→D15
+  \draw[flow] (p406.north -| 7.700,0) -- (7.700,5.250) -- (9.100,5.250) -- (d402.south -| 9.100,0);   % P406→D44
+  \draw[flow] (p406.north -| 8.500,0) -- (8.500,4.900) -- (12.900,4.900) -- (d403.south -| 12.900,0);   % P406→D45
+  \draw[flow] (p406.south -| 8.400,0) -- (8.400,1.800) -- (9.600,1.800) -- (d401.north -| 9.600,0);   % P406→D48
+  \draw[flow] (e4.east |- 0,3.900) -- (p406.west |- 0,3.900);   % E4→P406
+  \draw[flow] (p406.west |- 0,3.300) -- (e4.east |- 0,3.300);   % P406→E4
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=east] at (0.380,11.193) {F401 学生检索请求};
+  \node[lab, anchor=west] at (1.520,11.393) {F403 学生记录与变更回执};
+  \node[lab, anchor=east] at (3.980,8.498) {待维护的学生记录};
+  \node[lab, anchor=east] at (4.000,8.942) {维护后的学生记录};
+  \node[lab, anchor=west] at (2.120,14.007) {F408 院系岗初审意见};
+  \node[lab, anchor=east] at (0.880,4.375) {F404 异动申请};
+  \node[lab, anchor=east] at (8.980,8.498) {当前学籍与归属};
+  \node[lab, anchor=east] at (9.380,11.752) {异动类别与规则};
+  \node[lab, anchor=north] at (12.255,7.930) {待生效异动单};
+  \node[lab, anchor=north] at (13.160,11.430) {异动审批单};
+  \node[lab, anchor=east] at (7.130,11.619) {F407 院系岗待办};
+  \node[lab, anchor=west] at (15.140,11.752) {待审单据};
+  \node[lab, anchor=west] at (15.120,11.374) {审批记录};
+  \node[lab, anchor=east] at (12.900,9.103) {异动单状态};
+  \node[lab, anchor=east] at (16.380,4.650) {F409 审批结果与理由};
+  \node[lab, anchor=south] at (22.342,10.990) {F410 生效批次指令};
+  \node[lab, anchor=north] at (21.992,9.260) {F412 生效结果与冲突清单};
+  \node[lab, anchor=west] at (18.820,7.301) {待生效异动单};
+  \node[lab, anchor=west] at (19.820,8.789) {生效后学籍};
+  \node[lab, anchor=west] at (25.120,11.282) {F411 教务处岗终审意见};
+  \node[lab, anchor=east] at (22.600,6.200) {F413 毕业审核范围与规则};
+  \node[lab, anchor=south] at (22.436,4.120) {F415 毕业审核结果};
+  \node[lab, anchor=north] at (9.125,-0.100) {F414 已获学分与不及格课程};
+  \node[lab, anchor=west] at (19.120,2.148) {毕业资格结论};
+  \node[lab, anchor=west] at (19.320,5.122) {延期毕业异动单};
+  \node[lab, anchor=north] at (4.888,5.380) {学生基本信息};
+  \node[lab, anchor=south] at (8.288,5.470) {学籍与归属};
+  \node[lab, anchor=west] at (8.720,4.597) {异动履历};
+  \node[lab, anchor=west] at (9.820,1.718) {家庭成员};
+  \node[lab, anchor=south] at (4.183,4.640) {F416 本人查询与开证明请求};
+  \node[lab, anchor=north] at (4.183,3.080) {F418 证明或查询结果};
+
+  \dfdlegend{1.00}{-0.75}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,54 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam ArrowColor #47647F
+skinparam BackgroundColor white
+skinparam defaultTextAlignment center
+title 图 4-6  排考与缓考审批流程
+|教务管理员|
+start
+:编排时间、考场、监考与考生;
+|教务系统|
+:试排与草稿保存;
+|教务管理员|
+:确认发布或换版;
+|教务系统|
+:锁定资源，复核资格、容量与占用;
+if (校验通过?) then (是)
+  :写入有效排考占用及考表;
+else (否)
+  :返回冲突，保留现有考表;
+  stop
+endif
+|学生|
+:查询本人正考或补缓考考表;
+if (在窗口内申请缓考?) then (是)
+  :提交原应考分配、原因及材料;
+  |教务系统|
+  :创建缓考申请和审批单（当前环节＝院系岗初审）;
+  |教务管理员|
+  :院系岗初审;
+  |教务系统|
+  if (初审通过?) then (否)
+    :审批单 → 退回，通知学生;
+    stop
+  else (是)
+  endif
+  :当前环节 → 教务处岗终审;
+  |教务管理员|
+  :教务处岗终审;
+  |教务系统|
+  if (批准且原考尚未开始?) then (是)
+    :登记获准资格，释放该学生原考占用;
+    |教务管理员|
+    :按排考发布流程安排缓考;
+    |学生|
+    :查询待安排或已安排状态;
+  else (否)
+    |教务系统|
+    :保留原应考分配与占用;
+  endif
+else (否)
+endif
+stop
+@enduml

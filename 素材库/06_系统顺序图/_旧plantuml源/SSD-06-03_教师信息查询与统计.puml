@@ -1,0 +1,20 @@
+@startuml
+' SSD-06-03　教师信息查询与统计（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ArrowColor #333333
+skinparam ParticipantBackgroundColor #EAF2FB
+skinparam ParticipantBorderColor #1F4E79
+skinparam LifeLineBorderColor #999999
+title SSD-06-03　教师信息查询与统计
+autonumber
+actor "教师/教务管理员" as U
+participant 教务系统 as Sys
+U -> Sys : 选择统计口径与范围()
+Sys --> U : 汇总结果（教师本人为明细）
+opt 导出
+  U -> Sys : 导出()
+  Sys --> U : 文件或异步任务号
+end
+@enduml

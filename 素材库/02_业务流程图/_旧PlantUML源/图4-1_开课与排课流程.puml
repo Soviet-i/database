@@ -1,0 +1,69 @@
+@startuml
+' 图 4-1　开课与排课业务流程图（UC-01-01／02／03）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #1F4E79
+skinparam ActivityFontSize 12
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #BF8F00
+skinparam ActivityDiamondFontSize 12
+skinparam SwimlaneBorderColor #1F4E79
+skinparam SwimlaneTitleFontSize 13
+skinparam TitleFontSize 15
+
+title 图 4-1　开课与排课业务流程图
+
+|教务管理员|
+start
+:院系岗选择学年学期，按专业与培养方案\n查看待开课课程清单;
+repeat
+  :勾选课程并设置开课属性\n（学分、总学时、考核方式）;
+  |系统|
+  if (与培养方案条目一致？) then (否)
+    :提示警告「与培养方案不符」;
+    |教务管理员|
+    if (二次确认继续？) then (否)
+      :放弃本门课程;
+      kill
+    else (是)
+      |系统|
+    endif
+  else (是)
+  endif
+  :创建开课计划记录（状态＝待排课）;
+  |教务管理员|
+repeat while (还有课程要开？) is (是)
+-> 否;
+:生成教学班，指定授课教师（主讲／合讲）\n上课班级（可合班）与选课容量;
+|系统|
+if (该教师时段已排课？) then (是)
+  :提示冲突，暂缓分配;
+  |教务管理员|
+  :改派教师;
+  |系统|
+else (否)
+endif
+:创建教学班（状态＝待排课）;
+|教务管理员|
+:选择自动或手动排课\n（周次、节次、教室）;
+|系统|
+repeat
+  :三维冲突判定\n教室／教师／班级;
+  if (存在冲突？) then (是)
+    :返回冲突明细（与某课某时段冲突）;
+    |教务管理员|
+    :调整时段或教室;
+    |系统|
+  else (否)
+  endif
+repeat while (仍有冲突？) is (是)
+:创建时间片占用（来源类型＝排课）;
+:教学班状态 → 已排课，生成课表;
+|教务管理员|
+:教务处岗审核并发布课表;
+|系统|
+:通知授课教师与上课班级学生;
+stop
+@enduml

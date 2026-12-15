@@ -1,0 +1,55 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e1) at (1.600,11.600) {{\pno{E1}}\\教务管理员\\（院系岗）};
+  \node[ent] (e2) at (1.600,2.200) {{\pno{E2}}\\教务管理员\\（教务处岗）};
+
+  % ---------------- 处理 ----------------
+  \node[proc] (p31) at (4.200,7.000) {{\pno{P3.1}}\\取待排教学班与约束};
+  \node[proc] (p32) at (9.500,7.000) {{\pno{P3.2}}\\生成候选组合\\（周次×节次×教室）};
+  \node[proc] (p33) at (16.600,7.000) {{\pno{P3.3}}\\三维冲突判定};
+  \node[proc] (p34) at (16.600,2.200) {{\pno{P3.4}}\\写　占　用};
+  \node[proc] (p35) at (9.500,2.200) {{\pno{P3.5}}\\更新状态与课表};
+
+  % ---------------- 数据存储 ----------------
+  \node[store] (d4) at (4.200,3.600) {D4 教学班};
+  \node[store] (d9) at (9.500,10.200) {D9 教室};
+  \node[store] (d5) at (20.800,4.600) {D5 时间片占用};
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e1.south) -- (1.600,8.600) -- (4.200,8.600) -- (p31.north);   % E1→P3.1
+  \draw[flow] (d4.north) -- (p31.south);   % D4→P3.1
+  \draw[flow] (p31.east) -- (p32.west);   % P3.1→P3.2
+  \draw[flow] (d9.south) -- (p32.north);   % D9→P3.2
+  \draw[flow] (p32.east) -- (p33.west);   % P3.2→P3.3
+  \draw[flow] (d5.west) -- (17.900,4.600) -- (p33.south -| 17.900,0);   % D5→P3.3
+  \draw[flow] (p33.north) -- (16.600,11.600) -- (e1.east);   % P3.3→E1
+  \draw[flow] (p33.south) -- (p34.north);   % P3.3→P3.4
+  \draw[flow] (p34.south) -- (16.600,0.600) -- (20.800,0.600) -- (d5.south);   % P3.4→D5
+  \draw[flow] (p34.west) -- (p35.east);   % P3.4→P3.5
+  \draw[flow] (p35.north) -- (9.500,3.600) -- (d4.east);   % P3.5→D4
+  \draw[flow] (p35.west) -- (e2.east);   % P3.5→E2
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=west] at (1.800,9.900) {排课指令（自动／手动、周次节次）};
+  \node[lab, anchor=west] at (4.400,5.300) {待排教学班与授课教师、上课班级};
+  \node[lab, anchor=south] at (6.850,7.220) {排课约束集合};
+  \node[lab, anchor=west] at (9.700,8.700) {可用教室（容量／类型）};
+  \node[lab, anchor=south] at (12.900,7.220) {候选（周次×节次×教室）};
+  \node[lab, anchor=west] at (18.100,5.550) {已占用区间（教室／教师／班级）};
+  \node[lab, anchor=south] at (8.600,11.820) {冲突明细};
+  \node[lab, anchor=west] at (16.800,4.100) {无冲突的候选};
+  \node[lab, anchor=south] at (18.700,0.820) {时间片占用（来源类型＝排课）};
+  \node[lab, anchor=south] at (12.400,2.420) {写入成功};
+  \node[lab, anchor=south] at (7.400,3.820) {教学班状态 → 已排课};
+  \node[lab, anchor=south] at (5.200,2.420) {课表（待发布）};
+
+  \dfdlegend{1.60}{-0.30}
+
+\end{tikzpicture}
+\end{document}

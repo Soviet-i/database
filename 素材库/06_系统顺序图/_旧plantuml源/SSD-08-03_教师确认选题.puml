@@ -1,0 +1,15 @@
+@startuml
+title SSD-08-03
+hide footbox
+actor "教师" as A0
+actor "教务管理员" as A1
+participant "教务系统" as S
+A0 -> S: listTopicApplications(业务输入)
+S --> A0: 结果或拒绝原因
+A0 -> S: confirmTopic(业务输入)
+S --> A0: 结果或拒绝原因
+opt 独立的教务统计请求
+A1 -> S: queryThesisProgress(业务输入)
+S --> A1: 结果或拒绝原因
+end
+@enduml

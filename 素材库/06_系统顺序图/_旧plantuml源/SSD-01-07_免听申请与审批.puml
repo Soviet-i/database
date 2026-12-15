@@ -1,0 +1,32 @@
+@startuml
+hide footbox
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #404040
+skinparam sequenceActorBackgroundColor #FFFFFF
+skinparam sequenceActorBorderColor #404040
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam sequenceLifeLineBorderColor #9DC3E6
+skinparam TitleFontSize 15
+
+title 图 SSD-01-07　免听申请与审批
+
+actor 学生 as A
+actor 教师 as T
+actor "教务管理员（院系岗）" as D
+actor "教务管理员（教务处岗）" as U
+participant ":系统" as S
+
+A -> S : 提交免听申请(选课记录号, 证明材料)
+activate S
+S --> A : 单据号（状态＝待审）
+T -> S : 教师确认(单据号, 结论, 意见)
+S --> T : 已记录（写入审批单确认字段，非审批环节）
+D -> S : 院系岗初审(单据号, 结论, 意见)
+S --> D : 已记录（当前环节＝教务处岗终审）
+U -> S : 教务处岗终审(单据号, 结论, 意见)
+S --> U : 审批结果（通过／退回）
+S --> A : 免听结果（免听标识＝是／否）
+deactivate S
+@enduml

@@ -1,0 +1,94 @@
+@startuml
+' 图 4-15　调课与免听审批业务流程图（UC-01-06／07，补充图）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #1F4E79
+skinparam ActivityFontSize 12
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ActivityDiamondBorderColor #BF8F00
+skinparam ActivityDiamondFontSize 12
+skinparam SwimlaneBorderColor #1F4E79
+skinparam SwimlaneTitleFontSize 13
+skinparam TitleFontSize 15
+
+title 图 4-15　调课与免听审批业务流程图（补充图）
+
+|申请人|
+start
+:选择对象（教师选教学班／学生选已选课程）;
+:填写申请事由与材料;
+|系统|
+if (业务类型＝免听？) then (是)
+
+  ' ===== 免听支线：教师确认 → 院系岗初审 → 教务处岗终审 =====
+  :校验已选记录与免听基本条件;
+  :创建审批单（类型＝免听、状态＝待审、当前环节＝院系岗初审）;
+  |教师|
+  :任课教师确认（非审批环节，意见写入审批单）;
+  |系统|
+  if (教师同意？) then (否)
+    :审批单 → 退回;
+    |申请人|
+    :补充材料后重提;
+    kill
+  else (是)
+  endif
+  |教务管理员|
+  :院系岗初审;
+  |系统|
+  if (初审通过？) then (否)
+    :审批单 → 退回，通知申请人;
+  else (是)
+  endif
+  :当前环节 → 教务处岗终审;
+  |教务管理员|
+  :教务处岗终审;
+  |系统|
+  if (终审通过？) then (否)
+    :审批单 → 退回，通知申请人;
+  else (是)
+    :审批单 → 通过;
+    :选课记录.免听标识 → 是;
+  endif
+  :通知申请人（免听不免考）;
+
+else (否)
+
+  ' ===== 调课支线：院系岗初审 → 教务处岗终审 =====
+  :校验新周次／节次／教室无冲突;
+  if (存在冲突？) then (是)
+    :提示冲突，拒绝提交;
+    |申请人|
+    :改选时段或教室;
+    kill
+  else (否)
+    |系统|
+  endif
+  :创建审批单（类型＝调课、状态＝待审）;
+  |教务管理员|
+  :院系岗初审;
+  |系统|
+  if (初审通过？) then (否)
+    :审批单 → 退回;
+    |申请人|
+    :修改后重提;
+    kill
+  else (是)
+  endif
+  :当前环节 → 教务处岗终审;
+  |教务管理员|
+  :教务处岗终审;
+  |系统|
+  if (终审通过？) then (否)
+    :审批单 → 退回，转线下协调;
+  else (是)
+    :审批单 → 通过;
+    :原时间片占用 → 已作废;
+    :创建新时间片占用（来源类型＝调课）;
+  endif
+  :通知该教学班全体学生;
+endif
+stop
+@enduml

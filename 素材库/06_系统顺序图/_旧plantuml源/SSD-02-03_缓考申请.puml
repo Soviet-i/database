@@ -1,0 +1,33 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-02-03  缓考申请
+actor "学生" as A
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 查询本人缓考申请
+alt 返回候选原考或本人申请
+SYS --> A: 返回候选原考或本人申请
+else 校验失败或既有结果
+SYS --> A: 越权时拒绝
+end
+A -> SYS: 2. 提交缓考申请
+alt 返回待审状态与申请号
+SYS --> A: 返回待审状态与申请号
+else 校验失败或既有结果
+SYS --> A: 重复或失效时不创建第二份申请
+end
+opt 撤回待审申请
+A -> SYS: 3. 撤回缓考申请
+alt 返回已撤回
+SYS --> A: 返回已撤回
+else 校验失败或既有结果
+SYS --> A: 审批已开始时拒绝并返回最新状态
+end
+end
+@enduml

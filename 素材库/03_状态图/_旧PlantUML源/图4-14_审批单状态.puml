@@ -1,0 +1,29 @@
+@startuml
+' 图 4-14　审批单状态迁移图（服务 UC-01-06／07，M5 借用复用）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #7F7F7F
+skinparam StateBackgroundColor #FFF7E0
+skinparam StateBorderColor #BF8F00
+skinparam StateFontSize 13
+
+left to right direction
+title 图 4-14　审批单状态迁移图（调课／免听）
+
+[*] --> 草稿 : 申请人填写申请
+草稿 --> 待审 : 提交／申请人
+草稿 --> [*] : 放弃申请／申请人
+待审 --> 审核中 : 受理，进入院系岗初审／教务管理员（院系岗）
+审核中 --> 退回 : 院系岗初审不通过／教务管理员（院系岗）
+退回 --> 待审 : 修改后重提／申请人
+审核中 --> 通过 : 教务处岗终审通过／教务管理员（教务处岗）
+通过 --> 归档 : 到期归档／系统
+归档 --> [*]
+
+note right of 审核中
+  审批两个环节：院系岗初审 → 教务处岗终审（提交与教师确认不算审批环节，假设 A5）。
+  每个环节在「审批记录」新增一条，审批单只存「当前环节」。
+  状态值域只有六个：草稿／待审／审核中／退回／通过／归档，
+  不得另造「已审核」「已批准」（协作约定 §5.4）。
+end note
+@enduml

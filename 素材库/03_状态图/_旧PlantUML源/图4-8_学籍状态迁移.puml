@@ -1,0 +1,49 @@
+@startuml
+' 图 4-8  学籍状态迁移图（组成员 C / 3 号）
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #EAF2FB
+  BorderColor #1F4E79
+  FontSize 13
+}
+skinparam noteBackgroundColor #FFF8DC
+skinparam noteBorderColor #BF8F00
+
+title 图 4-8　学籍状态迁移图（7 状态 / 13 条迁移）
+
+state "在读\n允许：申请休学·保留学籍·退学·\n转专业·分流·留级·延长\n（学生）／审批（教务管理员）" as ZD
+state "休学\n允许：申请复学·退学\n（学生）／审批（教务管理员）" as XX
+state "保留学籍\n允许：申请恢复学籍·退学\n（学生）／审批（教务管理员）" as BL
+state "退学\n仅可查询（终态）" as TX
+state "肄业\n仅可查询（终态）" as YY
+state "毕业\n仅可查询（终态）\n可生成毕业证明" as BY
+state "结业\n仅可查询（终态）" as JY
+
+[*] --> ZD : 入学注册
+ZD --> XX : T1 休学 / 下一学期
+XX --> ZD : T2 复学 / 下一学期
+ZD --> BL : T3 保留学籍 / 审批通过日
+BL --> ZD : T4 恢复学籍 / 下一学期
+ZD --> TX : T5 退学 / 审批通过日
+XX --> TX : T5 退学 / 审批通过日
+ZD --> YY : T6 肄业 / 毕业审核时
+ZD --> BY : T7 毕业 / 毕业审核时
+ZD --> JY : T8 结业 / 毕业审核时
+ZD --> ZD : T9–T12 归属变更（状态不变）
+ZD --> TX : T13 转学转出 / 审批通过日
+
+TX --> [*]
+YY --> [*]
+BY --> [*]
+JY --> [*]
+
+note bottom of JY
+  **自环边 T9–T12：归属变更，学籍状态不变**
+  T9  转专业        改 学院/专业/班级   下一学期
+  T10 专业分流      改 专业/班级        下一学期
+  T11 留级          改 年级/班级        下一学年
+  T12 延长学习年限  改 年级             下一学年
+end note
+
+@enduml

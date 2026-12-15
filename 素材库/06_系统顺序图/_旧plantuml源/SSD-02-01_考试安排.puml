@@ -1,0 +1,33 @@
+@startuml
+hide footbox
+skinparam defaultFontName Microsoft YaHei
+skinparam shadowing false
+skinparam sequenceParticipantBackgroundColor #EAF2FB
+skinparam sequenceParticipantBorderColor #1F4E79
+skinparam maxMessageSize 330
+skinparam ParticipantPadding 26
+title SSD-02-01  考试安排
+actor "教务管理员" as A
+participant ":教务系统" as SYS
+
+A -> SYS: 1. 试排考试
+alt 返回候选、冲突、警告或资格错误
+SYS --> A: 返回候选、冲突、警告或资格错误
+else 校验失败或既有结果
+SYS --> A: 定位时段、容量、监考、应考资格冲突或权限错误
+end
+A -> SYS: 2. 保存考试草稿
+alt 返回草稿编号、修订号和待修问题
+SYS --> A: 返回草稿编号、修订号和待修问题
+else 校验失败或既有结果
+SYS --> A: 并发版本冲突或结构无效时保留原草稿
+end
+opt 撤销草稿
+A -> SYS: 3. 撤销考试草稿
+alt 返回撤销状态
+SYS --> A: 返回撤销状态
+else 校验失败或既有结果
+SYS --> A: 已发布或版本不符时维持原状
+end
+end
+@enduml

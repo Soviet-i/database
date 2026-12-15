@@ -1,0 +1,29 @@
+# 合并前的备份，不进仓库
+_合并前备份/
+
+# Python 缓存与构建产物
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# LaTeX 中间产物
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+
+# 系统与 Office 临时文件
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.tmp
+*.temp

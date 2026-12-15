@@ -1,0 +1,67 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[fontset=windows]{ctex}
+\input{dfd-style}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, text=dfdInk]
+
+  % ---------------- 外部实体 ----------------
+  \node[ent] (e1) at (2.000,9.200) {{\pno{E1}}\\教务管理员\\（院系岗）};
+  \node[ent] (e2) at (2.000,6.800) {{\pno{E2}}\\教务管理员\\（教务处岗）};
+  \node[ent] (e3) at (2.000,4.400) {{\pno{E3}}\\教师};
+  \node[ent] (e4) at (2.000,2.000) {{\pno{E4}}\\学生};
+  \node[ent] (e5) at (21.600,9.250) {{\pno{E5}}\\统一身份认证\\（校园门户 · CAS）};
+  \node[ent] (e6) at (21.600,7.750) {{\pno{E6}}\\招生数据源\\（录取库）};
+  \node[ent] (e7) at (21.600,6.250) {{\pno{E7}}\\财务缴费系统};
+  \node[ent] (e8) at (21.600,4.750) {{\pno{E8}}\\消息／邮件网关};
+  \node[ent] (e9) at (21.600,3.250) {{\pno{E9}}\\可信电子凭证\\签章平台};
+  \node[ent] (e10) at (21.600,1.750) {{\pno{E10}}\\人事系统};
+
+  % ---------------- 处理 ----------------
+  \node[proc, minimum width=3.400cm, minimum height=8.600cm] (p0) at (12.000,5.500) {{\pno{{\fontsize{8.5}{10}\selectfont\bfseries 0}}}\\{\fontsize{11.5}{14}\selectfont\bfseries 教务管理系统}};
+
+  % ---------------- 数据存储 ----------------
+
+  %% ---------------- 数据流 ----------------
+  \draw[flow] (e1.east |- 0,9.420) -- (p0.west |- 0,9.420);   % F0-01
+  \draw[flow] (p0.west |- 0,8.980) -- (e1.east |- 0,8.980);   % F0-02
+  \draw[flow] (e2.east |- 0,7.020) -- (p0.west |- 0,7.020);   % F0-03
+  \draw[flow] (p0.west |- 0,6.580) -- (e2.east |- 0,6.580);   % F0-04
+  \draw[flow] (e3.east |- 0,4.620) -- (p0.west |- 0,4.620);   % F0-05
+  \draw[flow] (p0.west |- 0,4.180) -- (e3.east |- 0,4.180);   % F0-06
+  \draw[flow] (e4.east |- 0,2.220) -- (p0.west |- 0,2.220);   % F0-07
+  \draw[flow] (p0.west |- 0,1.780) -- (e4.east |- 0,1.780);   % F0-08
+  \draw[flow] (e5.west) -- (p0.east |- 0,9.250);   % F0-09
+  \draw[flow] (e6.west) -- (p0.east |- 0,7.750);   % F0-10
+  \draw[flow] (e7.west |- 0,6.470) -- (p0.east |- 0,6.470);   % F0-11
+  \draw[flow] (p0.east |- 0,6.030) -- (e7.west |- 0,6.030);   % F0-12
+  \draw[flow] (e8.west |- 0,4.970) -- (p0.east |- 0,4.970);   % F0-14
+  \draw[flow] (p0.east |- 0,4.530) -- (e8.west |- 0,4.530);   % F0-13
+  \draw[flow] (e9.west |- 0,3.470) -- (p0.east |- 0,3.470);   % F0-16
+  \draw[flow] (p0.east |- 0,3.030) -- (e9.west |- 0,3.030);   % F0-15
+  \draw[flow] (e10.west) -- (p0.east |- 0,1.750);   % F0-17
+
+  %% ---------------- 流名 ----------------
+  \node[lab, anchor=south] at (6.570,9.600) {F0-01 院系教学安排单据};
+  \node[lab, anchor=north] at (6.570,8.800) {F0-02 院系教学运行反馈};
+  \node[lab, anchor=south] at (6.570,7.200) {F0-03 教务规则与终审决定};
+  \node[lab, anchor=north] at (6.570,6.400) {F0-04 全校教学运行报表};
+  \node[lab, anchor=south] at (6.570,4.800) {F0-05 教师教学业务材料};
+  \node[lab, anchor=north] at (6.570,4.000) {F0-06 教师教学任务视图};
+  \node[lab, anchor=south] at (6.570,2.400) {F0-07 学生业务申请};
+  \node[lab, anchor=north] at (6.570,1.600) {F0-08 学生个人教学数据};
+  \node[lab, anchor=south] at (17.230,9.430) {F0-09 身份断言与角色声明};
+  \node[lab, anchor=south] at (17.230,7.930) {F0-10 新生录取名单};
+  \node[lab, anchor=south] at (17.230,6.650) {F0-11 缴费状态对账结果};
+  \node[lab, anchor=north] at (17.230,5.850) {F0-12 应缴与重修明细};
+  \node[lab, anchor=south] at (17.230,5.150) {F0-14 送达回执};
+  \node[lab, anchor=north] at (17.230,4.350) {F0-13 待办与业务通知};
+  \node[lab, anchor=south] at (17.230,3.650) {F0-16 签章件与哈希回执};
+  \node[lab, anchor=north] at (17.230,2.850) {F0-15 证明签章申请};
+  \node[lab, anchor=south] at (17.230,1.930) {F0-17 入离职事件};
+
+  %% ---------------- 其他 ----------------
+  \dfdlegendcore{2.00}{0.55}
+
+\end{tikzpicture}
+\end{document}
