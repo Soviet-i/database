@@ -747,7 +747,6 @@ BEGIN
     DECLARE v_flag CHAR(1);
     DECLARE v_term VARCHAR(12);
     DECLARE v_teacher CHAR(20);
-    DECLARE v_sheet CHAR(30);
     DECLARE v_done BOOL DEFAULT FALSE;
     DECLARE teachers CURSOR FOR
         SELECT teacher_no FROM teaching_assignment WHERE open_no=v_open ORDER BY teacher_no FOR SHARE;
@@ -803,15 +802,16 @@ BEGIN
         submit_each: LOOP
             FETCH teachers INTO v_teacher;
             IF v_done THEN LEAVE submit_each; END IF;
-            SET v_sheet=HEX(RANDOM_BYTES(15));
-            INSERT INTO review_sheet(answer_no,batch_no,open_no,teacher_no,submit_time)
-            VALUES(v_sheet,p_batch,v_open,v_teacher,CURDATE());
-            INSERT INTO review_answer(answer_no,item_code,num_score,opt_answer,text_answer)
-            SELECT v_sheet,j.item_id,j.points,j.opt,j.remark
+            INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers,total_score)
+            SELECT p_enroll,v_teacher,p_batch,CURDATE(),
+                   JSON_ARRAYAGG(JSON_OBJECT('item_code',j.item_id,'num_score',j.points,
+                                             'opt_answer',j.opt,'text_answer',j.remark)),
+                   ROUND(SUM(j.points*i.weight)/NULLIF(SUM(CASE WHEN j.points IS NOT NULL THEN i.weight END),0),1)
             FROM JSON_TABLE(p_answers,'$[*]' COLUMNS(
                 teacher_id VARCHAR(64) PATH '$.teacher',item_id VARCHAR(64) PATH '$.item',
                 points DECIMAL(5,1) PATH '$.score' ERROR ON ERROR,
                 opt VARCHAR(100) PATH '$.option',remark TEXT PATH '$.text')) j
+            JOIN review_item i ON i.batch_no=p_batch AND i.item_code=j.item_id
             WHERE j.teacher_id=v_teacher;
         END LOOP;
         CLOSE teachers;

@@ -18,7 +18,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 from lxml import etree
 
-BASE = r"C:\Users\MR\OneDrive\笔记笔记\Obs笔记\文档\学校课程\大三上\数据库课设"
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PPT_DIR = os.path.join(BASE, "PPT")
 TEMPLATE = os.path.join(PPT_DIR, "PPT模板(PPT还没开始做).pptx")
 OUTPUT = os.path.join(PPT_DIR, "高校教务管理系统数据库设计-答辩PPT.pptx")
@@ -302,9 +302,9 @@ domain_pair("组织与人员、学籍",
             ["学籍异动的种类和状态转移规则可以自己设置：能加“休学”“复学”这样的种类，也能存“休学的人不能转专业”这样的规则"])
 
 domain_pair("评教、毕业设计",
-            "../学生手动截图/评教.png", "评教分域逻辑模型（4 张表）",
+            "../学生手动截图/评教.png", "评教分域逻辑模型（3 张表）",
             "../学生手动截图/毕业设计.png", "毕业设计分域逻辑模型（6 张表）",
-            ["评教答卷和答案两张表都没有学号列，匿名由结构保证",
+            ["评教结果按修读记录与教师逐行保存，逐题答案存 JSON",
              "毕业设计走课题、选题、任务、阶段材料、变更五段，总评记在任务上，与课程成绩分开"],
             ["毕设流程可自行调整：不同学校的流程个数和流程名字不同"])
 

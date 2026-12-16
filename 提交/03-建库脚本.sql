@@ -4,7 +4,7 @@
 -- 目标环境：MySQL 8.0，字符集 utf8mb4，存储引擎 InnoDB
 --
 -- 本脚本按顺序建立：
---   1. 66 张基表（含主键、候选键唯一约束、外键、检查约束、生成列）
+--   1. 65 张基表（含主键、候选键唯一约束、外键、检查约束、生成列）
 --   2. 12 条二级索引
 --   3. 19 个视图（行级可见范围按会话身份裁剪）
 --   4. 28 个存储过程（受控写入口与业务封装）
@@ -22,7 +22,7 @@ USE `edu_system`;
 
 -- 高校教务管理系统 建库脚本
 -- 由 build/gen_ddl.py 从物理模型（教务系统物理模型.pdm）与补充定义生成，请勿手工修改
--- 共 66 张表、540 个模型列，另加 created_at 与 updated_at
+-- 共 65 张表、533 个模型列，另加 created_at 与 updated_at
 -- 目标 MySQL 8.0，utf8mb4 / utf8mb4_0900_ai_ci，全部 InnoDB
 
 SET NAMES utf8mb4;
@@ -32,7 +32,6 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `class_major`;
 DROP TABLE IF EXISTS `room_booking`;
 DROP TABLE IF EXISTS `class_session`;
-DROP TABLE IF EXISTS `review_sheet`;
 DROP TABLE IF EXISTS `exam_assignment`;
 DROP TABLE IF EXISTS `thesis_change`;
 DROP TABLE IF EXISTS `thesis_material`;
@@ -40,7 +39,7 @@ DROP TABLE IF EXISTS `thesis_stage_req`;
 DROP TABLE IF EXISTS `thesis_project`;
 DROP TABLE IF EXISTS `thesis_topic_apply`;
 DROP TABLE IF EXISTS `thesis_topic`;
-DROP TABLE IF EXISTS `review_answer`;
+DROP TABLE IF EXISTS `review_result`;
 DROP TABLE IF EXISTS `review_item`;
 DROP TABLE IF EXISTS `review_batch`;
 DROP TABLE IF EXISTS `teaching_qualification`;
@@ -96,7 +95,7 @@ DROP TABLE IF EXISTS `class`;
 DROP TABLE IF EXISTS `major`;
 DROP TABLE IF EXISTS `college`;
 
--- 建表：按九个域分块，共 66 张
+-- 建表：按九个域分块，共 65 张
 
 -- ============================================================================
 -- ① 组织与人员（8 张）
@@ -527,7 +526,6 @@ CREATE TABLE `attachment` (
   `attachment_no` int NOT NULL AUTO_INCREMENT,
   `doc_type` char(2) NOT NULL,
   `material_type` char(1) NOT NULL,
-  `file_name` varchar(200) NOT NULL,
   `storage_uri` varchar(200) NOT NULL,
   `uploader_no` char(20),
   `upload_time` datetime(3) NOT NULL,
@@ -1048,13 +1046,11 @@ CREATE TABLE `thesis_stage_req` (
 CREATE TABLE `thesis_material` (
   `task_no` char(30) NOT NULL,
   `req_no` int NOT NULL,
+  `storage_uri` varchar(200) NOT NULL,
   `submit_time` datetime(3) NOT NULL,
   `audit_result` char(1) NOT NULL,
   `audit_opinion` text NOT NULL,
   `auditor_no` char(20) NOT NULL,
-  `file_name` varchar(200),
-  `storage_uri` varchar(200),
-  `checksum` char(64),
   `audit_time` datetime(3),
   `approval_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
@@ -1079,7 +1075,7 @@ CREATE TABLE `thesis_change` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设变更申请';
 
 -- ============================================================================
--- ⑧ 评教（4 张）
+-- ⑧ 评教（3 张）
 -- ============================================================================
 
 CREATE TABLE `review_batch` (
@@ -1116,28 +1112,18 @@ CREATE TABLE `review_item` (
   , CONSTRAINT `CK_REVIEW_ITEM_REQUIRED_FLAG` CHECK (`required_flag` IN ('1', '0'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='问卷指标';
 
-CREATE TABLE `review_sheet` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
+CREATE TABLE `review_result` (
+  `enroll_no` int NOT NULL COMMENT '选课记录号',
+  `teacher_no` char(20) NOT NULL COMMENT '被评教师工号',
   `batch_no` char(30) NOT NULL COMMENT '批次号',
-  `open_no` char(10) NOT NULL COMMENT '开课编号',
-  `teacher_no` char(20) NOT NULL COMMENT '被评教师',
   `submit_time` datetime(3) NOT NULL COMMENT '提交时间',
+  `answers` json NOT NULL COMMENT '问卷答案',
+  `total_score` decimal(5,1) COMMENT '总评分',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_SHEET` PRIMARY KEY (`answer_no`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='匿名答卷';
-
-CREATE TABLE `review_answer` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
-  `item_code` char(20) NOT NULL COMMENT '指标代码',
-  `num_score` decimal(5,1) COMMENT '数值得分',
-  `opt_answer` char(1) COMMENT '选项答案',
-  `text_answer` text COMMENT '文本答案',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_ANSWER` PRIMARY KEY (`answer_no`, `item_code`)
-  , CONSTRAINT `CK_REVIEW_ANSWER_NUM_SCORE` CHECK (`num_score` BETWEEN 0 AND 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教答案';
+  , CONSTRAINT `PK_REVIEW_RESULT` PRIMARY KEY (`enroll_no`, `teacher_no`)
+  , CONSTRAINT `CK_REVIEW_RESULT_TOTAL_SCORE` CHECK (`total_score` BETWEEN 0 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教结果';
 
 -- ============================================================================
 -- ⑨ 审批与审计（3 张）
@@ -1197,7 +1183,7 @@ CREATE TABLE `audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志';
 
 -- ============================================================================
--- 外键约束（117 条引用）
+-- 外键约束（116 条引用）
 -- ============================================================================
 
 ALTER TABLE `major` ADD CONSTRAINT `FK_MAJOR_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1289,8 +1275,9 @@ ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_T
 ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_COURSE` FOREIGN KEY (`course_no`) REFERENCES `course` (`course_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_batch` ADD CONSTRAINT `FK_REVIEW_BATCH_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_item` ADD CONSTRAINT `FK_REVIEW_ITEM_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_SHEET` FOREIGN KEY (`answer_no`) REFERENCES `review_sheet` (`answer_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_ITEM` FOREIGN KEY (`item_code`) REFERENCES `review_item` (`item_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER` FOREIGN KEY (`tutor_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER_2` FOREIGN KEY (`tutor_no2`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1307,8 +1294,6 @@ ALTER TABLE `thesis_change` ADD CONSTRAINT `FK_THESIS_CHANGE_APPROVAL` FOREIGN K
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_ROOM` FOREIGN KEY (`exam_no`, `room_seq_no`) REFERENCES `exam_room` (`exam_no`, `room_seq_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_DEFERRAL` FOREIGN KEY (`deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_TEACHING_ASSIGNMENT` FOREIGN KEY (`open_no`, `teacher_no`) REFERENCES `teaching_assignment` (`open_no`, `teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_ROOM` FOREIGN KEY (`building_code`, `room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1363,7 +1348,7 @@ CREATE INDEX `IDX_OCC_TERM_SOURCE` ON `timeslot_occupancy` (term_code, source_ty
 CREATE INDEX `IDX_LOG_OBJ` ON `audit_log` (obj_type, obj_id, oper_time);
 
 -- 评教结果归档汇总
-CREATE INDEX `IDX_REVIEW_BATCH_OPEN` ON `review_sheet` (batch_no, open_no);
+CREATE INDEX `IDX_REVIEW_RESULT_BATCH` ON `review_result` (batch_no, teacher_no);
 
 
 -- =====================================================================
@@ -1846,20 +1831,24 @@ LEFT JOIN v_ranked_grade gr
 WHERE f_open_visible(g.open_no) = 1
 GROUP BY g.open_no, tc.term_code, tc.course_no, b.band_name, b.band_no;
 
--- 匿名答卷按实际教师与指标聚合，按题执行最小样本限制。
+-- 评教结果按实际教师与逐题答案聚合，按题执行最小样本限制。
 CREATE OR REPLACE VIEW v_review_indicators AS
-SELECT h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,
-       i.weight,COUNT(DISTINCT h.answer_no) AS sample_count,AVG(a.num_score) AS mean_score
-FROM review_sheet h JOIN review_answer a USING(answer_no)
-JOIN review_batch b ON b.batch_no=h.batch_no
-JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=h.batch_no
-JOIN teaching_class tc ON tc.open_no=h.open_no AND tc.term_code=b.term_code
+SELECT r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,
+       i.weight,COUNT(DISTINCT r.enroll_no) AS sample_count,AVG(a.num_score) AS mean_score
+FROM review_result r
+JOIN review_batch b ON b.batch_no=r.batch_no
+JOIN enrollment e ON e.enroll_no=r.enroll_no
+JOIN teaching_class tc ON tc.open_no=e.open_no AND tc.term_code=b.term_code
+JOIN JSON_TABLE(r.answers,'$[*]' COLUMNS(
+        item_code VARCHAR(64) PATH '$.item_code',
+        num_score DECIMAL(5,1) PATH '$.num_score')) a
+JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=r.batch_no
 WHERE b.type='1' AND b.status='4' AND b.pub_time IS NOT NULL AND b.pub_time<=NOW(3)
   AND a.num_score IS NOT NULL AND f_role_allowed('teacher,dept,admin,report')=1
-  AND f_open_visible(h.open_no)=1
-  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',h.teacher_no)=1)
-GROUP BY h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,i.weight
-HAVING COUNT(DISTINCT h.answer_no)>=MAX(b.min_sample);
+  AND f_open_visible(e.open_no)=1
+  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',r.teacher_no)=1)
+GROUP BY r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,i.weight
+HAVING COUNT(DISTINCT r.enroll_no)>=MAX(b.min_sample);
 
 CREATE OR REPLACE VIEW v_review_course AS
 SELECT term_code,teacher_no,course_no,
@@ -2621,7 +2610,6 @@ BEGIN
     DECLARE v_flag CHAR(1);
     DECLARE v_term VARCHAR(12);
     DECLARE v_teacher CHAR(20);
-    DECLARE v_sheet CHAR(30);
     DECLARE v_done BOOL DEFAULT FALSE;
     DECLARE teachers CURSOR FOR
         SELECT teacher_no FROM teaching_assignment WHERE open_no=v_open ORDER BY teacher_no FOR SHARE;
@@ -2677,15 +2665,16 @@ BEGIN
         submit_each: LOOP
             FETCH teachers INTO v_teacher;
             IF v_done THEN LEAVE submit_each; END IF;
-            SET v_sheet=HEX(RANDOM_BYTES(15));
-            INSERT INTO review_sheet(answer_no,batch_no,open_no,teacher_no,submit_time)
-            VALUES(v_sheet,p_batch,v_open,v_teacher,CURDATE());
-            INSERT INTO review_answer(answer_no,item_code,num_score,opt_answer,text_answer)
-            SELECT v_sheet,j.item_id,j.points,j.opt,j.remark
+            INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers,total_score)
+            SELECT p_enroll,v_teacher,p_batch,CURDATE(),
+                   JSON_ARRAYAGG(JSON_OBJECT('item_code',j.item_id,'num_score',j.points,
+                                             'opt_answer',j.opt,'text_answer',j.remark)),
+                   ROUND(SUM(j.points*i.weight)/NULLIF(SUM(CASE WHEN j.points IS NOT NULL THEN i.weight END),0),1)
             FROM JSON_TABLE(p_answers,'$[*]' COLUMNS(
                 teacher_id VARCHAR(64) PATH '$.teacher',item_id VARCHAR(64) PATH '$.item',
                 points DECIMAL(5,1) PATH '$.score' ERROR ON ERROR,
                 opt VARCHAR(100) PATH '$.option',remark TEXT PATH '$.text')) j
+            JOIN review_item i ON i.batch_no=p_batch AND i.item_code=j.item_id
             WHERE j.teacher_id=v_teacher;
         END LOOP;
         CLOSE teachers;
@@ -3613,7 +3602,7 @@ DROP TRIGGER IF EXISTS trg_teaching_class_redundancy;
 DROP TRIGGER IF EXISTS trg_grade_check_no_dup;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis_upd;
-DROP TRIGGER IF EXISTS trg_review_answer_item_range;
+DROP TRIGGER IF EXISTS trg_review_result_validate;
 
 DROP TRIGGER IF EXISTS trg_plan_identity;
 DROP TRIGGER IF EXISTS trg_class_plan_insert;
@@ -3621,7 +3610,7 @@ DROP TRIGGER IF EXISTS trg_enrollment_identity;
 DROP TRIGGER IF EXISTS trg_enrollment_update;
 DROP TRIGGER IF EXISTS trg_topic_eligibility;
 DROP TRIGGER IF EXISTS trg_project_eligibility;
-DROP TRIGGER IF EXISTS trg_review_answer_immutable;
+DROP TRIGGER IF EXISTS trg_review_result_immutable;
 DELIMITER $$
 
 -- C19：同一成绩记录（同一成绩项）至多一条在办查卷申请
@@ -3686,55 +3675,98 @@ BEGIN
     END IF;
 END$$
 
--- C17：数值型评教得分落在该指标声明的分制内（review_item.value_range 形如 1-5）
-CREATE TRIGGER trg_review_answer_item_range
-BEFORE INSERT ON review_answer
+-- C17／C22：评教结果逐题校验题型、分制与选项，并核对修读、教师、批次和必答指标
+CREATE TRIGGER trg_review_result_validate
+BEFORE INSERT ON review_result
 FOR EACH ROW
 BEGIN
-    DECLARE v_range VARCHAR(10);
-    DECLARE v_low   DECIMAL(5,1);
-    DECLARE v_high  DECIMAL(5,1);
-    DECLARE v_options TEXT;
-    DECLARE v_type CHAR(1);
-    SELECT i.item_type INTO v_type
-    FROM review_sheet h JOIN review_item i ON i.batch_no=h.batch_no AND i.item_code=NEW.item_code
-    JOIN review_batch b ON b.batch_no=h.batch_no JOIN teaching_class tc ON tc.open_no=h.open_no
-    WHERE h.answer_no=NEW.answer_no AND tc.term_code=b.term_code
-      AND DATE(h.submit_time) BETWEEN b.start_date AND b.end_date;
-    IF v_type IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答卷的指标、批次、时间或教学班不匹配';
+    DECLARE v_status CHAR(1);
+    DECLARE v_open CHAR(10);
+    DECLARE v_term VARCHAR(12);
+    SELECT e.status,e.open_no,e.term_code INTO v_status,v_open,v_term
+    FROM enrollment e WHERE e.enroll_no=NEW.enroll_no;
+    IF v_status IS NULL OR v_status<>'1' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
     END IF;
-    IF (NEW.num_score IS NOT NULL)+(NEW.opt_answer IS NOT NULL)+(NEW.text_answer IS NOT NULL)<>1
-       OR (v_type='1' AND NEW.num_score IS NULL) OR (v_type='2' AND NEW.opt_answer IS NULL)
-       OR (v_type='3' AND COALESCE(TRIM(NEW.text_answer),'')='') THEN
+    IF NOT EXISTS (SELECT 1 FROM teaching_assignment ta
+                   WHERE ta.open_no=v_open AND ta.teacher_no=NEW.teacher_no)
+       OR NOT EXISTS (SELECT 1 FROM review_batch b
+                      WHERE b.batch_no=NEW.batch_no AND b.type='1' AND b.term_code=v_term
+                        AND DATE(NEW.submit_time) BETWEEN b.start_date AND b.end_date) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
+    END IF;
+    IF NEW.answers IS NULL OR JSON_TYPE(NEW.answers)<>'ARRAY' OR JSON_LENGTH(NEW.answers)=0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少逐题答案';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        LEFT JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE i.item_code IS NULL
+    ) OR EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        GROUP BY j.item_code HAVING COUNT(*)>1
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次或题目归属不匹配';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score',
+            opt_answer VARCHAR(100) PATH '$.opt_answer',
+            text_answer TEXT PATH '$.text_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE (j.num_score IS NOT NULL)+(j.opt_answer IS NOT NULL)+(j.text_answer IS NOT NULL)<>1
+           OR (i.item_type='1' AND j.num_score IS NULL)
+           OR (i.item_type='2' AND j.opt_answer IS NULL)
+           OR (i.item_type='3' AND COALESCE(TRIM(j.text_answer),'')='')
+    ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答案与题型不符';
     END IF;
-    IF NEW.num_score IS NOT NULL THEN
-        SELECT value_range INTO v_range FROM review_item WHERE item_code = NEW.item_code;
-        IF v_range LIKE '%-%' THEN
-            SET v_low  = CAST(SUBSTRING_INDEX(v_range, '-', 1) AS DECIMAL(5,1));
-            SET v_high = CAST(SUBSTRING_INDEX(v_range, '-', -1) AS DECIMAL(5,1));
-            IF NEW.num_score < v_low OR NEW.num_score > v_high THEN
-                SIGNAL SQLSTATE '45000'
-                    SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
-            END IF;
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.num_score IS NOT NULL AND i.value_range LIKE '%-%'
+          AND (j.num_score < CAST(SUBSTRING_INDEX(i.value_range,'-',1) AS DECIMAL(5,1))
+            OR j.num_score > CAST(SUBSTRING_INDEX(i.value_range,'-',-1) AS DECIMAL(5,1)))
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
     END IF;
     -- 选项答案的取值随问卷而定，写死值域没有意义，按指标声明的选项集合校验
-    IF NEW.opt_answer IS NOT NULL THEN
-        SELECT options INTO v_options FROM review_item WHERE item_code = NEW.item_code;
-        IF v_options IS NOT NULL
-           AND LOCATE(CONCAT('|',NEW.opt_answer,'|'),CONCAT('|',v_options,'|'))=0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            opt_answer VARCHAR(100) PATH '$.opt_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.opt_answer IS NOT NULL AND i.options IS NOT NULL
+          AND LOCATE(CONCAT('|',j.opt_answer,'|'),CONCAT('|',i.options,'|'))=0
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM review_item i
+        WHERE i.batch_no=NEW.batch_no AND i.required_flag='1'
+          AND NOT EXISTS (
+            SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+                item_code VARCHAR(64) PATH '$.item_code')) j
+            WHERE j.item_code=i.item_code)
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少必答指标';
     END IF;
 END$$
 
--- C20：审批记录只追加不可改删
-CREATE TRIGGER trg_review_answer_immutable BEFORE UPDATE ON review_answer FOR EACH ROW
+-- C22：已提交的评教结果不得覆盖
+CREATE TRIGGER trg_review_result_immutable BEFORE UPDATE ON review_result FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交答卷不得覆盖';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交评教结果不得覆盖';
 END$$
 
 CREATE TRIGGER trg_approval_step_no_update
@@ -3775,9 +3807,7 @@ BEFORE UPDATE ON thesis_material
 FOR EACH ROW
 BEGIN
     IF OLD.audit_result = '2' THEN
-        IF NOT (NEW.storage_uri <=> OLD.storage_uri)
-           OR NOT (NEW.checksum <=> OLD.checksum)
-           OR NOT (NEW.file_name <=> OLD.file_name) THEN
+        IF NOT (NEW.storage_uri <=> OLD.storage_uri) THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已审阶段提交的文件不得覆盖，需重新提交';
         END IF;
     END IF;
@@ -3886,6 +3916,7 @@ END$$
 
 DELIMITER ;
 
+
 -- =====================================================================
--- 建库完成。对象数：表 66、视图 19、过程 28、函数 10、触发器 17、二级索引 12。
+-- 建库完成。对象数：表 65、视图 19、过程 28、函数 10、触发器 17、二级索引 12。
 -- =====================================================================

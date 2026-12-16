@@ -136,7 +136,7 @@ CALL p_assert_eq('PJ-01',
 SET @app_role='teacher', @app_login_no='T002';
 CALL t_case('PJ-02', '评教', '', '评教-课程详细结果',
     '教师查询某一门课程的详细评教结果',
-    '软件工程课程返回 5 个指标项，每项由 8 份答卷平均');
+    '软件工程课程返回 5 个指标项，每项由 8 条评教结果平均');
 CALL p_assert_eq('PJ-02',
     (SELECT GROUP_CONCAT(CONCAT(sample_count,':',ROUND(mean_score,2)) ORDER BY item_code)
        FROM v_review_indicators WHERE batch_no='RB2025A' AND open_no='OP2520003'),
@@ -167,7 +167,7 @@ CALL p_assert_eq('PJ-04',
 
 CALL t_case('PJ-05', '评教', 'C29', '评教-学生评分',
     '学生为单教师教学班提交课程评分',
-    '答卷写入 5 条，修读行的评教状态由应评转已评并记时间');
+    '评教结果写入 1 行、含 5 项答案，修读行的评教状态由应评转已评并记时间');
 SET @app_role='student', @app_login_no='S2023006';
 CALL sp_submit_review(71,'RBTEST01',JSON_ARRAY(
     JSON_OBJECT('teacher','T005','item','RBTEST01-I01','score',5),
@@ -178,30 +178,37 @@ CALL sp_submit_review(71,'RBTEST01',JSON_ARRAY(
 SET @app_role='admin', @app_login_no=NULL;
 CALL p_assert_eq('PJ-05',
     (SELECT CONCAT(
-        (SELECT COUNT(*) FROM review_answer JOIN review_sheet USING(answer_no) WHERE batch_no='RBTEST01' AND open_no='OP2610003'), '/',
+        (SELECT CONCAT(COUNT(*), '/', IFNULL(MAX(JSON_LENGTH(answers)), 0))
+           FROM review_result WHERE batch_no='RBTEST01'), '/',
         (SELECT review_flag FROM enrollment WHERE student_no = 'S2023006' AND open_no = 'OP2610003'))),
-    '5/2', '1 份答卷 5 条答案，评教状态转为已评');
+    '1/5/2', '1 行评教结果含 5 项答案，评教状态转为已评');
 
 CALL t_case('PJ-06', '评教', 'C22', '评教-学生评分',
-    '检查评教结果表里是否存了身份信息',
-    'review_answer 只有答卷号与指标代码，没有学号列与选课记录列');
-CALL p_assert_eq('PJ-06',
-    (SELECT COUNT(*) FROM information_schema.columns
-      WHERE table_schema = DATABASE() AND table_name IN ('review_answer','review_sheet')
-        AND column_name IN ('student_no', 'enroll_no')),
-    '0', '匿名性由表结构保证，不靠查询时过滤');
+    '重复写入同一修读对同一教师的评教结果',
+    '被主键拒绝，一师一行');
+CALL p_assert_error('PJ-06',1062,'PRIMARY',
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers,total_score)
+     SELECT enroll_no,teacher_no,batch_no,submit_time,answers,total_score
+     FROM review_result WHERE batch_no=''RBTEST01'' LIMIT 1',
+    '同一修读对同一教师只留一条评教结果');
 
 CALL t_case('PJ-07', '评教', 'C17', '评教-学生评分',
     '提交一个超出题目 1-5 分制的评分',
     '被拒绝，得分须落在该指标声明的分制内');
-INSERT INTO review_sheet(answer_no,batch_no,open_no,teacher_no,submit_time)
-VALUES ('RATEST0002','RBTEST01','OP2610003','T005',CURDATE());
 CALL p_assert_error('PJ-07',1644,'分制',
-    'INSERT INTO review_answer(answer_no,item_code,num_score) VALUES (''RATEST0002'',''RBTEST01-I01'',9)',
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers)
+     SELECT e.enroll_no,ta.teacher_no,''RBTEST01'',CURDATE(),
+            JSON_ARRAY(JSON_OBJECT(''item_code'',''RBTEST01-I01'',''num_score'',9))
+     FROM enrollment e JOIN teaching_assignment ta ON ta.open_no=e.open_no
+     WHERE e.student_no=''S2023001'' AND e.open_no=''OP2610001'' AND ta.teacher_no=''T006'' LIMIT 1',
     '1～5 分题不接受 9 分');
 CALL t_case('PJ-08','评教','C17','评教-学生评分','提交 101 分的评分','由指标分制校验拒绝');
 CALL p_assert_error('PJ-08',1644,'分制',
-    'INSERT INTO review_answer(answer_no,item_code,num_score) VALUES (''RATEST0002'',''RBTEST01-I01'',101)',
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers)
+     SELECT e.enroll_no,ta.teacher_no,''RBTEST01'',CURDATE(),
+            JSON_ARRAY(JSON_OBJECT(''item_code'',''RBTEST01-I01'',''num_score'',101))
+     FROM enrollment e JOIN teaching_assignment ta ON ta.open_no=e.open_no
+     WHERE e.student_no=''S2023001'' AND e.open_no=''OP2610001'' AND ta.teacher_no=''T006'' LIMIT 1',
     '1～5 分题不接受 101 分');
 
 -- ---------------------------------------------------------------- 毕业设计
@@ -260,9 +267,9 @@ CALL p_assert_eq('BS-05',
 
 CALL t_case('BS-06', '毕设', 'C21', '毕设-学生选题',
     '覆盖已审通过的阶段提交文件',
-    '触发器拒绝改写文件名与校验值');
+    '触发器拒绝改写存储路径');
 CALL p_assert_error('BS-06', 1644, '已审阶段提交',
-    'UPDATE thesis_material SET file_name = ''替换版.pdf'' WHERE task_no = ''PJ2027001'' AND req_no = 1',
+    'UPDATE thesis_material SET storage_uri = ''oss://thesis/PJ2027001/替换版.pdf'' WHERE task_no = ''PJ2027001'' AND req_no = 1',
     '该阶段提交已审通过');
 
 -- ---------------------------------------------------------------- 教室

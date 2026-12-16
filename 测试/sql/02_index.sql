@@ -36,4 +36,4 @@ CREATE INDEX `IDX_OCC_TERM_SOURCE` ON `timeslot_occupancy` (term_code, source_ty
 CREATE INDEX `IDX_LOG_OBJ` ON `audit_log` (obj_type, obj_id, oper_time);
 
 -- 评教结果归档汇总
-CREATE INDEX `IDX_REVIEW_BATCH_OPEN` ON `review_sheet` (batch_no, open_no);
+CREATE INDEX `IDX_REVIEW_RESULT_BATCH` ON `review_result` (batch_no, teacher_no);

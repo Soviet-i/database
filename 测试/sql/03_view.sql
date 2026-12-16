@@ -474,20 +474,24 @@ LEFT JOIN v_ranked_grade gr
 WHERE f_open_visible(g.open_no) = 1
 GROUP BY g.open_no, tc.term_code, tc.course_no, b.band_name, b.band_no;
 
--- 匿名答卷按实际教师与指标聚合，按题执行最小样本限制。
+-- 评教结果按实际教师与逐题答案聚合，按题执行最小样本限制。
 CREATE OR REPLACE VIEW v_review_indicators AS
-SELECT h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,
-       i.weight,COUNT(DISTINCT h.answer_no) AS sample_count,AVG(a.num_score) AS mean_score
-FROM review_sheet h JOIN review_answer a USING(answer_no)
-JOIN review_batch b ON b.batch_no=h.batch_no
-JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=h.batch_no
-JOIN teaching_class tc ON tc.open_no=h.open_no AND tc.term_code=b.term_code
+SELECT r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,
+       i.weight,COUNT(DISTINCT r.enroll_no) AS sample_count,AVG(a.num_score) AS mean_score
+FROM review_result r
+JOIN review_batch b ON b.batch_no=r.batch_no
+JOIN enrollment e ON e.enroll_no=r.enroll_no
+JOIN teaching_class tc ON tc.open_no=e.open_no AND tc.term_code=b.term_code
+JOIN JSON_TABLE(r.answers,'$[*]' COLUMNS(
+        item_code VARCHAR(64) PATH '$.item_code',
+        num_score DECIMAL(5,1) PATH '$.num_score')) a
+JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=r.batch_no
 WHERE b.type='1' AND b.status='4' AND b.pub_time IS NOT NULL AND b.pub_time<=NOW(3)
   AND a.num_score IS NOT NULL AND f_role_allowed('teacher,dept,admin,report')=1
-  AND f_open_visible(h.open_no)=1
-  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',h.teacher_no)=1)
-GROUP BY h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,i.weight
-HAVING COUNT(DISTINCT h.answer_no)>=MAX(b.min_sample);
+  AND f_open_visible(e.open_no)=1
+  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',r.teacher_no)=1)
+GROUP BY r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,i.weight
+HAVING COUNT(DISTINCT r.enroll_no)>=MAX(b.min_sample);
 
 CREATE OR REPLACE VIEW v_review_course AS
 SELECT term_code,teacher_no,course_no,

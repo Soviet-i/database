@@ -14,7 +14,7 @@ DROP TRIGGER IF EXISTS trg_teaching_class_redundancy;
 DROP TRIGGER IF EXISTS trg_grade_check_no_dup;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis_upd;
-DROP TRIGGER IF EXISTS trg_review_answer_item_range;
+DROP TRIGGER IF EXISTS trg_review_result_validate;
 
 DROP TRIGGER IF EXISTS trg_plan_identity;
 DROP TRIGGER IF EXISTS trg_class_plan_insert;
@@ -22,7 +22,7 @@ DROP TRIGGER IF EXISTS trg_enrollment_identity;
 DROP TRIGGER IF EXISTS trg_enrollment_update;
 DROP TRIGGER IF EXISTS trg_topic_eligibility;
 DROP TRIGGER IF EXISTS trg_project_eligibility;
-DROP TRIGGER IF EXISTS trg_review_answer_immutable;
+DROP TRIGGER IF EXISTS trg_review_result_immutable;
 DELIMITER $$
 
 -- C19：同一成绩记录（同一成绩项）至多一条在办查卷申请
@@ -87,55 +87,98 @@ BEGIN
     END IF;
 END$$
 
--- C17：数值型评教得分落在该指标声明的分制内（review_item.value_range 形如 1-5）
-CREATE TRIGGER trg_review_answer_item_range
-BEFORE INSERT ON review_answer
+-- C17／C22：评教结果逐题校验题型、分制与选项，并核对修读、教师、批次和必答指标
+CREATE TRIGGER trg_review_result_validate
+BEFORE INSERT ON review_result
 FOR EACH ROW
 BEGIN
-    DECLARE v_range VARCHAR(10);
-    DECLARE v_low   DECIMAL(5,1);
-    DECLARE v_high  DECIMAL(5,1);
-    DECLARE v_options TEXT;
-    DECLARE v_type CHAR(1);
-    SELECT i.item_type INTO v_type
-    FROM review_sheet h JOIN review_item i ON i.batch_no=h.batch_no AND i.item_code=NEW.item_code
-    JOIN review_batch b ON b.batch_no=h.batch_no JOIN teaching_class tc ON tc.open_no=h.open_no
-    WHERE h.answer_no=NEW.answer_no AND tc.term_code=b.term_code
-      AND DATE(h.submit_time) BETWEEN b.start_date AND b.end_date;
-    IF v_type IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答卷的指标、批次、时间或教学班不匹配';
+    DECLARE v_status CHAR(1);
+    DECLARE v_open CHAR(10);
+    DECLARE v_term VARCHAR(12);
+    SELECT e.status,e.open_no,e.term_code INTO v_status,v_open,v_term
+    FROM enrollment e WHERE e.enroll_no=NEW.enroll_no;
+    IF v_status IS NULL OR v_status<>'1' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
     END IF;
-    IF (NEW.num_score IS NOT NULL)+(NEW.opt_answer IS NOT NULL)+(NEW.text_answer IS NOT NULL)<>1
-       OR (v_type='1' AND NEW.num_score IS NULL) OR (v_type='2' AND NEW.opt_answer IS NULL)
-       OR (v_type='3' AND COALESCE(TRIM(NEW.text_answer),'')='') THEN
+    IF NOT EXISTS (SELECT 1 FROM teaching_assignment ta
+                   WHERE ta.open_no=v_open AND ta.teacher_no=NEW.teacher_no)
+       OR NOT EXISTS (SELECT 1 FROM review_batch b
+                      WHERE b.batch_no=NEW.batch_no AND b.type='1' AND b.term_code=v_term
+                        AND DATE(NEW.submit_time) BETWEEN b.start_date AND b.end_date) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
+    END IF;
+    IF NEW.answers IS NULL OR JSON_TYPE(NEW.answers)<>'ARRAY' OR JSON_LENGTH(NEW.answers)=0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少逐题答案';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        LEFT JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE i.item_code IS NULL
+    ) OR EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        GROUP BY j.item_code HAVING COUNT(*)>1
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次或题目归属不匹配';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score',
+            opt_answer VARCHAR(100) PATH '$.opt_answer',
+            text_answer TEXT PATH '$.text_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE (j.num_score IS NOT NULL)+(j.opt_answer IS NOT NULL)+(j.text_answer IS NOT NULL)<>1
+           OR (i.item_type='1' AND j.num_score IS NULL)
+           OR (i.item_type='2' AND j.opt_answer IS NULL)
+           OR (i.item_type='3' AND COALESCE(TRIM(j.text_answer),'')='')
+    ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答案与题型不符';
     END IF;
-    IF NEW.num_score IS NOT NULL THEN
-        SELECT value_range INTO v_range FROM review_item WHERE item_code = NEW.item_code;
-        IF v_range LIKE '%-%' THEN
-            SET v_low  = CAST(SUBSTRING_INDEX(v_range, '-', 1) AS DECIMAL(5,1));
-            SET v_high = CAST(SUBSTRING_INDEX(v_range, '-', -1) AS DECIMAL(5,1));
-            IF NEW.num_score < v_low OR NEW.num_score > v_high THEN
-                SIGNAL SQLSTATE '45000'
-                    SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
-            END IF;
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.num_score IS NOT NULL AND i.value_range LIKE '%-%'
+          AND (j.num_score < CAST(SUBSTRING_INDEX(i.value_range,'-',1) AS DECIMAL(5,1))
+            OR j.num_score > CAST(SUBSTRING_INDEX(i.value_range,'-',-1) AS DECIMAL(5,1)))
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
     END IF;
     -- 选项答案的取值随问卷而定，写死值域没有意义，按指标声明的选项集合校验
-    IF NEW.opt_answer IS NOT NULL THEN
-        SELECT options INTO v_options FROM review_item WHERE item_code = NEW.item_code;
-        IF v_options IS NOT NULL
-           AND LOCATE(CONCAT('|',NEW.opt_answer,'|'),CONCAT('|',v_options,'|'))=0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            opt_answer VARCHAR(100) PATH '$.opt_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.opt_answer IS NOT NULL AND i.options IS NOT NULL
+          AND LOCATE(CONCAT('|',j.opt_answer,'|'),CONCAT('|',i.options,'|'))=0
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM review_item i
+        WHERE i.batch_no=NEW.batch_no AND i.required_flag='1'
+          AND NOT EXISTS (
+            SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+                item_code VARCHAR(64) PATH '$.item_code')) j
+            WHERE j.item_code=i.item_code)
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少必答指标';
     END IF;
 END$$
 
--- C20：审批记录只追加不可改删
-CREATE TRIGGER trg_review_answer_immutable BEFORE UPDATE ON review_answer FOR EACH ROW
+-- C22：已提交的评教结果不得覆盖
+CREATE TRIGGER trg_review_result_immutable BEFORE UPDATE ON review_result FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交答卷不得覆盖';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交评教结果不得覆盖';
 END$$
 
 CREATE TRIGGER trg_approval_step_no_update
@@ -176,9 +219,7 @@ BEFORE UPDATE ON thesis_material
 FOR EACH ROW
 BEGIN
     IF OLD.audit_result = '2' THEN
-        IF NOT (NEW.storage_uri <=> OLD.storage_uri)
-           OR NOT (NEW.checksum <=> OLD.checksum)
-           OR NOT (NEW.file_name <=> OLD.file_name) THEN
+        IF NOT (NEW.storage_uri <=> OLD.storage_uri) THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已审阶段提交的文件不得覆盖，需重新提交';
         END IF;
     END IF;

@@ -111,7 +111,7 @@ CALL t_case('YH-09','综合验收','C19','评教-学生评分','合讲只评一�
 CALL p_assert_error('YH-09',1644,'所有教师','CALL sp_submit_review(65,''R2-B'',JSON_REMOVE(@form,''$[1]''))','漏评时拒绝');
 CALL t_case('YH-10','综合验收','C22','评教-学生评分','最后一位教师评分越界','整次提交撤销');
 CALL p_assert_error('YH-10',1644,'分制','CALL sp_submit_review(65,''R2-B'',JSON_SET(@form,''$[1].score'',9))','后半段失败也撤销前半段');
-SET @partial=(SELECT COUNT(*) FROM review_sheet WHERE batch_no='R2-B');
+SET @partial=(SELECT COUNT(*) FROM review_result WHERE batch_no='R2-B');
 CALL sp_submit_review(65,'R2-B',@form);
 CALL t_case('YH-11','综合验收','C19','评教-学生评分','同一修读重复提交','已评后拒绝');
 CALL p_assert_error('YH-11',1644,'本课已评','CALL sp_submit_review(65,''R2-B'',@form)','一门课仅提交一次');
@@ -120,7 +120,7 @@ CALL sp_submit_review(66,'R2-B',@form);
 SET @app_role='admin',@app_login_no=NULL;
 SET timestamp=UNIX_TIMESTAMP('2026-12-17 12:00:00');
 UPDATE review_batch SET status='4',pub_time=NOW(3) WHERE batch_no='R2-B';
-CALL t_case('YH-12','综合验收','C29','评教-学生评分','匿名答卷、评分与完成标记','失败残留 0，四张答卷，两条完成，逐师均分 5 与 2');
+CALL t_case('YH-12','综合验收','C29','评教-学生评分','评教结果、评分与完成标记','失败残留 0，四条评教结果，两条完成，逐师均分 5 与 2');
 CALL p_assert_eq('YH-12',(SELECT CONCAT(@partial,'/',SUM(sample_count),'/',
     (SELECT COUNT(*) FROM enrollment WHERE open_no='OP2610001' AND review_flag='2'),'/',
     GROUP_CONCAT(CONCAT(teacher_no,':',ROUND(mean_score,1)) ORDER BY teacher_no))

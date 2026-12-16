@@ -4,7 +4,7 @@
 裁切范围按域自身的内容定，不按 3x3 等分格：左右以本域标题条为准留白（九幅因此等宽），
 上沿压在标题条上一小段，下沿跟到本域最低实体框再留一段并让到空白行上，
 既避免整格裁切带来的大片留白与邻格文字，也不会把字切一半。
-版面单位到 CDM、CDM 到渲染像素这两段映射都由成品实测标定：前者用 59 个实体框，
+版面单位到 CDM、CDM 到渲染像素这两段映射都由成品实测标定：前者用 58 个实体框，
 后者用九个域标题条，不用整图墨迹外框（连线会越出版面，用它标定会整体偏移）。
 
 用法：python crop_panels.py <渲染图.png> <selected-layout.json> <截图目录> [cdm 路径]
@@ -46,13 +46,14 @@ def rects(cdm_path):
            for m in re.finditer(
                r'<o:RectangleSymbol Id="oTITLE_GLOBAL_([A-Z]+)"><a:Text>[^<]*</a:Text>'
                r'<a:Rect>\(\((\d+),(\d+)\),\((\d+),(\d+)\)\)', text)}
-    assert len(entity) == 59 and len(bar) == 9, (len(entity), len(bar))
+    assert len(entity) == 58 and len(bar) == 9, (len(entity), len(bar))
     return entity, bar
 
 
 def bands(image, low=195, high=253):
     """在渲染图里找标题条的浅色填充带，返回各带上沿与左沿去重后的像素坐标。"""
     width, height = image.size
+    run_low, run_high = int(width * 0.22), int(width * 0.34)
     pixels = image.convert('RGB').load()
     rows = []
     for y in range(height):
@@ -64,10 +65,10 @@ def bands(image, low=195, high=253):
                     start = x
                 run += 1
             elif run:
-                if 1150 <= run <= 1450:
+                if run_low <= run <= run_high:
                     rows.append((y, start))
                 run = 0
-        if 1150 <= run <= 1450:
+        if run_low <= run <= run_high:
             rows.append((y, start))
     rows.sort()
     bands = []
@@ -111,7 +112,7 @@ def main():
 
     entity, bars = rects(cdm)
     codes = sorted(set(entity) & set(layout['rects']))
-    assert len(codes) == 59, len(codes)
+    assert len(codes) == 58, len(codes)
     to_cdm_x = fit([layout['rects'][c][0] for c in codes],
                    [entity[c][0] for c in codes])
     to_cdm_y = fit([layout['rects'][c][1] for c in codes],

@@ -1465,27 +1465,35 @@
   },
   {
    "no": 55,
-   "code": "review_answer",
-   "name": "评教答案",
+   "code": "review_result",
+   "name": "评教结果",
    "pk": [
-    "answer_no",
-    "item_code"
+    "enroll_no",
+    "teacher_no"
    ],
    "uk": [],
    "fk": [
     {
      "cols": [
-      "answer_no"
+      "enroll_no"
      ],
-     "ref": "review_sheet",
+     "ref": "enrollment",
      "nullable": false,
      "logical": false
     },
     {
      "cols": [
-      "item_code"
+      "teacher_no"
      ],
-     "ref": "review_item",
+     "ref": "teacher",
+     "nullable": false,
+     "logical": false
+    },
+    {
+     "cols": [
+      "batch_no"
+     ],
+     "ref": "review_batch",
      "nullable": false,
      "logical": false
     }
@@ -1725,35 +1733,6 @@
   },
   {
    "no": 63,
-   "code": "review_sheet",
-   "name": "匿名答卷",
-   "pk": [
-    "answer_no"
-   ],
-   "uk": [],
-   "fk": [
-    {
-     "cols": [
-      "batch_no"
-     ],
-     "ref": "review_batch",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
-      "open_no",
-      "teacher_no"
-     ],
-     "ref": "teaching_assignment",
-     "nullable": false,
-     "logical": false
-    }
-   ],
-   "domain": "评教"
-  },
-  {
-   "no": 64,
    "code": "class_session",
    "name": "上课安排",
    "pk": [
@@ -1790,7 +1769,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 65,
+   "no": 64,
    "code": "room_booking",
    "name": "教室借用单",
    "pk": [
@@ -1827,7 +1806,7 @@
    "domain": "教室与时间资源"
   },
   {
-   "no": 66,
+   "no": 65,
    "code": "class_major",
    "name": "教学班限选专业",
    "pk": [
@@ -3317,46 +3296,54 @@
     "note": "为空即结果不可见"
    }
   ],
-  "review_answer": [
+  "review_result": [
    {
-    "code": "answer_no",
-    "name": "答卷号",
-    "type": "CHAR(30)",
+    "code": "enroll_no",
+    "name": "选课记录号",
+    "type": "INT",
     "nullable": false,
     "key": "PK/FK",
-    "note": "同一份答卷的题目靠本列聚合"
+    "note": "`enrollment`，选了课才有评教资格"
    },
    {
-    "code": "item_code",
-    "name": "指标代码",
+    "code": "teacher_no",
+    "name": "被评教师工号",
     "type": "CHAR(20)",
     "nullable": false,
     "key": "PK/FK",
-    "note": "`review_item`"
+    "note": "`teacher`，一次修读对一位教师一行"
    },
    {
-    "code": "num_score",
-    "name": "数值得分",
+    "code": "batch_no",
+    "name": "批次号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`review_batch`"
+   },
+   {
+    "code": "submit_time",
+    "name": "提交时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "落库时刻，按日核验评价窗口"
+   },
+   {
+    "code": "answers",
+    "name": "问卷答案",
+    "type": "JSON",
+    "nullable": false,
+    "key": "",
+    "note": "按题存 `item_code`、`num_score`、`opt_answer`、`text_answer`，题目须属本批次问卷（C22）"
+   },
+   {
+    "code": "total_score",
+    "name": "总评分",
     "type": "DECIMAL(5,1)",
     "nullable": true,
     "key": "",
-    "note": "按题目分制"
-   },
-   {
-    "code": "opt_answer",
-    "name": "选项答案",
-    "type": "CHAR(1)",
-    "nullable": true,
-    "key": "",
-    "note": "限定选项"
-   },
-   {
-    "code": "text_answer",
-    "name": "文本答案",
-    "type": "TEXT",
-    "nullable": true,
-    "key": "",
-    "note": "文本题"
+    "note": "数值题按指标权重加权，无分值题为空"
    }
   ],
   "thesis_project": [
@@ -3651,48 +3638,6 @@
     "nullable": false,
     "key": "",
     "note": "发布时刻"
-   }
-  ],
-  "review_sheet": [
-   {
-    "code": "answer_no",
-    "name": "答卷号",
-    "type": "CHAR(30)",
-    "nullable": false,
-    "key": "PK",
-    "note": "每位被评教师独立随机生成"
-   },
-   {
-    "code": "batch_no",
-    "name": "批次号",
-    "type": "CHAR(30)",
-    "nullable": false,
-    "key": "FK",
-    "note": "对应一套问卷"
-   },
-   {
-    "code": "open_no",
-    "name": "开课编号",
-    "type": "CHAR(10)",
-    "nullable": false,
-    "key": "FK",
-    "note": "与教师工号共同引用授课关系"
-   },
-   {
-    "code": "teacher_no",
-    "name": "被评教师",
-    "type": "CHAR(20)",
-    "nullable": false,
-    "key": "FK",
-    "note": "按教师统计"
-   },
-   {
-    "code": "submit_time",
-    "name": "提交时间",
-    "type": "DATETIME(3)",
-    "nullable": false,
-    "key": "",
-    "note": "统计归档使用，按日保存"
    }
   ],
   "class_session": [
@@ -4009,7 +3954,6 @@
   "attachment": [
    "doc_type",
    "material_type",
-   "file_name",
    "storage_uri",
    "approval_no"
   ],
@@ -4112,6 +4056,7 @@
    "pre_rule"
   ],
   "thesis_material": [
+   "storage_uri",
    "submit_time",
    "audit_result",
    "audit_opinion",
@@ -4158,7 +4103,7 @@
    "reason": "加锁复验按这四列的字面顺序取等值、节次取范围，锁住同资源同星期的一小段，再在过程内判周次与节次区间相交；同区间是否有行另由主键定位（C15）"
   },
   {
-   "source": "班级课表（`v_class_schedule`）",
+   "source": "学生课表（`v_class_schedule`）",
    "table": "timeslot_occupancy",
    "cols": [
     "term_code",
@@ -4285,14 +4230,14 @@
    "reason": "按对象查操作历史；日志表写多读少，不建第二索引"
   },
   {
-   "source": "匿名答卷汇总",
-   "table": "review_sheet",
+   "source": "评教结果归档",
+   "table": "review_result",
    "cols": [
     "batch_no",
-    "open_no"
+    "teacher_no"
    ],
    "kind": "普通",
-   "reason": "按批次与教学班取答卷，汇总与归档都走这条路径"
+   "reason": "按批次与教师取评教结果，汇总与归档都走这条路径"
   }
  ]
 }

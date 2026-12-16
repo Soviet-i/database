@@ -2017,20 +2017,6 @@
      "type": "CHAR(1)"
     },
     {
-     "code": "file_name",
-     "name": "file_name",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "",
-     "base": "VARCHAR",
-     "length": 200,
-     "scale": null,
-     "logical": "VA200",
-     "type": "VARCHAR(200)"
-    },
-    {
      "code": "storage_uri",
      "name": "storage_uri",
      "pk": false,
@@ -8064,36 +8050,36 @@
    "unique": []
   },
   {
-   "code": "review_answer",
-   "name": "评教答案",
+   "code": "review_result",
+   "name": "评教结果",
    "domain": "评教",
    "pk": [
-    "answer_no",
-    "item_code"
+    "enroll_no",
+    "teacher_no"
    ],
    "columns": [
     {
-     "code": "answer_no",
-     "name": "答卷号",
+     "code": "enroll_no",
+     "name": "选课记录号",
      "pk": true,
      "fk": true,
      "uk": false,
      "nullable": false,
-     "note": "同一份答卷的题目靠本列聚合",
-     "base": "CHAR",
-     "length": 30,
+     "note": "`enrollment`，选了课才有评教资格",
+     "base": "INT",
+     "length": null,
      "scale": null,
-     "logical": "A30",
-     "type": "CHAR(30)"
+     "logical": "I",
+     "type": "INT"
     },
     {
-     "code": "item_code",
-     "name": "指标代码",
+     "code": "teacher_no",
+     "name": "被评教师工号",
      "pk": true,
      "fk": true,
      "uk": false,
      "nullable": false,
-     "note": "`review_item`",
+     "note": "`teacher`，一次修读对一位教师一行",
      "base": "CHAR",
      "length": 20,
      "scale": null,
@@ -8101,72 +8087,99 @@
      "type": "CHAR(20)"
     },
     {
-     "code": "num_score",
-     "name": "数值得分",
+     "code": "batch_no",
+     "name": "批次号",
+     "pk": false,
+     "fk": true,
+     "uk": false,
+     "nullable": false,
+     "note": "`review_batch`",
+     "base": "CHAR",
+     "length": 30,
+     "scale": null,
+     "logical": "A30",
+     "type": "CHAR(30)"
+    },
+    {
+     "code": "submit_time",
+     "name": "提交时间",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "落库时刻，按日核验评价窗口",
+     "base": "DATETIME",
+     "length": null,
+     "scale": 3,
+     "logical": "DT",
+     "type": "DATETIME(3)"
+    },
+    {
+     "code": "answers",
+     "name": "问卷答案",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "按题存 `item_code`、`num_score`、`opt_answer`、`text_answer`，题目须属本批次问卷（C22）",
+     "base": "JSON",
+     "length": null,
+     "scale": null,
+     "logical": "JSON",
+     "type": "JSON"
+    },
+    {
+     "code": "total_score",
+     "name": "总评分",
      "pk": false,
      "fk": false,
      "uk": false,
      "nullable": true,
-     "note": "按题目分制",
+     "note": "数值题按指标权重加权，无分值题为空",
      "base": "DECIMAL",
      "length": 5,
      "scale": 1,
      "logical": "N5,1",
      "type": "DECIMAL(5,1)"
-    },
-    {
-     "code": "opt_answer",
-     "name": "选项答案",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": true,
-     "note": "限定选项",
-     "base": "CHAR",
-     "length": 1,
-     "scale": null,
-     "logical": "A1",
-     "type": "CHAR(1)"
-    },
-    {
-     "code": "text_answer",
-     "name": "文本答案",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": true,
-     "note": "文本题",
-     "base": "TEXT",
-     "length": null,
-     "scale": null,
-     "logical": "TXT",
-     "type": "TEXT"
     }
    ],
    "references": [
     {
      "cols": [
-      "answer_no"
+      "enroll_no"
      ],
-     "ref": "review_sheet",
+     "ref": "enrollment",
      "nullable": false,
      "joins": [
       [
-       "answer_no",
-       "answer_no"
+       "enroll_no",
+       "enroll_no"
       ]
      ]
     },
     {
      "cols": [
-      "item_code"
+      "teacher_no"
      ],
-     "ref": "review_item",
+     "ref": "teacher",
      "nullable": false,
      "joins": [
       [
-       "item_code",
-       "item_code"
+       "teacher_no",
+       "teacher_no"
+      ]
+     ]
+    },
+    {
+     "cols": [
+      "batch_no"
+     ],
+     "ref": "review_batch",
+     "nullable": false,
+     "joins": [
+      [
+       "batch_no",
+       "batch_no"
       ]
      ]
     }
@@ -9019,6 +9032,20 @@
      "type": "INT"
     },
     {
+     "code": "storage_uri",
+     "name": "storage_uri",
+     "pk": false,
+     "fk": false,
+     "uk": false,
+     "nullable": false,
+     "note": "",
+     "base": "VARCHAR",
+     "length": 200,
+     "scale": null,
+     "logical": "VA200",
+     "type": "VARCHAR(200)"
+    },
+    {
      "code": "submit_time",
      "name": "submit_time",
      "pk": false,
@@ -9073,48 +9100,6 @@
      "scale": null,
      "logical": "A20",
      "type": "CHAR(20)"
-    },
-    {
-     "code": "file_name",
-     "name": "文件名",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": true,
-     "note": "",
-     "base": "VARCHAR",
-     "length": 200,
-     "scale": null,
-     "logical": "VA200",
-     "type": "VARCHAR(200)"
-    },
-    {
-     "code": "storage_uri",
-     "name": "存储路径",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": true,
-     "note": "",
-     "base": "VARCHAR",
-     "length": 200,
-     "scale": null,
-     "logical": "VA200",
-     "type": "VARCHAR(200)"
-    },
-    {
-     "code": "checksum",
-     "name": "文件校验值",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": true,
-     "note": "",
-     "base": "CHAR",
-     "length": 64,
-     "scale": null,
-     "logical": "A64",
-     "type": "CHAR(64)"
     },
     {
      "code": "audit_time",
@@ -9474,120 +9459,6 @@
      "deferral_no"
     ]
    ]
-  },
-  {
-   "code": "review_sheet",
-   "name": "匿名答卷",
-   "domain": "评教",
-   "pk": [
-    "answer_no"
-   ],
-   "columns": [
-    {
-     "code": "answer_no",
-     "name": "答卷号",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "每位被评教师独立随机生成",
-     "base": "CHAR",
-     "length": 30,
-     "scale": null,
-     "logical": "A30",
-     "type": "CHAR(30)"
-    },
-    {
-     "code": "batch_no",
-     "name": "批次号",
-     "pk": false,
-     "fk": true,
-     "uk": false,
-     "nullable": false,
-     "note": "对应一套问卷",
-     "base": "CHAR",
-     "length": 30,
-     "scale": null,
-     "logical": "A30",
-     "type": "CHAR(30)"
-    },
-    {
-     "code": "open_no",
-     "name": "开课编号",
-     "pk": false,
-     "fk": true,
-     "uk": false,
-     "nullable": false,
-     "note": "与教师工号共同引用授课关系",
-     "base": "CHAR",
-     "length": 10,
-     "scale": null,
-     "logical": "A10",
-     "type": "CHAR(10)"
-    },
-    {
-     "code": "teacher_no",
-     "name": "被评教师",
-     "pk": false,
-     "fk": true,
-     "uk": false,
-     "nullable": false,
-     "note": "按教师统计",
-     "base": "CHAR",
-     "length": 20,
-     "scale": null,
-     "logical": "A20",
-     "type": "CHAR(20)"
-    },
-    {
-     "code": "submit_time",
-     "name": "提交时间",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "统计归档使用，按日保存",
-     "base": "DATETIME",
-     "length": null,
-     "scale": 3,
-     "logical": "DT",
-     "type": "DATETIME(3)"
-    }
-   ],
-   "references": [
-    {
-     "cols": [
-      "batch_no"
-     ],
-     "ref": "review_batch",
-     "nullable": false,
-     "joins": [
-      [
-       "batch_no",
-       "batch_no"
-      ]
-     ]
-    },
-    {
-     "cols": [
-      "open_no",
-      "teacher_no"
-     ],
-     "ref": "teaching_assignment",
-     "nullable": false,
-     "joins": [
-      [
-       "open_no",
-       "open_no"
-      ],
-      [
-       "teacher_no",
-       "teacher_no"
-      ]
-     ]
-    }
-   ],
-   "unique": []
   },
   {
    "code": "class_session",
@@ -10111,7 +9982,7 @@
     "reason": "加锁复验按这四列的字面顺序取等值、节次取范围，锁住同资源同星期的一小段，再在过程内判周次与节次区间相交；同区间是否有行另由主键定位（C15）"
    },
    {
-    "source": "班级课表（`v_class_schedule`）",
+    "source": "学生课表（`v_class_schedule`）",
     "table": "timeslot_occupancy",
     "cols": [
      "term_code",
@@ -10254,16 +10125,16 @@
     "reason": "按对象查操作历史；日志表写多读少，不建第二索引"
    }
   ],
-  "review_sheet": [
+  "review_result": [
    {
-    "source": "匿名答卷汇总",
-    "table": "review_sheet",
+    "source": "评教结果归档",
+    "table": "review_result",
     "cols": [
      "batch_no",
-     "open_no"
+     "teacher_no"
     ],
     "kind": "普通",
-    "reason": "按批次与教学班取答卷，汇总与归档都走这条路径"
+    "reason": "按批次与教师取评教结果，汇总与归档都走这条路径"
    }
   ]
  }

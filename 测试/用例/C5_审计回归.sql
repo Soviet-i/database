@@ -157,11 +157,11 @@ CALL p_assert_error('FH-26',1644,'已有毕设任务',
      VALUES (''FH-PROJ'',''S2023001'',''TP2027002'',''FH-APP'',''1'',CURDATE())','同届限一个有效任务');
 ROLLBACK TO status_case;
 CALL t_case('FH-27','审计回归','','评教-学生评分','跨评价批次答题','拒绝错批次指标');
-INSERT INTO review_sheet(answer_no,batch_no,open_no,teacher_no,submit_time)
-VALUES ('FH-REVIEW','RB2025B','OP2510001','T002','2026-01-15');
 CALL p_assert_error('FH-27',1644,'指标、批次',
-    'INSERT INTO review_answer(answer_no,item_code,num_score)
-     VALUES (''FH-REVIEW'',''RB2025A-I01'',4)','A 批的指标不能作为 B 批答案');
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers)
+     SELECT e.enroll_no,''T003'',''RB2025B'',''2026-01-15'',
+            JSON_ARRAY(JSON_OBJECT(''item_code'',''RB2025A-I01'',''num_score'',4))
+     FROM enrollment e WHERE e.open_no=''OP2510002'' ORDER BY e.enroll_no LIMIT 1','A 批的指标不能作为 B 批答案');
 
 SAVEPOINT graduation;
 UPDATE grade_item_score SET score=95 WHERE grade_record_no='GR000064' AND score IS NULL;

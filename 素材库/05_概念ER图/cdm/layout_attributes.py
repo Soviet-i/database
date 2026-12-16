@@ -40,7 +40,7 @@ grids['KC'] = [
 ]
 grids['ZY'] = [('BUILDING', 'ROOM', 'TIMESLOT_OCCUPANCY'), ('TIMESLOT', 'ROOM_TYPE', 'ROOM_BOOKING')]
 grids['KS'] = [('EXAM_ROOM', 'EXAM_SCHEDULE'), ('EXAM_ASSIGNMENT', 'EXAM_DEFERRAL')]
-grids['PJ'] = [('REVIEW_BATCH', 'REVIEW_ITEM'), ('REVIEW_SHEET', 'REVIEW_ANSWER')]
+grids['PJ'] = [('REVIEW_BATCH', 'REVIEW_ITEM'), ('REVIEW_RESULT',)]
 
 def sizes(line_step):
     result = {}

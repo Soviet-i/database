@@ -196,9 +196,9 @@ def qx12():
     ok_scores, scores = scoped(
         "SELECT COUNT(*) FROM v_review_indicators WHERE open_no='OP2520003'",
         "teacher", "teacher", "T002")
-    raw, error = attempt("SELECT COUNT(*) FROM review_answer", "teacher")
+    raw, error = attempt("SELECT COUNT(*) FROM review_result", "teacher")
     if not (ok_exam and ok_other and ok_scores and not raw and denied(error)):
-        return "FAIL", brief(f"名单 {roster}，他班 {other}，评教 {scores}，原始答卷 {error}")
+        return "FAIL", brief(f"名单 {roster}，他班 {other}，评教 {scores}，评教结果 {error}")
     status = "PASS" if (roster, other, scores) == ("7", "0", "5") else "FAIL"
     return status, f"本班 {roster} 人，他班 {other} 人，本人 5 项指标实际返回 {scores} 项，原始答案被拒绝"
 

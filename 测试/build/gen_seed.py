@@ -5,6 +5,7 @@
 覆盖成绩统计、不及格、选修学分、选课容量、时间冲突、评教排名等测试情形。
 """
 import hashlib
+import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -380,6 +381,7 @@ for ono, items in GRADING.items():
 
 enrolls, grade_rows, gis_rows = [], [], []
 enroll_no, gr_seq = 1, 1
+ENROLL_OF = {}
 
 
 def add_enrollment(student, ono, term, review):
@@ -388,6 +390,7 @@ def add_enrollment(student, ono, term, review):
     enrolls.append((enroll_no, student, ono, window, COURSE_OF[ono], term,
                     TERM_META[term][0], "1", "1", 0, review,
                     TERM_META[term][2] if review == "2" else None))
+    ENROLL_OF[(ono, student)] = enroll_no
     enroll_no += 1
     return enroll_no - 1
 
@@ -496,10 +499,10 @@ ins(biz, "approval_step", ["approval_no", "step_ord", "step_name", "admin_no", "
      ("AP202601000001", 2, "教务处岗终审", "A002", "1", "同意", "2026-12-02 10:00:00.000"),
      ("AP202601000002", 1, "院系岗初审", "A001", "1", "情况属实", "2026-01-03 10:00:00.000"),
      ("AP202601000002", 2, "教务处岗终审", "A002", "1", "同意缓考", "2026-01-04 10:00:00.000")])
-ins(biz, "attachment", ["attachment_no", "doc_type", "material_type", "file_name",
+ins(biz, "attachment", ["attachment_no", "doc_type", "material_type",
                         "storage_uri", "uploader_no", "upload_time", "approval_no"],
-    [(1, "1", "1", "借用申请.pdf", "oss://attach/1.pdf", "T001", "2026-12-01 09:05:00", "AP202601000001"),
-     (2, "2", "2", "诊断证明.pdf", "oss://attach/2.pdf", "S2023002", "2026-01-02 09:10:00", "AP202601000002")])
+    [(1, "1", "1", "oss://attach/1.pdf", "T001", "2026-12-01 09:05:00", "AP202601000001"),
+     (2, "2", "2", "oss://attach/2.pdf", "S2023002", "2026-01-02 09:10:00", "AP202601000002")])
 
 ins(biz, "grade_change", ["grade_change_no", "grade_record_no", "item_no", "term_code",
                           "old_score", "new_score", "reason", "evidence_ref", "apply_time",
@@ -592,22 +595,22 @@ ins(biz, "thesis_project", ["project_no", "student_no", "topic_no", "apply_no", 
       "2027-06-10 10:00:00.000", "2027-06-15 10:00:00.000", None)])
 
 ins(biz, "thesis_material", ["task_no", "req_no", "submit_time", "audit_result",
-                             "audit_opinion", "auditor_no", "file_name", "storage_uri",
-                             "checksum", "audit_time", "approval_no"],
-    [("PJ2027001", 1, "2026-11-01 09:00:00.000", "2", "同意开题", "T001", "开题报告.pdf",
-      "oss://thesis/PJ2027001/1.pdf", h("PJ1")[:32], "2026-11-05 10:00:00", None),
-     ("PJ2027002", 1, "2026-11-02 09:00:00.000", "2", "同意开题", "T002", "开题报告.pdf",
-      "oss://thesis/PJ2027002/1.pdf", h("PJ2")[:32], "2026-11-06 10:00:00", None),
-     ("PJ2027003", 1, "2026-11-03 09:00:00.000", "1", "待审", "T003", "开题报告.pdf",
-      "oss://thesis/PJ2027003/1.pdf", h("PJ3")[:32], None, None)])
+                             "audit_opinion", "auditor_no", "storage_uri",
+                             "audit_time", "approval_no"],
+    [("PJ2027001", 1, "2026-11-01 09:00:00.000", "2", "同意开题", "T001",
+      "oss://thesis/PJ2027001/1.pdf", "2026-11-05 10:00:00", None),
+     ("PJ2027002", 1, "2026-11-02 09:00:00.000", "2", "同意开题", "T002",
+      "oss://thesis/PJ2027002/1.pdf", "2026-11-06 10:00:00", None),
+     ("PJ2027003", 1, "2026-11-03 09:00:00.000", "1", "待审", "T003",
+      "oss://thesis/PJ2027003/1.pdf", None, None)])
 
 ins(biz, "thesis_change", ["change_no", "type", "effect_time", "old_value", "new_value",
                            "reason", "project_no", "approval_no"], [])
 
-# ---------------------------------------------------------------- ⑧ 评教答卷
+# ---------------------------------------------------------------- ⑧ 评教结果
 TEACHER_SCORE = {"OP2510001": 4.8, "OP2510002": 4.2, "OP2510003": 4.6, "OP2510004": 4.0,
                  "OP2520001": 3.6, "OP2520002": 3.2, "OP2520003": 4.4, "OP2520004": 4.1}
-sheets, answers = [], []
+results = []
 teacher_of = {row[0]: row[4] for row in SPEC}
 for ono, per in GRADES.items():
     term = TERM_OF[ono]
@@ -615,19 +618,22 @@ for ono, per in GRADES.items():
     if REVIEWED.get(ono) != "2":
         continue
     for student_index, student in enumerate(per):
-        ans_no = h(f"sample-{ono}-{student_index}")[:30]
-        sheets.append((ans_no, batch, ono, teacher_of[ono], TERM_META[term][2][:10]))
+        items = []
         for k, (code, _) in enumerate(REVIEW_ITEMS):
             # 每题正负扰动各四次，题目间的均值有差异，便于核对逐题统计。
             delta = (0.1 if student_index % 2 else -0.1) + (k - 2) * 0.1
             score = max(1.0, min(5.0, round(TEACHER_SCORE.get(ono, 4.0) + delta, 1)))
-            answers.append((ans_no, f"{batch}-{code}", score, None, None))
-ins(biz, "review_sheet", ["answer_no", "batch_no", "open_no", "teacher_no", "submit_time"], sheets)
-ins(biz, "review_answer", ["answer_no", "item_code", "num_score", "opt_answer", "text_answer"], answers)
+            items.append({"item_code": f"{batch}-{code}", "num_score": score,
+                          "opt_answer": None, "text_answer": None})
+        total = round(sum(x["num_score"] for x in items) / len(items), 1)
+        results.append((ENROLL_OF[(ono, student)], teacher_of[ono], batch,
+                        TERM_META[term][2][:10], json.dumps(items, ensure_ascii=False), total))
+ins(biz, "review_result",
+    ["enroll_no", "teacher_no", "batch_no", "submit_time", "answers", "total_score"], results)
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "10_seed.sql").write_text("\n".join(seed), encoding="utf-8")
 (OUT / "11_scenario.sql").write_text("\n".join(biz), encoding="utf-8")
 print(f"10_seed.sql：{sum(1 for x in seed if x.startswith('INSERT'))} 条 INSERT")
 print(f"11_scenario.sql：{sum(1 for x in biz if x.startswith('INSERT'))} 条 INSERT")
-print(f"选课 {len(enrolls)}、成绩 {len(grade_rows)}、明细 {len(gis_rows)}、答卷 {len(answers)}")
+print(f"选课 {len(enrolls)}、成绩 {len(grade_rows)}、明细 {len(gis_rows)}、评教结果 {len(results)}")

@@ -114,7 +114,7 @@ def main() -> int:
         ))
 
     columns = {}
-    for number in [*range(2, 23), *range(29, 34)]:
+    for number in [*range(2, 23), *range(29, 33)]:
         title, header, rows = tables[f'C-{number}']
         code = CODE.findall(title)[0]
         items = []

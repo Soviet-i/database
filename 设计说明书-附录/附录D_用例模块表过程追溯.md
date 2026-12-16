@@ -50,8 +50,8 @@ teacher: 李晶、刁婷
 | UC-06-02 维护职称与授课资格 | M6 | `title_change`、`teaching_qualification` | 服务层直写 |
 | UC-06-03 教师信息查询与统计 | M6 | `teacher`、`title_change` | 视图 |
 | UC-07-01 发布与管理评价批次 | M7 | `review_batch`、`review_item` | 服务层直写 |
-| UC-07-02 学生提交课程评价 | M7 | `review_sheet`、`review_answer`、`enrollment` | `sp_submit_review` |
-| UC-07-03 汇总发布与查询评教结果 | M7 | `review_batch`、`review_sheet`、`review_answer` | `v_review_indicators`、`v_review_course` |
+| UC-07-02 学生提交课程评价 | M7 | `review_result`、`enrollment` | `sp_submit_review` |
+| UC-07-03 汇总发布与查询评教结果 | M7 | `review_batch`、`review_result` | `v_review_indicators`、`v_review_course` |
 | UC-07-04 满意度网上调查 | M7 | `review_batch`、`review_item` | 调查提交与独立完成登记待实现 |
 | UC-08-01 课题申报与审核发布 | M8 | `thesis_topic`、`approval` | `sp_approve` |
 | UC-08-02 学生申请选题与查询结果 | M8 | `thesis_topic_apply`、`thesis_project` | 服务层直写 |

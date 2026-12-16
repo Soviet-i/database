@@ -1281,41 +1281,48 @@
    "note": "为空即结果不可见"
   }
  },
- "review_answer": {
-  "answer_no": {
-   "label": "答卷号",
-   "doc_type": "char(30)",
+ "review_result": {
+  "enroll_no": {
+   "label": "选课记录号",
+   "doc_type": "int",
    "nullable": false,
    "key": "PK/FK",
-   "note": "同一份答卷的题目靠本列聚合"
+   "note": "`enrollment`，选了课才有评教资格"
   },
-  "item_code": {
-   "label": "指标代码",
+  "teacher_no": {
+   "label": "被评教师工号",
    "doc_type": "char(20)",
    "nullable": false,
    "key": "PK/FK",
-   "note": "`review_item`"
+   "note": "`teacher`，一次修读对一位教师一行"
   },
-  "num_score": {
-   "label": "数值得分",
+  "batch_no": {
+   "label": "批次号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`review_batch`"
+  },
+  "submit_time": {
+   "label": "提交时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "落库时刻，按日核验评价窗口"
+  },
+  "answers": {
+   "label": "问卷答案",
+   "doc_type": "json",
+   "nullable": false,
+   "key": "",
+   "note": "按题存 `item_code`、`num_score`、`opt_answer`、`text_answer`，题目须属本批次问卷（C22）"
+  },
+  "total_score": {
+   "label": "总评分",
    "doc_type": "decimal(5,1)",
    "nullable": true,
    "key": "",
-   "note": "按题目分制"
-  },
-  "opt_answer": {
-   "label": "选项答案",
-   "doc_type": "char(1)",
-   "nullable": true,
-   "key": "",
-   "note": "限定选项"
-  },
-  "text_answer": {
-   "label": "文本答案",
-   "doc_type": "text",
-   "nullable": true,
-   "key": "",
-   "note": "文本题"
+   "note": "数值题按指标权重加权，无分值题为空"
   }
  },
  "thesis_project": {
@@ -1574,43 +1581,6 @@
    "nullable": false,
    "key": "",
    "note": "发布时刻"
-  }
- },
- "review_sheet": {
-  "answer_no": {
-   "label": "答卷号",
-   "doc_type": "char(30)",
-   "nullable": false,
-   "key": "PK",
-   "note": "每位被评教师独立随机生成"
-  },
-  "batch_no": {
-   "label": "批次号",
-   "doc_type": "char(30)",
-   "nullable": false,
-   "key": "FK",
-   "note": "对应一套问卷"
-  },
-  "open_no": {
-   "label": "开课编号",
-   "doc_type": "char(10)",
-   "nullable": false,
-   "key": "FK",
-   "note": "与教师工号共同引用授课关系"
-  },
-  "teacher_no": {
-   "label": "被评教师",
-   "doc_type": "char(20)",
-   "nullable": false,
-   "key": "FK",
-   "note": "按教师统计"
-  },
-  "submit_time": {
-   "label": "提交时间",
-   "doc_type": "datetime(3)",
-   "nullable": false,
-   "key": "",
-   "note": "统计归档使用，按日保存"
   }
  },
  "class_session": {

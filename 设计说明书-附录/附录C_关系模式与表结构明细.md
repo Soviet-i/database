@@ -70,7 +70,7 @@ teacher: 李晶、刁婷
 | 52 | `teaching_qualification` | 授课资格 | (`teacher_no`,`course_no`) | — | `teacher_no` → `teacher`；`course_no` → `course` | 组织与人员 |
 | 53 | `review_batch` | 评价批次 | `batch_no` | — | `term_code` → `term` | 评教 |
 | 54 | `review_item` | 问卷指标 | `item_code` | — | `batch_no` → `review_batch` | 评教 |
-| 55 | `review_answer` | 评教答案 | (`answer_no`,`item_code`) | — | `answer_no` → `review_sheet`；`item_code` → `review_item` | 评教 |
+| 55 | `review_result` | 评教结果 | (`enroll_no`,`teacher_no`) | — | `enroll_no` → `enrollment`；`teacher_no` → `teacher`；`batch_no` → `review_batch` | 评教 |
 | 56 | `thesis_topic` | 毕设课题 | `topic_no` | — | `tutor_no` → `teacher`；`tutor_no2` → `teacher`（可空）；`approval_no` → `approval`（可空） | 毕业设计 |
 | 57 | `thesis_topic_apply` | 选题申请 | `apply_no` | — | `student_no` → `student`；`topic_no` → `thesis_topic` | 毕业设计 |
 | 58 | `thesis_project` | 毕设任务 | `project_no` | `apply_no` | `student_no` → `student`；`topic_no` → `thesis_topic`；`apply_no` → `thesis_topic_apply` | 毕业设计 |
@@ -78,14 +78,13 @@ teacher: 李晶、刁婷
 | 60 | `thesis_material` | 毕设阶段提交 | (`task_no`,`req_no`) | — | `task_no` → `thesis_project`；`req_no` → `thesis_stage_req`；`approval_no` → `approval`（可空） | 毕业设计 |
 | 61 | `thesis_change` | 毕设变更申请 | `change_no` | `approval_no` | `project_no` → `thesis_project`；`approval_no` → `approval` | 毕业设计 |
 | 62 | `exam_assignment` | 应考分配 | (`exam_no`,`enroll_no`) | `deferral_no` | (`exam_no`,`room_seq_no`) → `exam_room`；`enroll_no` → `enrollment`；`deferral_no` → `exam_deferral`（可空） | 考试 |
-| 63 | `review_sheet` | 匿名答卷 | `answer_no` | — | `batch_no` → `review_batch`；(`open_no`,`teacher_no`) → `teaching_assignment` | 评教 |
-| 64 | `class_session` | 上课安排 | `session_no` | — | `open_no` → `teaching_class`；`teacher_no` → `teacher`；(`building_code`,`room_no`) → `room` | 课程与选课 |
-| 65 | `room_booking` | 教室借用单 | `approval_no` | — | `approval_no` → `approval`；`term_code` → `term`；(`building_code`,`room_no`) → `room` | 教室与时间资源 |
-| 66 | `class_major` | 教学班限选专业 | (`open_no`,`major_code`) | — | `open_no` → `teaching_class`；`major_code` → `major` | 课程与选课 |
+| 63 | `class_session` | 上课安排 | `session_no` | — | `open_no` → `teaching_class`；`teacher_no` → `teacher`；(`building_code`,`room_no`) → `room` | 课程与选课 |
+| 64 | `room_booking` | 教室借用单 | `approval_no` | — | `approval_no` → `approval`；`term_code` → `term`；(`building_code`,`room_no`) → `room` | 教室与时间资源 |
+| 65 | `class_major` | 教学班限选专业 | (`open_no`,`major_code`) | — | `open_no` → `teaching_class`；`major_code` → `major` | 课程与选课 |
 
 ## C.2　核心表字段结构
 
-本节的 26 张核心表按业务域先后排列。后补的五张业务表——应考分配、教室借用单、上课安排、匿名答卷、教学班限选专业——字段结构另收在 C.5，编号接在本节之后，便于看出它们是后加的；两节合起来覆盖全部逐字段登记的表。
+本节收 21 张核心表的字段结构，按业务域先后排列。后补的四张业务表——应考分配、上课安排、教室借用单、教学班限选专业——另收在 C.5，编号接在本节之后，便于看出它们是后加的；两节合计 25 张，覆盖全部逐字段登记的表。
 
 **附表 C-2　学生表 `student`**
 
@@ -355,17 +354,18 @@ teacher: 李晶、刁婷
 | 8 | 最小样本阈值 | `min_sample` | INT | 是 | | 低于则抑制结果 |
 | 9 | 结果发布时间 | `pub_time` | DATETIME(3) | 是 | | 为空即结果不可见 |
 
-**附表 C-20　评教答案表 `review_answer`**
+**附表 C-20　评教结果表 `review_result`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
-| 1 | 答卷号 | `answer_no` | CHAR(30) | 否 | PK/FK | 同一份答卷的题目靠本列聚合 |
-| 2 | 指标代码 | `item_code` | CHAR(20) | 否 | PK/FK | `review_item` |
-| 3 | 数值得分 | `num_score` | DECIMAL(5,1) | 是 | | 按题目分制 |
-| 4 | 选项答案 | `opt_answer` | CHAR(1) | 是 | | 限定选项 |
-| 5 | 文本答案 | `text_answer` | TEXT | 是 | | 文本题 |
+| 1 | 选课记录号 | `enroll_no` | INT | 否 | PK/FK | `enrollment`，选了课才有评教资格 |
+| 2 | 被评教师工号 | `teacher_no` | CHAR(20) | 否 | PK/FK | `teacher`，一次修读对一位教师一行 |
+| 3 | 批次号 | `batch_no` | CHAR(30) | 否 | FK | `review_batch` |
+| 4 | 提交时间 | `submit_time` | DATETIME(3) | 否 | | 落库时刻，按日核验评价窗口 |
+| 5 | 问卷答案 | `answers` | JSON | 否 | | 按题存 `item_code`、`num_score`、`opt_answer`、`text_answer`，题目须属本批次问卷（C22） |
+| 6 | 总评分 | `total_score` | DECIMAL(5,1) | 是 | | 数值题按指标权重加权，无分值题为空 |
 
-匿名答卷（附表 C-30）确定批次、教学班、教师和提交日期。答案依赖答卷号与指标代码，按题型保存一种值。一次修读的完成状态由选课记录维护。
+评教结果以选课记录与教师工号为复合主键，一师一行；教学班与学期由选课记录带出。学生提交时按授课关系逐师写入结果，全部成功后才更新选课记录上的完成状态。
 
 **附表 C-21　毕设任务表 `thesis_project`**
 
@@ -438,7 +438,7 @@ teacher: 李晶、刁婷
 | 10 | `class_group` | 教学班合班 | (`open_no`,`class_no`) | `is_primary` | 一个教学班对多个行政班 |
 | 11 | `term` | 学期 | `term_code` | `academic_year`、`term_no`、起止日期、`weeks`、`current_flag` | 全库统一学年学期码，时间口径仅此一处 |
 | 12 | `enrollment_window` | 选课阶段 | `window_no` | `term_code`、`category`、起止时间、`grade_year`、`status` | 入学级适用，阶段为 1 正选、2 补选、3 退选、4 重修、5 免听，起始含、截止不含 |
-| 13 | `attachment` | 附件 | `attachment_no` | `doc_type`、`material_type`、`file_name`、`storage_uri`、`approval_no` | 只存位置引用，文件不入库 |
+| 13 | `attachment` | 附件 | `attachment_no` | `doc_type`、`material_type`、`storage_uri`、`approval_no` | 只存位置引用，文件不入库 |
 
 **附表 C-25　③ 成绩、④ 考试其余表**
 
@@ -465,7 +465,7 @@ teacher: 李晶、刁婷
 | 8 | `thesis_topic` | 毕设课题 | `topic_no` | `grad_year`、`title_cn`、`title_en`、`abstract`、`tutor_no`、`tutor_no2`、`tutor_outside`、`capacity`、`pub_status`、`approval_no` | 题目与三列导师直接存本表，不再分版本 |
 | 9 | `thesis_topic_apply` | 选题申请 | `apply_no` | `student_no`、`topic_no`、`status`、`opinion`、`withdraw_reason` | 一名学生可多次申请，撤回不过删 |
 | 10 | `thesis_stage_req` | 毕设阶段要求 | `req_no` | `grad_year`、`stage`、`stage_name`、`stage_order`、`material_type`、`submit_role`、起止时间、`required_flag`、`pre_rule` | 阶段的个数、顺序与名称由本表决定，三阶段的学校就只配三行；（届别，阶段）唯一 |
-| 11 | `thesis_material` | 毕设阶段提交 | (`task_no`,`req_no`) | 文件与校验值、`submit_time`、`audit_result`、`audit_opinion`、`auditor_no`、`approval_no` | 一个任务一个阶段要求只留最终版，审核通过后文件不得覆盖（C21） |
+| 11 | `thesis_material` | 毕设阶段提交 | (`task_no`,`req_no`) | `storage_uri`、`submit_time`、`audit_result`、`audit_opinion`、`auditor_no`、`approval_no` | 一个任务一个阶段要求只留最终版，审核通过后文件不得覆盖（C21） |
 | 12 | `thesis_change` | 毕设变更申请 | `change_no` | `project_no`、`type`、原值与拟值快照、`effect_time`、`approval_no` | 审批通过后一并生效 |
 
 **附表 C-27　⑧ 评教、⑨ 审批与审计其余表**
@@ -497,7 +497,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | `change_rule` | `from_status`、`to_status` | 1～7，与学籍状态的七个取值同口径 |
 | `approval` | `confirm_result` | 1 同意 / 2 不同意 |
 | `review_item` | `required_flag` | 1 必答 / 0 选答 |
-| `review_answer` | `opt_answer` | 本指标选项集合中的一项，由触发器按 `review_item.options` 校验 |
+| `review_result` | `answers` | 每项含 `item_code` 与一种答案值；题目须属本批次问卷，选项按 `review_item.options` 校验，数值落在 `review_item.value_range` 内 |
 | `thesis_topic` | `pub_status` | 1 草拟 / 2 待审 / 3 已发布 |
 | `thesis_topic_apply` | `status` | 1 待处理 / 2 选中 / 3 未选中 / 4 已撤回 / 5 已失效 |
 | `thesis_stage_req` | `submit_role` | 1 学生 / 2 教师 |
@@ -506,7 +506,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | `grad_audit` | `audit_conclusion` | 毕业 / 不毕业 |
 
 
-## C.5　应考、答卷、课次和借用
+## C.5　应考、课次和借用
 
 **附表 C-29　应考分配表 `exam_assignment`**
 
@@ -518,17 +518,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | 4 | 缓考申请号 | `deferral_no` | CHAR(30) | 是 | UK/FK | 后续缓考场次指向获准申请 |
 | 5 | 分配时间 | `alloc_time` | DATETIME(3) | 否 | | 发布时刻 |
 
-**附表 C-30　匿名答卷表 `review_sheet`**
-
-| 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
-| :-: | --- | --- | --- | :-: | --- | --- |
-| 1 | 答卷号 | `answer_no` | CHAR(30) | 否 | PK | 每位被评教师独立随机生成 |
-| 2 | 批次号 | `batch_no` | CHAR(30) | 否 | FK | 对应一套问卷 |
-| 3 | 开课编号 | `open_no` | CHAR(10) | 否 | FK | 与教师工号共同引用授课关系 |
-| 4 | 被评教师 | `teacher_no` | CHAR(20) | 否 | FK | 按教师统计 |
-| 5 | 提交时间 | `submit_time` | DATETIME(3) | 否 | | 统计归档使用，按日保存 |
-
-**附表 C-31　上课安排表 `class_session`**
+**附表 C-30　上课安排表 `class_session`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -545,7 +535,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | 11 | 周型 | `week_parity` | CHAR(1) | 否 | | 0 全周，1 单周，2 双周 |
 | 12 | 状态 | `status` | CHAR(1) | 否 | | 1 有效，0 已替换或停课 |
 
-**附表 C-32　教室借用单表 `room_booking`**
+**附表 C-31　教室借用单表 `room_booking`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -561,7 +551,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | 10 | 结束周 | `end_week` | TINYINT | 否 | | 含结束周 |
 | 11 | 周型 | `week_parity` | CHAR(1) | 否 | | 0 全周，1 单周，2 双周 |
 
-**附表 C-33　教学班限选专业表 `class_major`**
+**附表 C-32　教学班限选专业表 `class_major`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |

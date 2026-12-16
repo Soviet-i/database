@@ -44,7 +44,7 @@ python cdm/run.py
 python cdm\crop_panels.py "$env:TEMP\全局@2x.png" cdm\inputs\selected-layout.json 截图
 ```
 
-图 7-1 取整张裁边后的全局图；图 7-2～7-9b 从同一张渲染图里裁出，左右以本域标题条为准各留 6 个单位（九幅的宽度因此只在 1423～1452 px 之间浮动），上沿在标题条上方留 1.5 个单位，下沿跟到本域最低实体框再留 5 个单位并让到空白行上——所以高度随各域内容在 1251～1816 px 之间变化。版面单位到像素的映射由九个标题条实测标定，不用整图墨迹外框（连线会越出版面，用它标定整幅图会偏约 5 个单位）。成图 7-2 取「课程与选课」整块，不再拆 a／b。
+图 7-1 取整张裁边后的全局图；图 7-2～7-9b 从同一张渲染图里裁出，左右以本域标题条为准各留 6 个单位（九幅的宽度因此只在 2325～2352 px 之间浮动），上沿在标题条上方留 1.5 个单位，下沿跟到本域最低实体框再留 5 个单位并让到空白行上——所以高度随各域内容在 1953～3313 px 之间变化。版面单位到像素的映射由九个标题条实测标定，不用整图墨迹外框（连线会越出版面，用它标定整幅图会偏约 5 个单位）。成图 7-2 取「课程与选课」整块，不再拆 a／b。
 
 > **注意**：PowerDesigner 的 COM 自动化只能从 32 位 PowerShell 里发；64 位进程 `New-Object -ComObject PowerDesigner.Application` 会失败。
 
@@ -54,16 +54,16 @@ python cdm\crop_panels.py "$env:TEMP\全局@2x.png" cdm\inputs\selected-layout.j
 
 | 路径 | 作用 |
 | --- | --- |
-| `模型/教务系统概念模型.cdm` | 成品模型：59 实体 / 115 联系 / 405 属性 / 11 张图，PD 16.5 打开即用 |
+| `模型/教务系统概念模型.cdm` | 成品模型：58 实体 / 113 联系 / 400 属性 / 11 张图，PD 16.5 打开即用 |
 | `模型/图7-1_全局视图.emf` | PD 导出的全局视图（矢量原件），图 7-1 与九幅局部图都由它转出 |
 | `截图/图7-2`～`图7-9b` | 九张模块局部图（图 7-2 合并、7-9 分 a／b），报告插图用 |
-| `截图/图7-1_全局ER_全属性版.png` | 全局图，全属性版（4865×7041 px，由 `模型/图7-1_全局视图.emf` 转出） |
+| `截图/图7-1_全局ER_全属性版.png` | 全局图，全属性版（7234×10410 px，由 `模型/图7-1_全局视图.emf` 转出） |
 | `cdm/run.py` | 一键重建：选布局 → 编译模型 → 写全局视图 → 校验 → 写 CDM |
 | `cdm/route_new.py` | 直角走线、跨域/域内配色、面板与配色常量 |
 | `cdm/compile_model.py` | 把 `model/model.py` 编译成 `rebuilt.cdm` |
 | `cdm/global_view.py` | 把选定布局写进全局视图（保留原生联系符号，角落样式写直角） |
 | `cdm/layout_attributes.py` | 重算全局布局候选，供 `--recompute-layout` 调用 |
-| `cdm/verify_attributes.py` | 校验：只换了全局视图、59/405/115/11 计数不变、走线与属性无穿插 |
+| `cdm/verify_attributes.py` | 校验：只换了全局视图、58/400/113/11 计数不变、走线与属性无穿插 |
 | `cdm/model/model.py` | **模型唯一数据源**（域、实体、属性、联系），改模型只改这里 |
 | `cdm/model/engine.py` | 引擎：校验 → 布局 → 写 CDM XML |
 | `cdm/model/display_prefs.txt` | PD 图形显示偏好，写进 CDM |
@@ -86,8 +86,8 @@ python cdm\crop_panels.py "$env:TEMP\全局@2x.png" cdm\inputs\selected-layout.j
 
 ## 6　校验与常见坑
 
-- `cdm/verify_attributes.py` 断言 `global-draft.cdm` 与 `rebuilt.cdm` 除全局视图外逐字节一致，并核对 59 实体 / 405 属性 / 115 联系 / 11 个视图、115 条原生联系符号的端点与走线都在选定坐标上、没有任何数字标注残留；不符会直接 `AssertionError`。
-- 图件来自 PowerDesigner 的 EMF：图 7-1 为 4865×7041 px；九幅局部图宽 1550～1567 px、高 1304～2243 px（宽度随标题条浮动，高度跟着各域内容走）；报告里局部图按 650 px 宽、图 7-1 按 740 px 宽插入。
+- `cdm/verify_attributes.py` 断言 `global-draft.cdm` 与 `rebuilt.cdm` 除全局视图外逐字节一致，并核对 58 实体 / 400 属性 / 113 联系 / 11 个视图、113 条原生联系符号的端点与走线都在选定坐标上、没有任何数字标注残留；不符会直接 `AssertionError`。
+- 图件来自 PowerDesigner 的 EMF：图 7-1 为 7234×10410 px；九幅局部图宽 2325～2352 px、高 1953～3313 px（宽度随标题条浮动，高度跟着各域内容走）；报告里局部图按 650 px 宽、图 7-1 按 740 px 宽插入。
 - 重算全局布局（`--recompute-layout`）要 numba：`route_new.shortest` 是 `@njit` 的 A* 搜索，没有 numba 会退化成纯 Python、十几分钟跑不出一个候选。`layout_attributes.py` 一次要试 16 组参数，装好 numba 后约 8 分钟出全部候选。
 - 联系线的拐角写 `<a:CornerStyle>1`，是直角；2、3 都是圆角。
 - 识别联系（弱实体）按 PD 的 `DependentRole` 语义写入，PD 生成 PDM 时会把父实体主键并入子实体主键（学籍＝学号，教室＝教学楼号＋教室号等）。

@@ -451,7 +451,7 @@ def emit_ldm(spec, geometry, sizes, panels, title, path, adjust, limit=None):
     prelude.add(1, '<a:Creator/>')
     prelude.value(1, 'ModificationDate', STAMP)
     prelude.add(1, '<a:Modifier/>')
-    prelude.value(1, 'Comment', '关系模式投影：60 个实体、主键与外键列、95 条引用')
+    prelude.value(1, 'Comment', '关系模式投影：65 个实体、主键与外键列、116 条引用')
     prelude.add(1, '<a:PackageOptionsText>[FolderOptions]</a:PackageOptionsText>')
     prelude.add(1, '<a:ModelOptionsText>[ModelOptions]</a:ModelOptionsText>')
 

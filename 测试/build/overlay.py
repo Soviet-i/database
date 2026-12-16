@@ -22,7 +22,7 @@ DOMAINS = [
     ("⑤ 学籍", ["student_status", "change_type", "change_rule", "status_change", "family", "grad_audit"]),
     ("⑥ 教室与时间资源", ["building", "room_type", "room", "timeslot", "timeslot_occupancy", "room_booking"]),
     ("⑦ 毕业设计", ["thesis_topic", "thesis_topic_apply", "thesis_project", "thesis_stage_req", "thesis_material", "thesis_change"]),
-    ("⑧ 评教", ["review_batch", "review_item", "review_sheet", "review_answer"]),
+    ("⑧ 评教", ["review_batch", "review_item", "review_result"]),
     ("⑨ 审批与审计", ["approval", "approval_step", "audit_log"]),
 ]
 
@@ -94,7 +94,7 @@ VALUES_TEXT = {
 
 # 取值随外部配置而变、由触发器校验的列，不在建表时写死 CHECK
 TRIGGER_CHECKED = {
-    ("review_answer", "opt_answer"),
+    ("review_result", "answers"),
 }
 
 # ---------------------------------------------------------------- 范围约束
@@ -147,7 +147,7 @@ RANGES_DOC = {
     ("gpa_rule_band", "upper_bound"): "`upper_bound` BETWEEN 0 AND 100 AND `upper_bound` >= `lower_bound`",
     ("room", "capacity"): "`capacity` > 0",
     ("review_batch", "min_sample"): "`min_sample` >= 0",
-    ("review_answer", "num_score"): "`num_score` BETWEEN 0 AND 100",
+    ("review_result", "total_score"): "`total_score` BETWEEN 0 AND 100",
     ("thesis_project", "total_score"): "`total_score` BETWEEN 0 AND 100",
     ("thesis_topic", "capacity"): "`capacity` > 0",
     ("program", "total_credits"): "`total_credits` > 0",
@@ -212,5 +212,5 @@ INDEXES = [
     ("thesis_material", "IDX_MATERIAL_AUDIT", "audit_result, submit_time", False, "待审阶段提交"),
     ("timeslot_occupancy", "IDX_OCC_TERM_SOURCE", "term_code, source_type", False, "资源占用统计"),
     ("audit_log", "IDX_LOG_OBJ", "obj_type, obj_id, oper_time", False, "按对象查审计"),
-    ("review_sheet", "IDX_REVIEW_BATCH_OPEN", "batch_no, open_no", False, "评教结果归档汇总"),
+    ("review_result", "IDX_REVIEW_RESULT_BATCH", "batch_no, teacher_no", False, "评教结果归档汇总"),
 ]

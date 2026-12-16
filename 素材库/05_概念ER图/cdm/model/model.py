@@ -32,14 +32,14 @@ weak_ref(源, 目标, 说明)                            多态弱引用：不�
 6. 多态引用（操作日志的"对象类型＋对象标识"）用 weak_refs 声明，
    不建强联系——这是 7.4.2 R-SP-09、R-OP-10 的口径。
 
-规模：9 个域 / 59 个实体 / 405 个属性 / 115 条联系 / 11 张图。
+规模：9 个域 / 58 个实体 / 400 个属性 / 113 条联系 / 11 张图。
 =========================================================================
 """
 
 MODEL = dict(
     name="教务系统概念数据模型",
     code="EDU_GLOBAL_CDM",
-    comment="九域集成的全局概念模型：59 个实体、115 条联系；含弱实体（识别联系）、码表、"
+    comment="九域集成的全局概念模型：58 个实体、113 条联系；含弱实体（识别联系）、码表、"
             "明细与审计类实体，可直接生成逻辑模型、物理模型与建库 DDL。",
     output="../教务系统概念模型.cdm",
     auto_diagrams=False,
@@ -60,7 +60,7 @@ MODEL = dict(
     ],
 
     # ------------------------------------------------------------------
-    # 实体（59 个）
+    # 实体（58 个）
     # ------------------------------------------------------------------
     entities=[
         # ================= ① 组织与人员（8） =================
@@ -322,7 +322,6 @@ MODEL = dict(
             ("附件编号", "ID", "I", "PK"),
             ("所属单据类型", "DOC_TYPE", "A2", "NN"),
             ("材料类型", "MATERIAL_TYPE", "A1"),
-            ("文件名", "FILE_NAME", "VA200", "NN"),
             ("存储路径", "STORAGE_URI", "VA200"),
             ("上传人工号", "UPLOADER_NO", "A20"),
             ("上传时间", "UPLOAD_TIME", "DT", "NN"),
@@ -524,14 +523,10 @@ MODEL = dict(
             ("权重", "WEIGHT", "N4,1"),
             ("展示顺序", "SORT_NO", "I"),
         ]),
-        dict(code="REVIEW_SHEET", name="匿名答卷", domain="PJ", note="每位被评教师一份匿名答卷", attrs=[
-            ("答卷号", "ANSWER_NO", "A30", "PK"),
-            ("提交日期", "SUBMIT_TIME", "DT", "NN"),
-        ]),
-        dict(code="REVIEW_ANSWER", name="评教答案", domain="PJ", note="每份答卷每题一条", attrs=[
-            ("数值得分", "NUM_SCORE", "N5,1"),
-            ("选项答案", "OPT_ANSWER", "A1"),
-            ("文本答案", "TEXT_ANSWER", "TXT"),
+        dict(code="REVIEW_RESULT", name="评教结果", domain="PJ", note="一名学生一门课对一位教师的评教结果；一师一行，问卷答案按题存 JSON", attrs=[
+            ("提交时间", "SUBMIT_TIME", "DT", "NN"),
+            ("问卷答案", "ANSWERS", "JSON", "NN"),
+            ("总评分", "TOTAL_SCORE", "N5,1"),
         ]),
 
         # ================= ⑦ 毕业设计（6） =================
@@ -584,9 +579,7 @@ MODEL = dict(
         ]),
         dict(code="THESIS_MATERIAL", name="毕设阶段提交", domain="BS", note="一个任务在一个阶段只留最终版；弱实体（毕设任务＋阶段）", attrs=[
             ("阶段", "STAGE", "A10", "PK", "所交材料的阶段，取自该届的阶段要求"),
-            ("文件名", "FILE_NAME", "VA200"),
             ("存储路径", "STORAGE_URI", "VA200"),
-            ("文件校验值", "CHECKSUM", "A64"),
             ("提交时间", "SUBMIT_TIME", "DT"),
             ("审核结论", "AUDIT_RESULT", "A1", "", "已提交/通过/退回"),
             ("审核意见", "AUDIT_OPINION", "TXT"),
@@ -718,13 +711,11 @@ MODEL = dict(
         ("APPROVAL", "APPROVAL_STEP", "流水", "1:n"),
         ("ADMIN", "APPROVAL_STEP", "审批", "1:n"),
 
-        # ---------- ⑧ 评教：R-PJ-01～11 ----------
+        # ---------- ⑧ 评教：R-PJ-01～04 ----------
         ("REVIEW_BATCH", "REVIEW_ITEM", "采用问卷指标", "1:n", True),
-        ("REVIEW_BATCH", "REVIEW_SHEET", "组织", "1:n"),
-        ("TEACHING_CLASS", "REVIEW_SHEET", "评价课程", "1:n"),
-        ("TEACHER", "REVIEW_SHEET", "被评教师", "1:n"),
-        ("REVIEW_SHEET", "REVIEW_ANSWER", "包含答案", "1:n", True),
-        ("REVIEW_ITEM", "REVIEW_ANSWER", "约束答案", "1:n", True),
+        ("REVIEW_BATCH", "REVIEW_RESULT", "组织", "1:n"),
+        ("ENROLLMENT", "REVIEW_RESULT", "产生评教结果", "1:n", True),
+        ("TEACHER", "REVIEW_RESULT", "被评教师", "1:n", True),
 
         # ---------- ⑦ 毕业设计：R-BS-01～17 ----------
         ("TEACHER", "THESIS_TOPIC", "申报课题", "1:n"),
@@ -780,7 +771,7 @@ MODEL = dict(
             "THESIS_TOPIC", "THESIS_TOPIC_APPLY", "THESIS_PROJECT", "THESIS_STAGE_REQ", "THESIS_MATERIAL", "THESIS_CHANGE"],
             context=["STUDENT", "TEACHER", "APPROVAL"]),
         dict(code="D_PJ", name="图 7-9a 评教", entities=[
-            "REVIEW_BATCH", "REVIEW_ITEM", "REVIEW_SHEET", "REVIEW_ANSWER"],
+            "REVIEW_BATCH", "REVIEW_ITEM", "REVIEW_RESULT"],
             context=["STUDENT", "TEACHING_CLASS", "TEACHER", "ENROLLMENT"]),
         dict(code="D_SP", name="图 7-9b 审批与审计", entities=[
             "APPROVAL", "APPROVAL_STEP", "AUDIT_LOG"],

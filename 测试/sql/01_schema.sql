@@ -1,6 +1,6 @@
 -- 高校教务管理系统 建库脚本
 -- 由 build/gen_ddl.py 从物理模型（教务系统物理模型.pdm）与补充定义生成，请勿手工修改
--- 共 66 张表、540 个模型列，另加 created_at 与 updated_at
+-- 共 65 张表、533 个模型列，另加 created_at 与 updated_at
 -- 目标 MySQL 8.0，utf8mb4 / utf8mb4_0900_ai_ci，全部 InnoDB
 
 SET NAMES utf8mb4;
@@ -10,7 +10,6 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `class_major`;
 DROP TABLE IF EXISTS `room_booking`;
 DROP TABLE IF EXISTS `class_session`;
-DROP TABLE IF EXISTS `review_sheet`;
 DROP TABLE IF EXISTS `exam_assignment`;
 DROP TABLE IF EXISTS `thesis_change`;
 DROP TABLE IF EXISTS `thesis_material`;
@@ -18,7 +17,7 @@ DROP TABLE IF EXISTS `thesis_stage_req`;
 DROP TABLE IF EXISTS `thesis_project`;
 DROP TABLE IF EXISTS `thesis_topic_apply`;
 DROP TABLE IF EXISTS `thesis_topic`;
-DROP TABLE IF EXISTS `review_answer`;
+DROP TABLE IF EXISTS `review_result`;
 DROP TABLE IF EXISTS `review_item`;
 DROP TABLE IF EXISTS `review_batch`;
 DROP TABLE IF EXISTS `teaching_qualification`;
@@ -74,7 +73,7 @@ DROP TABLE IF EXISTS `class`;
 DROP TABLE IF EXISTS `major`;
 DROP TABLE IF EXISTS `college`;
 
--- 建表：按九个域分块，共 66 张
+-- 建表：按九个域分块，共 65 张
 
 -- ============================================================================
 -- ① 组织与人员（8 张）
@@ -505,7 +504,6 @@ CREATE TABLE `attachment` (
   `attachment_no` int NOT NULL AUTO_INCREMENT,
   `doc_type` char(2) NOT NULL,
   `material_type` char(1) NOT NULL,
-  `file_name` varchar(200) NOT NULL,
   `storage_uri` varchar(200) NOT NULL,
   `uploader_no` char(20),
   `upload_time` datetime(3) NOT NULL,
@@ -1026,13 +1024,11 @@ CREATE TABLE `thesis_stage_req` (
 CREATE TABLE `thesis_material` (
   `task_no` char(30) NOT NULL,
   `req_no` int NOT NULL,
+  `storage_uri` varchar(200) NOT NULL,
   `submit_time` datetime(3) NOT NULL,
   `audit_result` char(1) NOT NULL,
   `audit_opinion` text NOT NULL,
   `auditor_no` char(20) NOT NULL,
-  `file_name` varchar(200),
-  `storage_uri` varchar(200),
-  `checksum` char(64),
   `audit_time` datetime(3),
   `approval_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
@@ -1057,7 +1053,7 @@ CREATE TABLE `thesis_change` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设变更申请';
 
 -- ============================================================================
--- ⑧ 评教（4 张）
+-- ⑧ 评教（3 张）
 -- ============================================================================
 
 CREATE TABLE `review_batch` (
@@ -1094,28 +1090,18 @@ CREATE TABLE `review_item` (
   , CONSTRAINT `CK_REVIEW_ITEM_REQUIRED_FLAG` CHECK (`required_flag` IN ('1', '0'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='问卷指标';
 
-CREATE TABLE `review_sheet` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
+CREATE TABLE `review_result` (
+  `enroll_no` int NOT NULL COMMENT '选课记录号',
+  `teacher_no` char(20) NOT NULL COMMENT '被评教师工号',
   `batch_no` char(30) NOT NULL COMMENT '批次号',
-  `open_no` char(10) NOT NULL COMMENT '开课编号',
-  `teacher_no` char(20) NOT NULL COMMENT '被评教师',
   `submit_time` datetime(3) NOT NULL COMMENT '提交时间',
+  `answers` json NOT NULL COMMENT '问卷答案',
+  `total_score` decimal(5,1) COMMENT '总评分',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_SHEET` PRIMARY KEY (`answer_no`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='匿名答卷';
-
-CREATE TABLE `review_answer` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
-  `item_code` char(20) NOT NULL COMMENT '指标代码',
-  `num_score` decimal(5,1) COMMENT '数值得分',
-  `opt_answer` char(1) COMMENT '选项答案',
-  `text_answer` text COMMENT '文本答案',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_ANSWER` PRIMARY KEY (`answer_no`, `item_code`)
-  , CONSTRAINT `CK_REVIEW_ANSWER_NUM_SCORE` CHECK (`num_score` BETWEEN 0 AND 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教答案';
+  , CONSTRAINT `PK_REVIEW_RESULT` PRIMARY KEY (`enroll_no`, `teacher_no`)
+  , CONSTRAINT `CK_REVIEW_RESULT_TOTAL_SCORE` CHECK (`total_score` BETWEEN 0 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教结果';
 
 -- ============================================================================
 -- ⑨ 审批与审计（3 张）
@@ -1175,7 +1161,7 @@ CREATE TABLE `audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志';
 
 -- ============================================================================
--- 外键约束（117 条引用）
+-- 外键约束（116 条引用）
 -- ============================================================================
 
 ALTER TABLE `major` ADD CONSTRAINT `FK_MAJOR_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1267,8 +1253,9 @@ ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_T
 ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_COURSE` FOREIGN KEY (`course_no`) REFERENCES `course` (`course_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_batch` ADD CONSTRAINT `FK_REVIEW_BATCH_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_item` ADD CONSTRAINT `FK_REVIEW_ITEM_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_SHEET` FOREIGN KEY (`answer_no`) REFERENCES `review_sheet` (`answer_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_ITEM` FOREIGN KEY (`item_code`) REFERENCES `review_item` (`item_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER` FOREIGN KEY (`tutor_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER_2` FOREIGN KEY (`tutor_no2`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1285,8 +1272,6 @@ ALTER TABLE `thesis_change` ADD CONSTRAINT `FK_THESIS_CHANGE_APPROVAL` FOREIGN K
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_ROOM` FOREIGN KEY (`exam_no`, `room_seq_no`) REFERENCES `exam_room` (`exam_no`, `room_seq_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_DEFERRAL` FOREIGN KEY (`deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_TEACHING_ASSIGNMENT` FOREIGN KEY (`open_no`, `teacher_no`) REFERENCES `teaching_assignment` (`open_no`, `teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_ROOM` FOREIGN KEY (`building_code`, `room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;

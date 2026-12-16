@@ -72,7 +72,7 @@ _ALIAS = {
     "VARCHAR": "VA", "VARCHAR2": "VA", "NVARCHAR": "VA",
     "CHAR": "A", "NCHAR": "A",
 }
-_RE_BARE = re.compile(r"^(TXT|I|D|DT|BL|TI|TM)$")
+_RE_BARE = re.compile(r"^(TXT|JSON|I|D|DT|BL|TI|TM)$")
 _RE_SIZED = re.compile(r"^([A-Z]+?)\s*\(?\s*(\d+)\s*(?:,\s*(\d+))?\s*\)?$")
 
 

@@ -23,6 +23,8 @@ def physical(marker: str) -> tuple[str, int | None, int | None]:
     text = (marker or '').strip().upper()
     if text == 'TXT':
         return 'TEXT', None, None
+    if text == 'JSON':
+        return 'JSON', None, None
     if text == 'I':
         return 'INT', None, None
     if text == 'TI':
@@ -56,7 +58,7 @@ def logical(base: str, length: int | None, scale: int | None) -> str:
         return f'N{length},{scale}' if scale else f'N{length}'
     if base == 'TINYINT':
         return 'BL' if length == 1 else 'TI'
-    return {'INT': 'I', 'DATE': 'D', 'TIME': 'TM', 'DATETIME': 'DT', 'TEXT': 'TXT'}[base]
+    return {'INT': 'I', 'DATE': 'D', 'TIME': 'TM', 'DATETIME': 'DT', 'TEXT': 'TXT', 'JSON': 'JSON'}[base]
 
 
 def type_text(base: str, length: int | None, scale: int | None) -> str:
@@ -196,7 +198,7 @@ def main() -> int:
     by_code = {table['code']: table for table in tables}
 
     # 核心表给的列类型是准绳：非核心表里的键列取核心表的类型，外键连接不会类型错位。
-    # 非键列各按自己的属性标记取类型——同名的非键列（结论、时刻、文件名一类）语义不同，
+    # 非键列各按自己的属性标记取类型——同名的非键列（结论、时刻、存储路径一类）语义不同，
     # 一律按核心表拉平会把 TEXT 式的自由文本塞给编码列。
     preferred = {}
     for row in doc['schema']:
