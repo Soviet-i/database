@@ -172,18 +172,23 @@ def qx07():
 
 
 def qx09():
-    """写入口是否自动留痕：以教务员身份登记一条占用，日志里应出现可追溯到人与对象的记录。"""
-    doc = "QX" + uuid.uuid4().hex[:20]
-    before = m.scalar(f"SELECT COUNT(*) FROM audit_log WHERE obj_id = '{doc}'", db=DB)
+    """写入口是否自动留痕：以教师身份提交一条借用申请，日志里应出现可追溯到人与对象的记录。"""
+    reason = "留痕测试" + uuid.uuid4().hex[:8]
+    before = m.scalar("SELECT COUNT(*) FROM approval WHERE reason = '%s'" % reason, db=DB)
     ok, text = scoped(
-        f"CALL sp_occupy('1', 'QX-ROOM', '2026-2027-1', 7, 1, 2, 1, 2, '0', '3', '{doc}', 'A')",
-        "admin", "admin", "A001")
-    rows = m.query(f"SELECT event, operator_no FROM audit_log WHERE obj_id = '{doc}'", db=DB)
-    m.execute(f"DELETE FROM audit_log WHERE obj_id = '{doc}'", db=DB)
-    m.execute(f"DELETE FROM timeslot_occupancy WHERE source_doc_no = '{doc}'", db=DB)
-    hit = ok and before == "0" and len(rows) >= 1 and rows[0][1] == "A001"
+        "START TRANSACTION; "
+        f"CALL sp_apply_booking('T002','2026-2027-1','A','104',1,7,11,12,18,18,'0','{reason}',@ap); "
+        "COMMIT;", "teacher", "teacher", "T002")
+    apro = m.scalar("SELECT a.approval_no FROM approval a JOIN room_booking rb USING(approval_no) "
+                    "WHERE a.reason = '%s'" % reason, db=DB) or ""
+    rows = m.query(f"SELECT event, operator_no FROM audit_log WHERE obj_id = '{apro}'", db=DB)
+    if apro:
+        m.execute(f"DELETE FROM audit_log WHERE obj_id = '{apro}'", db=DB)
+        m.execute(f"DELETE FROM room_booking WHERE approval_no = '{apro}'", db=DB)
+        m.execute(f"DELETE FROM approval WHERE approval_no = '{apro}'", db=DB)
+    hit = ok and before == "0" and len(rows) >= 1 and rows[0][1] == "T002"
     return ("PASS" if hit else "FAIL"), \
-        (f"教务员登记占用后日志新增 {len(rows)} 条，事件「{rows[0][0] if rows else '—'}」、"
+        (f"教师提交借用申请后日志新增 {len(rows)} 条，事件「{rows[0][0] if rows else '—'}」、"
          f"操作人 {rows[0][1] if rows else '—'}，留痕由写入口自动写入"
          if hit else f"写入口没有留痕：调用{'成功' if ok else '失败'}（{brief(text, 60)}），日志 {len(rows)} 条")
 

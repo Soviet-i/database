@@ -32,14 +32,14 @@ weak_ref(源, 目标, 说明)                            多态弱引用：不�
 6. 多态引用（操作日志的"对象类型＋对象标识"）用 weak_refs 声明，
    不建强联系——这是 7.4.2 R-SP-09、R-OP-10 的口径。
 
-规模：9 个域 / 58 个实体 / 400 个属性 / 113 条联系 / 11 张图。
+规模：9 个域 / 57 个实体 / 389 个属性 / 108 条联系 / 11 张图。
 =========================================================================
 """
 
 MODEL = dict(
     name="教务系统概念数据模型",
     code="EDU_GLOBAL_CDM",
-    comment="九域集成的全局概念模型：58 个实体、113 条联系；含弱实体（识别联系）、码表、"
+    comment="九域集成的全局概念模型：57 个实体、108 条联系；含弱实体（识别联系）、码表、"
             "明细与审计类实体，可直接生成逻辑模型、物理模型与建库 DDL。",
     output="../教务系统概念模型.cdm",
     auto_diagrams=False,
@@ -60,7 +60,7 @@ MODEL = dict(
     ],
 
     # ------------------------------------------------------------------
-    # 实体（58 个）
+    # 实体（57 个）
     # ------------------------------------------------------------------
     entities=[
         # ================= ① 组织与人员（8） =================
@@ -458,19 +458,6 @@ MODEL = dict(
             ("每节时长", "PERIOD_MINUTES", "I", "NN", "可变参数，默认 45 分钟"),
             ("课间时长", "BREAK_MINUTES", "I", "NN", "可变参数，默认 10 分钟"),
         ]),
-        dict(code="TIMESLOT_OCCUPANCY", name="时间片占用", domain="ZY", note="资源在区间内被占用；排课/排考/借用/调课/选课共用同一张表判冲突", attrs=[
-            ("资源类型", "RESOURCE_TYPE", "A1", "PK", "1 教室/2 教师/3 班级/4 考场/5 学生"),
-            ("资源标识", "RESOURCE_ID", "VA60", "PK"),
-            ("星期", "WEEKDAY", "TI", "PK", "1~7"),
-            ("起始节", "START_PERIOD", "TI", "PK", "1~14"),
-            ("结束节", "END_PERIOD", "TI", "NN"),
-            ("起始周", "START_WEEK", "TI", "PK", "1~26"),
-            ("结束周", "END_WEEK", "TI", "PK", "1~26"),
-            ("单双周", "WEEK_PARITY", "A1", "PK", "0 全周/1 单周/2 双周"),
-            ("来源类型", "SOURCE_TYPE", "A1", "NN", "1 排课/2 排考/3 借用/4 调课/5 停课"),
-            ("来源单据号", "SOURCE_DOC_NO", "VA30"),
-            ("状态", "STATUS", "A1", "NN", "1 有效/0 已作废"),
-        ]),
 
         # ================= ⑨ 审批与审计（3） =================
         dict(code="APPROVAL", name="审批单", domain="HUB", note="十类申请的统一单据；只存当前环节，历史落审批记录", attrs=[
@@ -647,14 +634,11 @@ MODEL = dict(
         ("ENROLLMENT", "TEACHING_CLASS", "选入", "n:1"),
         ("ENROLLMENT", "ENROLLMENT_WINDOW", "参选", "n:1"),
         ("TEACHING_CLASS", "CLASS_SESSION", "编排", "1:n"),
-        ("CLASS_SESSION", "TIMESLOT_OCCUPANCY", "排课占用", "0..1:n"),
         ("TEACHER", "CLASS_SESSION", "实际授课", "1:n"),
         ("ROOM", "CLASS_SESSION", "上课地点", "1:n"),
         ("CLASS_SESSION", "SCHEDULE_CHANGE", "原安排", "0..1:n"),
         ("TEACHER", "SCHEDULE_CHANGE", "调后任课", "0..1:n"),
-        ("TERM", "TIMESLOT_OCCUPANCY", "登记在学期下", "1:n", True),
         ("TEACHING_CLASS", "SCHEDULE_CHANGE", "发起调课", "1:n"),
-        ("ENROLLMENT", "TIMESLOT_OCCUPANCY", "选课占用", "0..1:n"),
         ("APPROVAL", "ATTACHMENT", "附", "1:n"),
 
         # ---------- ③ 成绩：R-CJ-01～29 ----------
@@ -689,14 +673,12 @@ MODEL = dict(
         ("EXAM_DEFERRAL", "ENROLLMENT", "缓考对应修读", "n:1"),
         ("EXAM_DEFERRAL", "EXAM_SCHEDULE", "缓考对应考试", "n:1"),
         ("EXAM_DEFERRAL", "APPROVAL", "提交审批", "0..1:1"),
-        ("EXAM_SCHEDULE", "TIMESLOT_OCCUPANCY", "登记资源占用", "0..1:0..n"),
         ("EXAM_SCHEDULE", "EXAM_SCHEDULE", "替换旧安排", "0..n:0..1"),
         ("EXAM_DEFERRAL", "EXAM_DEFERRAL", "重提自旧申请", "0..n:0..1"),
 
         # ---------- ⑥ 资源与场地：R-ZY-01～07 ----------
         ("ROOM", "BUILDING", "坐落", "n:1", "from"),
         ("ROOM", "ROOM_TYPE", "属于", "n:1"),
-        ("TIMESLOT_OCCUPANCY", "ROOM", "占用", "n:0..1"),
         ("APPROVAL", "ROOM_BOOKING", "借用审批", "1:0..1", True),
         ("TERM", "ROOM_BOOKING", "借用学期", "1:n"),
         ("ROOM", "ROOM_BOOKING", "借用地点", "1:n"),
@@ -752,7 +734,7 @@ MODEL = dict(
             "PROGRAM", "PROGRAM_ITEM", "COURSE", "STUDY_REQUIREMENT", "ASSESSMENT_TYPE", "PLAN", "TEACHING_CLASS", "TERM"],
             context=["COLLEGE", "MAJOR", "CLASS", "TEACHER", "ADMIN"]),
         dict(code="D_KC_B", name="图 7-2 课程与选课（选课侧）", entities=[
-            "ENROLLMENT", "CLASS_SESSION", "SCHEDULE_CHANGE", "ENROLLMENT_WINDOW", "TIMESLOT", "TIMESLOT_OCCUPANCY", "APPROVAL", "APPROVAL_STEP"],
+            "ENROLLMENT", "CLASS_SESSION", "SCHEDULE_CHANGE", "ENROLLMENT_WINDOW", "TIMESLOT", "APPROVAL", "APPROVAL_STEP"],
             context=["STUDENT", "TEACHER", "ADMIN", "TEACHING_CLASS", "TERM"]),
         dict(code="D_CJ", name="图 7-5 成绩", entities=[
             "GRADING_SCHEME", "GRADING_ITEM", "GRADE_RECORD", "GRADE_ITEM_SCORE", "GRADE_CHANGE", "GRADE_CHECK",
@@ -760,12 +742,12 @@ MODEL = dict(
             context=["TEACHING_CLASS", "ENROLLMENT", "APPROVAL", "TEACHER", "EXAM_DEFERRAL"]),
         dict(code="D_KS", name="图 7-6 考试", entities=[
             "EXAM_SCHEDULE", "EXAM_ROOM", "EXAM_ASSIGNMENT", "EXAM_DEFERRAL"],
-            context=["TEACHING_CLASS", "ROOM", "TEACHER", "ENROLLMENT", "APPROVAL", "TIMESLOT_OCCUPANCY"]),
+            context=["TEACHING_CLASS", "ROOM", "TEACHER", "ENROLLMENT", "APPROVAL"]),
         dict(code="D_XJ", name="图 7-7 学籍", entities=[
             "STUDENT_STATUS", "STATUS_CHANGE", "CHANGE_TYPE", "CHANGE_RULE", "FAMILY", "GRAD_AUDIT"],
             context=["STUDENT", "COLLEGE", "MAJOR", "CLASS", "APPROVAL"]),
         dict(code="D_ZY", name="图 7-3 教室与借用", entities=[
-            "BUILDING", "ROOM_TYPE", "ROOM", "ROOM_BOOKING", "TIMESLOT", "TIMESLOT_OCCUPANCY"],
+            "BUILDING", "ROOM_TYPE", "ROOM", "ROOM_BOOKING", "TIMESLOT"],
             context=["TEACHING_CLASS", "TEACHER", "CLASS", "APPROVAL", "APPROVAL_STEP", "EXAM_SCHEDULE", "ENROLLMENT"]),
         dict(code="D_BS", name="图 7-8 毕业设计", entities=[
             "THESIS_TOPIC", "THESIS_TOPIC_APPLY", "THESIS_PROJECT", "THESIS_STAGE_REQ", "THESIS_MATERIAL", "THESIS_CHANGE"],
@@ -775,7 +757,7 @@ MODEL = dict(
             context=["STUDENT", "TEACHING_CLASS", "TEACHER", "ENROLLMENT"]),
         dict(code="D_SP", name="图 7-9b 审批与审计", entities=[
             "APPROVAL", "APPROVAL_STEP", "AUDIT_LOG"],
-            context=["TEACHING_CLASS", "ENROLLMENT", "TIMESLOT_OCCUPANCY", "STATUS_CHANGE", "GRADE_CHANGE", "GRADE_CHECK", "EXAM_DEFERRAL",
+            context=["TEACHING_CLASS", "ENROLLMENT", "STATUS_CHANGE", "GRADE_CHANGE", "GRADE_CHECK", "EXAM_DEFERRAL",
                      "THESIS_CHANGE", "THESIS_MATERIAL", "THESIS_TOPIC", "SCHEDULE_CHANGE", "TEACHER", "STUDENT"]),
     ],
 )

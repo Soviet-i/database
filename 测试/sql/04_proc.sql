@@ -9,6 +9,7 @@ SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
 DROP PROCEDURE IF EXISTS sp_require_transaction;
 DROP PROCEDURE IF EXISTS sp_audit;
 DROP PROCEDURE IF EXISTS sp_precheck_slot;
+DROP PROCEDURE IF EXISTS sp_check_slot_conflict;
 DROP PROCEDURE IF EXISTS sp_occupy;
 DROP PROCEDURE IF EXISTS sp_install_session;
 DROP PROCEDURE IF EXISTS sp_apply_session_change;
@@ -102,7 +103,7 @@ BEGIN
       FROM room r JOIN room_type rt USING(room_type_no)
       JOIN building b USING(building_code)
      WHERE r.building_code=p_building AND r.room_no=p_room
-       AND b.status='1' AND r.status='1' AND rt.schedulable_flag=1 FOR SHARE;
+       AND b.status='1' AND r.status='1' AND rt.schedulable_flag=1 FOR UPDATE OF r;
     IF seats IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SCHEDULE: 教室不可用或该类型不允许排课';
     END IF;
@@ -133,7 +134,163 @@ BEGIN
 END$$
 
 -- ---------------------------------------------------------------------
--- 1. sp_precheck_slot 申请阶段的预检：只回答"当前能否提交"，不写占用、不加锁（4.2）
+-- 1. sp_check_slot_conflict 冲突判定：直接查上课安排、已发布考试与获批借用，
+--    只检查调用方给出的资源；冲突时以调用方前缀报错（4.2）
+-- ---------------------------------------------------------------------
+CREATE PROCEDURE sp_check_slot_conflict(
+    IN p_prefix          VARCHAR(20),
+    IN p_term            VARCHAR(12),
+    IN p_weekday         INT,
+    IN p_start_period    INT,
+    IN p_end_period      INT,
+    IN p_start_week      INT,
+    IN p_end_week        INT,
+    IN p_week_parity     CHAR(1),
+    IN p_building        CHAR(8),
+    IN p_room            CHAR(10),
+    IN p_teacher         CHAR(20),
+    IN p_class_no        VARCHAR(30),
+    IN p_student         CHAR(20),
+    IN p_ignore_session  INT,
+    IN p_ignore_booking  CHAR(30)
+)
+BEGIN
+    DECLARE v_conflict INT DEFAULT 0;
+    DECLARE v_msg VARCHAR(128);
+
+    IF p_building IS NOT NULL AND p_room IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM class_session s JOIN teaching_class tc ON tc.open_no = s.open_no
+        WHERE s.status = '1' AND tc.term_code = p_term
+          AND s.building_code = p_building AND s.room_no = p_room
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF s;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM exam_schedule x JOIN exam_room er ON er.exam_no = x.exam_no
+            JOIN term t ON t.term_code = x.term_code
+            WHERE x.status = '2' AND x.term_code = p_term
+              AND er.building_code = p_building AND er.room_no = p_room
+              AND WEEKDAY(x.exam_date) + 1 = p_weekday
+              AND x.start_period <= p_end_period AND x.end_period >= p_start_period
+              AND f_week_overlap(p_start_week,p_end_week,p_week_parity,
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
+            FOR SHARE OF er;
+        END IF;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM room_booking rb JOIN approval a ON a.approval_no = rb.approval_no
+            WHERE a.status = '3' AND rb.term_code = p_term
+              AND rb.building_code = p_building AND rb.room_no = p_room
+              AND rb.weekday = p_weekday
+              AND rb.start_period <= p_end_period AND rb.end_period >= p_start_period
+              AND f_week_overlap(rb.start_week,rb.end_week,rb.week_parity,
+                                 p_start_week,p_end_week,p_week_parity)
+              AND (p_ignore_booking IS NULL OR rb.approval_no <> p_ignore_booking)
+            FOR SHARE OF rb;
+        END IF;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，教室在该时段已被占用');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+
+    IF p_teacher IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM class_session s JOIN teaching_class tc ON tc.open_no = s.open_no
+        WHERE s.status = '1' AND tc.term_code = p_term
+          AND s.teacher_no = p_teacher
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF s;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM exam_invigilator ei
+            JOIN exam_schedule x ON x.exam_no = ei.exam_no
+            JOIN term t ON t.term_code = x.term_code
+            WHERE x.status = '2' AND x.term_code = p_term
+              AND ei.teacher_no = p_teacher
+              AND WEEKDAY(x.exam_date) + 1 = p_weekday
+              AND x.start_period <= p_end_period AND x.end_period >= p_start_period
+              AND f_week_overlap(p_start_week,p_end_week,p_week_parity,
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
+            FOR SHARE OF ei;
+        END IF;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，教师在该时段已有安排');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+
+    IF p_class_no IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM class_session s
+        JOIN teaching_class tc ON tc.open_no = s.open_no
+        JOIN class_group cg ON cg.open_no = s.open_no
+        WHERE s.status = '1' AND tc.term_code = p_term
+          AND cg.class_no = p_class_no
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF s;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，班级在该时段已有安排');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+
+    IF p_student IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM enrollment e
+        JOIN class_session s ON s.open_no = e.open_no AND s.status = '1'
+        JOIN teaching_class tc ON tc.open_no = s.open_no
+        WHERE e.student_no = p_student AND e.status = '1' AND e.term_code = p_term
+          AND tc.term_code = p_term
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF e, s;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM exam_assignment ea
+            JOIN enrollment e ON e.enroll_no = ea.enroll_no
+            JOIN exam_schedule x ON x.exam_no = ea.exam_no
+            JOIN term t ON t.term_code = x.term_code
+            WHERE x.status = '2' AND x.term_code = p_term
+              AND e.student_no = p_student AND e.status = '1'
+              AND WEEKDAY(x.exam_date) + 1 = p_weekday
+              AND x.start_period <= p_end_period AND x.end_period >= p_start_period
+              AND f_week_overlap(p_start_week,p_end_week,p_week_parity,
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
+              AND NOT EXISTS (
+                  SELECT 1 FROM exam_deferral d JOIN approval a ON a.approval_no = d.approval_no
+                  WHERE d.enroll_no = ea.enroll_no AND d.exam_no = ea.exam_no
+                    AND a.biz_type = '4' AND a.status = '3')
+            FOR SHARE OF ea;
+        END IF;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，学生在该时段已有课程或考试');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+END$$
+
+-- ---------------------------------------------------------------------
+-- 2. sp_precheck_slot 申请阶段的预检：只回答"当前能否提交"，不写安排（4.2）
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_precheck_slot(
     IN p_resource_type CHAR(10),
@@ -147,145 +304,29 @@ CREATE PROCEDURE sp_precheck_slot(
     IN p_week_parity   CHAR(1)
 )
 BEGIN
-    DECLARE v_conflict INT DEFAULT 0;
-
     CALL sp_validate_period(p_term_code,p_weekday,p_start_period,p_end_period,p_start_week,p_end_week,p_week_parity);
-    IF p_resource_type='4' THEN SET p_resource_type='1'; END IF;
-    SELECT COUNT(*) INTO v_conflict
-    FROM timeslot_occupancy o
-    WHERE o.resource_type = p_resource_type
-      AND o.resource_id   = p_resource_id
-      AND o.term_code     = p_term_code
-      AND o.status        = '1'
-      AND o.weekday       = p_weekday
-      AND o.start_period <= p_end_period
-      AND o.end_period   >= p_start_period
-      AND o.start_week   <= p_end_week
-      AND o.end_week     >= p_start_week
-      AND f_week_overlap(o.start_week,o.end_week,o.week_parity,p_start_week,p_end_week,p_week_parity);
-
-    IF v_conflict > 0 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'SP_PRECHECK: 该资源在该周次与节次已被占用，不能提交';
-    END IF;
-END$$
-
--- ---------------------------------------------------------------------
--- 2. sp_occupy 登记或作废时间片占用：排课、排考、借用、调课的唯一入口
---    p_action = 'A' 登记 / 'C' 作废；作废时 weekday 与 start_period 传 NULL 表示全部时段
--- ---------------------------------------------------------------------
-CREATE PROCEDURE sp_occupy(
-    IN p_resource_type CHAR(10),
-    IN p_resource_id   VARCHAR(60),
-    IN p_term_code     VARCHAR(12),
-    IN p_weekday       TINYINT,
-    IN p_start_period  TINYINT,
-    IN p_end_period    TINYINT,
-    IN p_start_week    TINYINT,
-    IN p_end_week      TINYINT,
-    IN p_week_parity   CHAR(1),
-    IN p_source_type   CHAR(10),
-    IN p_source_doc    VARCHAR(30),
-    IN p_action        CHAR(1)
-)
-BEGIN
-    DECLARE v_conflict INT DEFAULT 0;
-    DECLARE v_slot     CHAR(1) DEFAULT NULL;
-    DECLARE v_session INT;
-
-    IF p_resource_type='4' THEN SET p_resource_type='1'; END IF;
-    IF p_action = 'A' THEN
-        CALL sp_validate_period(p_term_code,p_weekday,p_start_period,p_end_period,p_start_week,p_end_week,p_week_parity);
-        IF p_source_type IN ('1','4') THEN
-            SELECT MIN(session_no) INTO v_session FROM class_session
-             WHERE open_no=p_source_doc AND status='1' AND weekday=p_weekday
-               AND start_period=p_start_period AND end_period=p_end_period
-               AND start_week=p_start_week AND end_week=p_end_week AND week_parity=p_week_parity FOR SHARE;
-        END IF;
-        -- 锁内复验：先按索引前缀锁住该资源在该学期同星期的候选占用行，再判区间相交（C15、6.4）。
-        -- 加锁读把"判定"与"写入"串行化到同一资源上，两个区间相交但不完全相同的登记不会双双落库。
-        SELECT COUNT(*) INTO v_conflict
-        FROM timeslot_occupancy o
-        WHERE o.resource_type = p_resource_type
-          AND o.resource_id   = p_resource_id
-          AND o.term_code     = p_term_code
-          AND o.status        = '1'
-          AND o.weekday       = p_weekday
-          AND o.start_period <= p_end_period
-          AND o.end_period   >= p_start_period
-          AND o.start_week   <= p_end_week
-          AND o.end_week     >= p_start_week
-          AND f_week_overlap(o.start_week,o.end_week,o.week_parity,p_start_week,p_end_week,p_week_parity)
-        FOR UPDATE;
-
-        IF v_conflict > 0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用';
-        END IF;
-
-        -- 主键含起始周、结束周与单双周，同一区间在库里只留一行：作废行复用，有效行拒绝。
-        -- 周次不相交的两次登记各有各的主键，由上面的加锁复验判，主键不再替区间判定兜底
-        SELECT o.status INTO v_slot
-        FROM timeslot_occupancy o
-        WHERE o.resource_type = p_resource_type
-          AND o.resource_id   = p_resource_id
-          AND o.term_code     = p_term_code
-          AND o.weekday       = p_weekday
-          AND o.start_period  = p_start_period
-          AND o.start_week    = p_start_week
-          AND o.end_week      = p_end_week
-          AND o.week_parity   = p_week_parity
-        FOR UPDATE;
-
-        IF v_slot IS NULL THEN
-            INSERT INTO timeslot_occupancy
-                (resource_type, resource_id, term_code, weekday, start_period, end_period,
-                 start_week, end_week, week_parity, source_type, source_doc_no, status, session_no)
-            VALUES
-                (p_resource_type, p_resource_id, p_term_code, p_weekday, p_start_period, p_end_period,
-                 p_start_week, p_end_week, p_week_parity, p_source_type, p_source_doc, '1', v_session);
-        ELSEIF v_slot = '1' THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'SP_OCCUPY: 该时段已有有效占用，同一资源同一区间只能有一条记录';
-        ELSE
-            UPDATE timeslot_occupancy
-               SET end_period    = p_end_period,
-                   source_type   = p_source_type,
-                   source_doc_no = p_source_doc,
-                   session_no    = v_session,
-                   status        = '1'
-             WHERE resource_type = p_resource_type
-               AND resource_id   = p_resource_id
-               AND term_code     = p_term_code
-               AND weekday       = p_weekday
-               AND start_period  = p_start_period
-               AND start_week    = p_start_week
-               AND end_week      = p_end_week
-               AND week_parity   = p_week_parity;
-        END IF;
-
-        CALL sp_audit('timeslot_occupancy', p_source_doc, '占用登记', @app_login_no, NULL);
-
-    ELSEIF p_action = 'C' THEN
-        UPDATE timeslot_occupancy
-           SET status = '0'
-         WHERE source_doc_no = p_source_doc
-           AND term_code     = p_term_code
-           AND status        = '1'
-           AND (source_type = p_source_type OR (p_source_type='4' AND source_type='1'))
-           AND (p_resource_type IS NULL OR resource_type = p_resource_type)
-           AND (p_resource_id   IS NULL OR resource_id   = p_resource_id)
-           AND (p_weekday       IS NULL OR weekday       = p_weekday)
-           AND (p_start_period  IS NULL OR start_period  = p_start_period);
-
-        CALL sp_audit('timeslot_occupancy', p_source_doc, '占用作废', @app_login_no, NULL);
+    IF p_resource_type IN ('1','4') THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,
+            SUBSTRING_INDEX(p_resource_id,'-',1),
+            SUBSTRING(p_resource_id FROM LOCATE('-',p_resource_id)+1),
+            NULL,NULL,NULL,NULL,NULL);
+    ELSEIF p_resource_type='2' THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,p_resource_id,NULL,NULL,NULL,NULL);
+    ELSEIF p_resource_type='3' THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,p_resource_id,NULL,NULL,NULL);
+    ELSEIF p_resource_type='5' THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,NULL,p_resource_id,NULL,NULL);
     ELSE
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_OCCUPY: 动作只能为 A 登记或 C 作废';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_PRECHECK: 资源类型只能为 1 教室、2 教师、3 班级或 5 学生';
     END IF;
 END$$
 
 -- ---------------------------------------------------------------------
--- 2. sp_schedule_class 排课：校验资格与教室性质，再按资源逐个登记占用
+-- 2. sp_schedule_class 排课：校验资格与教室性质，再按资源检查冲突并写入上课安排
 --    冲突检查覆盖教师、学生（班级）、时间、地点四类（业务清单要求）
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_schedule_class(
@@ -325,16 +366,18 @@ BEGIN
     DECLARE v_people    INT DEFAULT 0;
     DECLARE v_qual      INT DEFAULT 0;
     DECLARE v_assign    INT DEFAULT 0;
-    DECLARE v_room_id   VARCHAR(60);
     DECLARE v_done      INT DEFAULT 0;
     DECLARE v_class_no  VARCHAR(30);
-    DECLARE v_student CHAR(20);
+    DECLARE v_student   CHAR(20);
+    DECLARE v_lock_key  VARCHAR(30);
+    DECLARE v_session   INT;
     DECLARE cur_student CURSOR FOR
-        SELECT student_no FROM enrollment WHERE open_no=p_open_no AND status='1' ORDER BY student_no FOR SHARE;
+        SELECT student_no FROM enrollment WHERE open_no=p_open_no AND status='1' ORDER BY student_no;
     DECLARE cur_class CURSOR FOR
         SELECT cg.class_no FROM class_group cg WHERE cg.open_no = p_open_no ORDER BY cg.class_no;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
+    CALL sp_require_transaction();
     -- 先锁业务根
     SELECT term_code, course_no, status,
            GREATEST(IFNULL(selected_count, 0), IFNULL(scheduled_count, 0))
@@ -348,7 +391,32 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_SCHEDULE: 只有待排课或已排课的教学班可以排课';
     END IF;
 
-    -- 授课资格（C25）
+    -- 按固定顺序锁住四类资源的主数据，再在锁内判定冲突
+    CALL sp_check_classroom(p_open_no,p_building_code,p_room_no);
+    SELECT teacher_no INTO v_lock_key FROM teacher WHERE teacher_no=p_teacher_no FOR UPDATE;
+    SET v_done = 0;
+
+    OPEN cur_class;
+    lock_class: LOOP
+        FETCH cur_class INTO v_class_no;
+        IF v_done = 1 THEN LEAVE lock_class; END IF;
+        SELECT class_no INTO v_lock_key FROM class WHERE class_no=v_class_no FOR UPDATE;
+        SET v_done = 0;
+    END LOOP;
+    CLOSE cur_class;
+    SET v_done = 0;
+
+    OPEN cur_student;
+    lock_student: LOOP
+        FETCH cur_student INTO v_student;
+        IF v_done = 1 THEN LEAVE lock_student; END IF;
+        SELECT student_no INTO v_lock_key FROM student WHERE student_no=v_student FOR UPDATE;
+        SET v_done = 0;
+    END LOOP;
+    CLOSE cur_student;
+    SET v_done = 0;
+
+    -- 授课资格（C25）与排课时段
     CALL sp_validate_period(v_term,p_weekday,p_start_period,p_end_period,p_start_week,p_end_week,p_week_parity);
     SELECT COUNT(*) INTO v_qual
       FROM teaching_qualification q JOIN teacher t USING(teacher_no) JOIN term tr ON tr.term_code=v_term
@@ -366,48 +434,46 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_SCHEDULE: 该教师未承担本教学班';
     END IF;
 
-    CALL sp_check_classroom(p_open_no,p_building_code,p_room_no);
-    SET v_room_id = CONCAT(p_building_code, '-', p_room_no);
+    -- 教室、教师、班级、学生四类资源逐一判定，任一冲突即整条命令失败
+    CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+        p_start_week,p_end_week,p_week_parity,p_building_code,p_room_no,NULL,NULL,NULL,NULL,NULL);
+    CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+        p_start_week,p_end_week,p_week_parity,NULL,NULL,p_teacher_no,NULL,NULL,NULL,NULL);
+
+    SET v_done = 0;
+    OPEN cur_class;
+    check_class: LOOP
+        FETCH cur_class INTO v_class_no;
+        IF v_done = 1 THEN LEAVE check_class; END IF;
+        CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,v_class_no,NULL,NULL,NULL);
+    END LOOP;
+    CLOSE cur_class;
+
+    SET v_done = 0;
+    OPEN cur_student;
+    check_student: LOOP
+        FETCH cur_student INTO v_student;
+        IF v_done = 1 THEN LEAVE check_student; END IF;
+        CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,NULL,v_student,NULL,NULL);
+    END LOOP;
+    CLOSE cur_student;
+
     INSERT INTO class_session(open_no,teacher_no,building_code,room_no,weekday,start_period,
                               end_period,start_week,end_week,week_parity,status)
     VALUES(p_open_no,p_teacher_no,p_building_code,p_room_no,p_weekday,p_start_period,
            p_end_period,p_start_week,p_end_week,p_week_parity,'1');
-
-    -- 时间、地点、教师、学生四类资源依次占用，任一冲突即整条命令失败
-    CALL sp_occupy('1', v_room_id, v_term, p_weekday, p_start_period, p_end_period,
-                   p_start_week, p_end_week, p_week_parity,p_source,p_open_no,'A');
-    CALL sp_occupy('2', p_teacher_no, v_term, p_weekday, p_start_period, p_end_period,
-                   p_start_week, p_end_week, p_week_parity,p_source,p_open_no,'A');
-
-    -- 班级（学生）占用逐个经 sp_occupy 登记，与教室、教师走同一条锁内复验路径
-    OPEN cur_class;
-    read_class: LOOP
-        FETCH cur_class INTO v_class_no;
-        IF v_done = 1 THEN
-            LEAVE read_class;
-        END IF;
-        CALL sp_occupy('3', v_class_no, v_term, p_weekday, p_start_period, p_end_period,
-                       p_start_week, p_end_week, p_week_parity,p_source,p_open_no,'A');
-    END LOOP;
-    CLOSE cur_class;
-
-    SET v_done=0;
-    OPEN cur_student;
-    read_student: LOOP
-        FETCH cur_student INTO v_student;
-        IF v_done=1 THEN LEAVE read_student; END IF;
-        CALL sp_occupy('5',v_student,v_term,p_weekday,p_start_period,p_end_period,
-                       p_start_week,p_end_week,p_week_parity,p_source,p_open_no,'A');
-    END LOOP;
-    CLOSE cur_student;
+    SET v_session = LAST_INSERT_ID();
 
     UPDATE teaching_class
        SET status = IF(p_source='1','2',v_status), scheduled_count = v_people
      WHERE open_no = p_open_no;
+    CALL sp_audit('class_session',CAST(v_session AS CHAR),IF(p_source='1','排课','调课'),@app_login_no,NULL);
 END$$
 
 -- ---------------------------------------------------------------------
--- 指定原安排及实际周次。未经审批只写请求，不修改占用。
+-- 指定原安排及实际周次。未经审批只写请求，不修改上课安排。
 CREATE PROCEDURE sp_apply_session_change(
     IN p_session INT, IN p_from INT, IN p_through INT, IN p_applicant CHAR(20), IN p_reason TEXT,
     IN p_building CHAR(8), IN p_room CHAR(10), IN p_teacher CHAR(20),
@@ -421,6 +487,14 @@ BEGIN
     DECLARE v_ew INT;
     DECLARE v_parity CHAR(1);
     DECLARE v_periods INT;
+    DECLARE v_done INT DEFAULT 0;
+    DECLARE v_class_no VARCHAR(30);
+    DECLARE v_student CHAR(20);
+    DECLARE cur_class CURSOR FOR
+        SELECT cg.class_no FROM class_group cg WHERE cg.open_no = v_open ORDER BY cg.class_no;
+    DECLARE cur_student CURSOR FOR
+        SELECT student_no FROM enrollment WHERE open_no = v_open AND status = '1' ORDER BY student_no;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
     CALL sp_require_transaction();
     SELECT s.open_no,tc.term_code,s.start_week,s.end_week,s.week_parity,s.end_period-s.start_period
@@ -450,20 +524,28 @@ BEGIN
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 目标教师未承担本班或不具备授课资格';
     END IF;
-    IF EXISTS (
-        SELECT 1 FROM timeslot_occupancy o
-        WHERE o.term_code=v_term AND o.status='1' AND NOT (o.session_no <=> p_session)
-          AND o.weekday=p_day AND o.start_period<=p_ep AND o.end_period>=p_sp
-          AND f_week_overlap(o.start_week,o.end_week,o.week_parity,p_sw,p_ew,p_parity)
-          AND ((o.resource_type='1' AND o.resource_id=CONCAT(p_building,'-',p_room))
-            OR (o.resource_type='2' AND o.resource_id=p_teacher)
-            OR (o.resource_type='3' AND EXISTS (SELECT 1 FROM class_group c
-                WHERE c.open_no=v_open AND c.class_no=o.resource_id))
-            OR (o.resource_type='5' AND EXISTS (SELECT 1 FROM enrollment e
-                WHERE e.open_no=v_open AND e.student_no=o.resource_id AND e.status='1')))
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 目标时段冲突';
-    END IF;
+    CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+        p_building,p_room,NULL,NULL,NULL,p_session,NULL);
+    CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+        NULL,NULL,p_teacher,NULL,NULL,p_session,NULL);
+    SET v_done = 0;
+    OPEN cur_class;
+    check_class: LOOP
+        FETCH cur_class INTO v_class_no;
+        IF v_done = 1 THEN LEAVE check_class; END IF;
+        CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+            NULL,NULL,NULL,v_class_no,NULL,p_session,NULL);
+    END LOOP;
+    CLOSE cur_class;
+    SET v_done = 0;
+    OPEN cur_student;
+    check_student: LOOP
+        FETCH cur_student INTO v_student;
+        IF v_done = 1 THEN LEAVE check_student; END IF;
+        CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+            NULL,NULL,NULL,NULL,v_student,p_session,NULL);
+    END LOOP;
+    CLOSE cur_student;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
     SET p_change=CONCAT('SC',HEX(RANDOM_BYTES(14)));
     INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
@@ -556,7 +638,6 @@ BEGIN
     END IF;
     IF v_kind='2' THEN
         UPDATE class_session SET status='0' WHERE open_no=v_open AND status='1';
-        CALL sp_occupy(NULL,NULL,v_term,NULL,NULL,NULL,NULL,NULL,NULL,'4',v_open,'C');
         UPDATE teaching_class SET status='4' WHERE open_no=v_open;
     ELSE
         SELECT teacher_no,building_code,room_no,weekday,start_period,end_period,start_week,end_week,week_parity
@@ -568,7 +649,6 @@ BEGIN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 原安排已变或课时不符，请重提';
         END IF;
         UPDATE class_session SET status='0' WHERE session_no=v_session;
-        UPDATE timeslot_occupancy SET status='0' WHERE session_no=v_session AND status='1';
         IF f_week_count(old_sw,v_from-1,old_p)>0 THEN
             CALL sp_install_session(v_open,old_building,old_room,old_day,old_sp,old_ep,
                                     old_sw,v_from-1,old_p,old_teacher,'4');
@@ -612,15 +692,36 @@ BEGIN
     DECLARE v_left INT;
     DECLARE v_seq INT;
     DECLARE v_lot INT;
-    DECLARE v_room VARCHAR(60);
+    DECLARE v_building CHAR(8);
+    DECLARE v_room CHAR(10);
     DECLARE v_teacher CHAR(20);
     DECLARE v_student CHAR(20);
     DECLARE v_enroll INT;
     DECLARE v_defer CHAR(30);
+    DECLARE v_quota INT;
+    DECLARE v_rstatus CHAR(1);
+    DECLARE v_rcap INT;
+    DECLARE v_emp CHAR(1);
+    DECLARE v_lock CHAR(20);
     DECLARE done BOOL DEFAULT FALSE;
     DECLARE rooms CURSOR FOR
         SELECT room_seq_no,assigned_count,CONCAT(building_code,'-',room_no)
           FROM exam_room WHERE exam_no=p_exam ORDER BY room_seq_no;
+    DECLARE room_input CURSOR FOR
+        SELECT j.seq_no,j.building,j.room_id,j.quota
+          FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
+              seq_no INT PATH '$.seq', building CHAR(8) PATH '$.building',
+              room_id CHAR(10) PATH '$.room', quota INT PATH '$.count')) j
+         ORDER BY j.building,j.room_id;
+    DECLARE teacher_input CURSOR FOR
+        SELECT j.instructor AS instructor FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
+            instructor CHAR(20) PATH '$.teacher')) j
+        UNION
+        SELECT j.instructor FROM JSON_TABLE(p_rooms,'$[*].assistants[*]' COLUMNS (
+            instructor VARCHAR(64) PATH '$')) j
+        ORDER BY instructor;
+    DECLARE candidate_input CURSOR FOR
+        SELECT DISTINCT student_no FROM v_exam_candidates WHERE exam_no=p_exam ORDER BY student_no;
     DECLARE teachers CURSOR FOR
         SELECT teacher_no FROM exam_invigilator WHERE exam_no=p_exam ORDER BY teacher_no;
     DECLARE candidates CURSOR FOR
@@ -638,7 +739,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 仅草稿可发布，已发布考试须另起修订';
     END IF;
     SET v_day=WEEKDAY(v_date)+1;
-    CALL sp_validate_period(v_term,v_day,v_start,v_end,v_week,v_week,'0');
     IF v_type='1' AND EXISTS (SELECT 1 FROM exam_class ec JOIN teaching_class tc USING(open_no)
                               WHERE ec.exam_no=p_exam AND tc.term_code<>v_term) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 覆盖教学班的学期与考试不一致';
@@ -646,23 +746,96 @@ BEGIN
     IF p_rooms IS NULL OR JSON_TYPE(p_rooms)<>'ARRAY' OR JSON_LENGTH(p_rooms)=0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 缺少考场';
     END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
+            staff JSON PATH '$.assistants')) j
+        WHERE j.staff IS NOT NULL AND JSON_TYPE(j.staff)<>'ARRAY'
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 副监考名单无效';
+    END IF;
     SELECT COUNT(*),COUNT(DISTINCT student_no) INTO v_total,v_distinct
       FROM v_exam_candidates WHERE exam_no=p_exam FOR UPDATE;
     IF v_total=0 OR v_total<>v_distinct THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 名单为空或同一学生重复应考';
     END IF;
-    IF EXISTS (
-        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
-            seq_no INT PATH '$.seq', building CHAR(8) PATH '$.building', room_id CHAR(10) PATH '$.room',
-            instructor CHAR(20) PATH '$.teacher', quota INT PATH '$.count')) j
-        LEFT JOIN room r ON r.building_code=j.building AND r.room_no=j.room_id
-        LEFT JOIN teacher t ON t.teacher_no=j.instructor
-        WHERE j.seq_no IS NULL OR j.seq_no NOT BETWEEN 1 AND 127 OR COALESCE(r.status,'0')<>'1'
-           OR COALESCE(t.employ_status,'0')<>'1' OR (JSON_LENGTH(p_rooms)>1 AND j.quota IS NULL)
-           OR COALESCE(j.quota,v_total) NOT BETWEEN 1 AND r.capacity FOR SHARE OF r, t
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 考场容量不足或场地、监考信息不合法';
-    END IF;
+
+    -- 按固定顺序锁住考场、监考教师与考生，再逐项判定冲突
+    SET done=FALSE;
+    OPEN room_input;
+    lock_rooms: LOOP
+        FETCH room_input INTO v_seq,v_building,v_room,v_quota;
+        IF done THEN LEAVE lock_rooms; END IF;
+        SET v_rstatus=NULL;
+        SET v_rcap=NULL;
+        SELECT r.status,r.capacity INTO v_rstatus,v_rcap
+          FROM room r WHERE r.building_code=v_building AND r.room_no=v_room FOR UPDATE;
+        SET done=FALSE;
+        IF v_seq IS NULL OR v_seq NOT BETWEEN 1 AND 127
+           OR v_building IS NULL OR v_room IS NULL
+           OR COALESCE(v_rstatus,'0')<>'1' OR v_rcap IS NULL
+           OR (JSON_LENGTH(p_rooms)>1 AND v_quota IS NULL)
+           OR COALESCE(v_quota,v_total) NOT BETWEEN 1 AND v_rcap THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 考场容量不足或场地、监考信息不合法';
+        END IF;
+    END LOOP;
+    CLOSE room_input;
+
+    SET done=FALSE;
+    OPEN teacher_input;
+    lock_teachers: LOOP
+        FETCH teacher_input INTO v_teacher;
+        IF done THEN LEAVE lock_teachers; END IF;
+        SET v_emp=NULL;
+        SELECT employ_status INTO v_emp FROM teacher WHERE teacher_no=v_teacher FOR UPDATE;
+        SET done=FALSE;
+        IF COALESCE(v_emp,'0')<>'1' THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 考场容量不足或场地、监考信息不合法';
+        END IF;
+    END LOOP;
+    CLOSE teacher_input;
+
+    SET done=FALSE;
+    OPEN candidate_input;
+    lock_students: LOOP
+        FETCH candidate_input INTO v_student;
+        IF done THEN LEAVE lock_students; END IF;
+        SET v_lock=NULL;
+        SELECT student_no INTO v_lock FROM student WHERE student_no=v_student FOR UPDATE;
+        SET done=FALSE;
+    END LOOP;
+    CLOSE candidate_input;
+
+    CALL sp_validate_period(v_term,v_day,v_start,v_end,v_week,v_week,'0');
+
+    SET done=FALSE;
+    OPEN room_input;
+    check_rooms: LOOP
+        FETCH room_input INTO v_seq,v_building,v_room,v_quota;
+        IF done THEN LEAVE check_rooms; END IF;
+        CALL sp_check_slot_conflict('SP_EXAM',v_term,v_day,v_start,v_end,v_week,v_week,'0',
+            v_building,v_room,NULL,NULL,NULL,NULL,NULL);
+    END LOOP;
+    CLOSE room_input;
+
+    SET done=FALSE;
+    OPEN teacher_input;
+    check_teachers: LOOP
+        FETCH teacher_input INTO v_teacher;
+        IF done THEN LEAVE check_teachers; END IF;
+        CALL sp_check_slot_conflict('SP_EXAM',v_term,v_day,v_start,v_end,v_week,v_week,'0',
+            NULL,NULL,v_teacher,NULL,NULL,NULL,NULL);
+    END LOOP;
+    CLOSE teacher_input;
+
+    SET done=FALSE;
+    OPEN candidate_input;
+    check_students: LOOP
+        FETCH candidate_input INTO v_student;
+        IF done THEN LEAVE check_students; END IF;
+        CALL sp_check_slot_conflict('SP_EXAM',v_term,v_day,v_start,v_end,v_week,v_week,'0',
+            NULL,NULL,NULL,NULL,v_student,NULL,NULL);
+    END LOOP;
+    CLOSE candidate_input;
 
     INSERT INTO exam_room (exam_no,room_seq_no,capacity_snapshot,assigned_count,alloc_time,building_code,room_no)
     SELECT p_exam,j.seq_no,r.capacity,COALESCE(j.quota,v_total),NOW(3),r.building_code,r.room_no
@@ -676,41 +849,12 @@ BEGIN
     INSERT INTO exam_invigilator (exam_no,room_seq_no,teacher_no,invigilator_role)
     SELECT p_exam,seq_no,instructor,'1' FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
         seq_no INT PATH '$.seq',instructor CHAR(20) PATH '$.teacher')) j;
-    -- 每室一名主监考，可附带副监考工号数组。
-    IF EXISTS (
-        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
-            staff JSON PATH '$.assistants')) j
-        WHERE j.staff IS NOT NULL AND JSON_TYPE(j.staff)<>'ARRAY'
-    ) OR EXISTS (
-        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*].assistants[*]' COLUMNS (
-            instructor VARCHAR(64) PATH '$')) j
-        LEFT JOIN teacher t ON t.teacher_no=j.instructor
-        WHERE COALESCE(t.employ_status,'0')<>'1' FOR SHARE OF t
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 副监考名单无效';
-    END IF;
     INSERT INTO exam_invigilator (exam_no,room_seq_no,teacher_no,invigilator_role)
     SELECT p_exam,j.seq_no,j.instructor,'2'
     FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
         seq_no INT PATH '$.seq',
         NESTED PATH '$.assistants[*]' COLUMNS(instructor VARCHAR(64) PATH '$'))) j
     WHERE j.instructor IS NOT NULL;
-
-    OPEN rooms;
-    lock_rooms: LOOP
-        FETCH rooms INTO v_seq,v_lot,v_room;
-        IF done THEN LEAVE lock_rooms; END IF;
-        CALL sp_occupy('1',v_room,v_term,v_day,v_start,v_end,v_week,v_week,'0','2',p_exam,'A');
-    END LOOP;
-    CLOSE rooms;
-    SET done=FALSE;
-    OPEN teachers;
-    lock_teachers: LOOP
-        FETCH teachers INTO v_teacher;
-        IF done THEN LEAVE lock_teachers; END IF;
-        CALL sp_occupy('2',v_teacher,v_term,v_day,v_start,v_end,v_week,v_week,'0','2',p_exam,'A');
-    END LOOP;
-    CLOSE teachers;
 
     SET done=FALSE;
     SET v_left=0;
@@ -725,7 +869,6 @@ BEGIN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 名单已变化，缺少考场名额';
             END IF;
         END IF;
-        CALL sp_occupy('5',v_student,v_term,v_day,v_start,v_end,v_week,v_week,'0','2',p_exam,'A');
         INSERT INTO exam_assignment(exam_no,enroll_no,room_seq_no,deferral_no,alloc_time)
         VALUES(p_exam,v_enroll,v_seq,v_defer,NOW(3));
         SET v_left=v_left-1;
@@ -886,7 +1029,7 @@ BEGIN
     DECLARE v_dup        INT DEFAULT 0;
     DECLARE v_need       INT DEFAULT 0;
     DECLARE v_ok         INT DEFAULT 0;
-    DECLARE v_conflict   INT DEFAULT 0;
+    DECLARE v_lock_key   CHAR(20);
     DECLARE v_done       INT DEFAULT 0;
     DECLARE v_wday       TINYINT;
     DECLARE v_sp         TINYINT;
@@ -895,11 +1038,10 @@ BEGIN
     DECLARE v_ew         TINYINT;
     DECLARE v_parity     CHAR(1);
     DECLARE cur_slot CURSOR FOR
-        SELECT DISTINCT o.weekday, o.start_period, o.end_period, o.start_week, o.end_week, o.week_parity
-          FROM timeslot_occupancy o
-         WHERE o.source_doc_no=p_open_no AND o.resource_type='1' AND o.status='1'
-           AND o.term_code=v_term AND o.source_type IN ('1','4')
-         ORDER BY o.weekday,o.start_period,o.start_week FOR SHARE;
+        SELECT DISTINCT s.weekday, s.start_period, s.end_period, s.start_week, s.end_week, s.week_parity
+          FROM class_session s
+         WHERE s.open_no = p_open_no AND s.status = '1'
+         ORDER BY s.weekday, s.start_period, s.start_week;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
     IF @app_role='student' AND NOT (@app_login_no <=> p_student_no) THEN
@@ -922,6 +1064,8 @@ BEGIN
     IF v_status <> '3' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_ENROLL: 教学班当前不是可选状态';
     END IF;
+
+    SELECT student_no INTO v_lock_key FROM student WHERE student_no=p_student_no FOR UPDATE;
 
     IF NOT EXISTS (
         SELECT 1 FROM enrollment_window w JOIN student s ON s.enroll_year=w.grade_year
@@ -968,31 +1112,22 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_ENROLL: 教学班已满，超出选课容量';
     END IF;
 
-    IF NOT EXISTS (
-        SELECT 1 FROM timeslot_occupancy o
-        WHERE o.source_doc_no=p_open_no AND o.term_code=v_term AND o.resource_type='1'
-          AND o.status='1' AND o.source_type IN ('1','4') FOR SHARE
-    ) THEN
+    SELECT COUNT(*) INTO v_ok FROM class_session
+     WHERE open_no = p_open_no AND status = '1';
+    IF v_ok = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_ENROLL: 缺少有效课次';
     END IF;
 
     -- 按实际课次核对，公选课可不挂行政班。
-    SELECT COUNT(*) INTO v_conflict
-      FROM timeslot_occupancy mine
-      JOIN timeslot_occupancy cls
-        ON cls.source_doc_no = p_open_no AND cls.resource_type = '1' AND cls.status = '1'
-        AND cls.term_code = v_term AND cls.source_type IN ('1','4')
-     WHERE mine.resource_type = '5' AND mine.resource_id = p_student_no AND mine.status = '1'
-       AND mine.term_code = cls.term_code
-       AND mine.weekday = cls.weekday
-       AND mine.start_period <= cls.end_period
-       AND mine.end_period   >= cls.start_period
-       AND mine.start_week   <= cls.end_week
-       AND mine.end_week     >= cls.start_week
-       AND f_week_overlap(mine.start_week,mine.end_week,mine.week_parity,cls.start_week,cls.end_week,cls.week_parity);
-    IF v_conflict > 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_ENROLL: 与本学期已选课程时间冲突';
-    END IF;
+    SET v_done = 0;
+    OPEN cur_slot;
+    check_slot: LOOP
+        FETCH cur_slot INTO v_wday, v_sp, v_ep, v_sw, v_ew, v_parity;
+        IF v_done = 1 THEN LEAVE check_slot; END IF;
+        CALL sp_check_slot_conflict('SP_ENROLL',v_term,v_wday,v_sp,v_ep,v_sw,v_ew,v_parity,
+            NULL,NULL,NULL,NULL,p_student_no,NULL,NULL);
+    END LOOP;
+    CLOSE cur_slot;
 
     INSERT INTO enrollment
         (student_no, open_no, window_no, course_no, term_code, enroll_time,
@@ -1004,24 +1139,11 @@ BEGIN
 
     UPDATE teaching_class SET selected_count = selected_count + 1 WHERE open_no = p_open_no;
 
-    -- 写学生时间片占用：按教学班已排课的时段逐个经 sp_occupy 登记，锁内复验，
-    -- 因此并发选课不会让同一个学生的两门课落在同一时段
-    OPEN cur_slot;
-    read_slot: LOOP
-        FETCH cur_slot INTO v_wday, v_sp, v_ep, v_sw, v_ew, v_parity;
-        IF v_done = 1 THEN
-            LEAVE read_slot;
-        END IF;
-        CALL sp_occupy('5', p_student_no, v_term, v_wday, v_sp, v_ep, v_sw, v_ew, v_parity,
-                       '1', p_open_no, 'A');
-    END LOOP;
-    CLOSE cur_slot;
-
     CALL sp_audit('enrollment', CAST(p_enroll_no AS CHAR), '选课', p_student_no, NULL);
 END$$
 
 -- ---------------------------------------------------------------------
--- 7. sp_withdraw 退选：作废占用、已选人数减一、记录退选时间
+-- 7. sp_withdraw 退选：已选人数减一、记录退选时间
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_withdraw(IN p_enroll_no INT)
 BEGIN
@@ -1059,10 +1181,6 @@ BEGIN
 
     UPDATE teaching_class SET selected_count = selected_count - 1
      WHERE open_no = v_open;
-
-    UPDATE timeslot_occupancy SET status = '0'
-     WHERE resource_type = '5' AND resource_id = v_student
-       AND source_doc_no = v_open AND term_code=v_term AND source_type IN ('1','4') AND status = '1';
 
     CALL sp_audit('enrollment', CAST(p_enroll_no AS CHAR), '退选', v_student, NULL);
 END$$
@@ -1306,6 +1424,11 @@ END$$
 CREATE PROCEDURE sp_book_approved(IN p_approval CHAR(30))
 BEGIN
     DECLARE v_room VARCHAR(60);
+    DECLARE v_room2 VARCHAR(60);
+    DECLARE v_people INT;
+    DECLARE v_people2 INT;
+    DECLARE v_rstatus CHAR(1);
+    DECLARE v_rcap INT;
     DECLARE v_term VARCHAR(12);
     DECLARE v_day INT;
     DECLARE v_start INT;
@@ -1313,15 +1436,33 @@ BEGIN
     DECLARE v_first INT;
     DECLARE v_last INT;
     DECLARE v_parity CHAR(1);
-    SELECT CONCAT(r.building_code,'-',r.room_no),b.term_code,b.weekday,b.start_period,b.end_period,
-           b.start_week,b.end_week,b.week_parity
-      INTO v_room,v_term,v_day,v_start,v_end,v_first,v_last,v_parity
-      FROM room_booking b JOIN room r USING(building_code,room_no)
-     WHERE b.approval_no=p_approval AND r.status='1' AND r.capacity>=b.people_count FOR UPDATE;
+    -- 先读借用单定位教室，再按教室、借用单的固定顺序加锁
+    SELECT CONCAT(building_code,'-',room_no),people_count
+      INTO v_room,v_people
+      FROM room_booking WHERE approval_no=p_approval;
     IF v_room IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 获批教室不可用或容量不足';
     END IF;
-    CALL sp_occupy('1',v_room,v_term,v_day,v_start,v_end,v_first,v_last,v_parity,'3',p_approval,'A');
+    SET v_rstatus=NULL;
+    SET v_rcap=NULL;
+    SELECT r.status,r.capacity INTO v_rstatus,v_rcap
+      FROM room r
+     WHERE r.building_code=SUBSTRING_INDEX(v_room,'-',1)
+       AND r.room_no=SUBSTRING(v_room FROM LOCATE('-',v_room)+1)
+       FOR UPDATE;
+    SELECT CONCAT(b.building_code,'-',b.room_no),b.people_count,
+           b.term_code,b.weekday,b.start_period,b.end_period,
+           b.start_week,b.end_week,b.week_parity
+      INTO v_room2,v_people2,v_term,v_day,v_start,v_end,v_first,v_last,v_parity
+      FROM room_booking b WHERE b.approval_no=p_approval FOR UPDATE;
+    IF v_room2 IS NULL OR v_room2<>v_room OR v_people2<>v_people
+       OR COALESCE(v_rstatus,'0')<>'1' OR v_rcap IS NULL OR v_rcap<v_people2 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 获批教室不可用或容量不足';
+    END IF;
+    CALL sp_validate_period(v_term,v_day,v_start,v_end,v_first,v_last,v_parity);
+    CALL sp_check_slot_conflict('SP_BOOK',v_term,v_day,v_start,v_end,v_first,v_last,v_parity,
+        SUBSTRING_INDEX(v_room2,'-',1),SUBSTRING(v_room2 FROM LOCATE('-',v_room2)+1),
+        NULL,NULL,NULL,NULL,p_approval);
 END$$
 
 -- 11. sp_approve 审批推进：写审批记录、推进环节、终审通过时联动业务单
@@ -1473,9 +1614,6 @@ BEGIN
             IF v_record IS NULL THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原考场次无效或已开考';
             END IF;
-            UPDATE timeslot_occupancy SET status='0'
-             WHERE resource_type='5' AND resource_id=v_student AND source_type='2'
-               AND source_doc_no=v_record AND status='1';
         END IF;
     END IF;
 

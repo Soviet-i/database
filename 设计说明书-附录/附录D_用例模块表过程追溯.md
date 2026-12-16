@@ -13,20 +13,20 @@ teacher: 李晶、刁婷
 | 用例 | 模块 | 主要表 | 过程或触发器 |
 | --- | :-: | --- | --- |
 | UC-00-01 身份校验与角色鉴权 | S1 | `student`、`teacher`、`admin` | 无（服务层入口 + 视图授权） |
-| UC-00-02 时间片占用与冲突校验 | S2 | `timeslot_occupancy`、`timeslot` | `sp_precheck_slot`、`sp_occupy` |
+| UC-00-02 时间资源与冲突校验 | S2 | `timeslot`、`class_session`、`exam_schedule`、`exam_room`、`exam_invigilator`、`room_booking`、`exam_assignment` | `sp_precheck_slot`、`sp_check_slot_conflict` |
 | UC-00-03 名额占用 | S3 | `teaching_class`、`enrollment` | `sp_enroll` |
-| UC-00-04 名额释放 | S3 | `teaching_class`、`enrollment`、`timeslot_occupancy` | `sp_withdraw` |
+| UC-00-04 名额释放 | S3 | `teaching_class`、`enrollment` | `sp_withdraw` |
 | UC-00-05 两级审批流转 | S4 | `approval`、`approval_step` | `sp_approve`、`trg_*_immutable` |
 | UC-01-01 开课计划维护 | M1 | `plan`、`program`、`program_item` | 服务层直写 |
 | UC-01-02 教学班维护 | M1 | `teaching_class`、`teaching_assignment`、`class_group`、`class_major` | 服务层直写 |
-| UC-01-03 自动／手动排课 | M1 | `teaching_class`、`class_session`、`timeslot_occupancy` | `sp_schedule_class` |
-| UC-01-04 学生选课 | M1 | `enrollment`、`teaching_class`、`timeslot_occupancy` | `sp_enroll` |
-| UC-01-05 学生退选 | M1 | `enrollment`、`teaching_class`、`timeslot_occupancy` | `sp_withdraw` |
+| UC-01-03 自动／手动排课 | M1 | `teaching_class`、`class_session`、`room`、`teacher`、`class_group` | `sp_schedule_class` |
+| UC-01-04 学生选课 | M1 | `enrollment`、`teaching_class`、`class_session`、`exam_assignment` | `sp_enroll` |
+| UC-01-05 学生退选 | M1 | `enrollment`、`teaching_class` | `sp_withdraw` |
 | UC-01-06 调课申请 | M1 | `class_session`、`schedule_change`、`approval` | `sp_apply_session_change`、`sp_apply_schedule` |
-| UC-01-07 调课审批 | M1 | `class_session`、`schedule_change`、`timeslot_occupancy` | `sp_approve`、`sp_reschedule` |
+| UC-01-07 调课审批 | M1 | `class_session`、`schedule_change`、`room`、`teacher` | `sp_approve`、`sp_reschedule` |
 | UC-01-08 免听申请 | M1 | `approval`、`enrollment` | `sp_approve` |
 | UC-01-09 免听审批 | M1 | `approval`、`approval_step`、`enrollment` | `sp_approve` |
-| UC-02-01 考试安排 | M2 | `exam_schedule`、`exam_room`、`exam_assignment`、`exam_class`、`timeslot_occupancy` | `sp_publish_exam`、`sp_exam_arrange` |
+| UC-02-01 考试安排 | M2 | `exam_schedule`、`exam_room`、`exam_invigilator`、`exam_assignment`、`exam_class` | `sp_publish_exam`、`sp_exam_arrange` |
 | UC-02-02 考表发布与查询 | M2 | `exam_schedule`、`exam_room`、`exam_assignment`、`exam_class` | `v_exam_roster`、`v_exam_students`、`v_invigilation` |
 | UC-02-03 缓考申请 | M2 | `exam_deferral`、`approval`、`enrollment` | 申请登记事务 |
 | UC-02-04 缓考审批 | M2 | `exam_deferral`、`approval`、`approval_step` | `sp_approve` |
@@ -44,8 +44,8 @@ teacher: 李晶、刁婷
 | UC-04-06 学籍查询 | M4 | `student_status`、`family`、`status_change` | 视图 |
 | UC-05-01 教室资源维护 | M5 | `building`、`room_type`、`room` | 服务层直写 |
 | UC-05-02 教室借用申请 | M5 | `room_booking`、`approval` | `sp_apply_booking` |
-| UC-05-03 借用审批 | M5 | `approval`、`approval_step`、`timeslot_occupancy` | `sp_approve`、`sp_book_approved` |
-| UC-05-04 教室使用统计 | M5 | `timeslot_occupancy`、`room` | 视图 `v_room_schedule` |
+| UC-05-03 借用审批 | M5 | `approval`、`approval_step`、`room_booking` | `sp_approve`、`sp_book_approved` |
+| UC-05-04 教室使用统计 | M5 | `exam_schedule`、`exam_room`、`class_session`、`room_booking`、`room` | 视图 `v_room_schedule` |
 | UC-06-01 维护教师基本信息 | M6 | `teacher` | 服务层直写 |
 | UC-06-02 维护职称与授课资格 | M6 | `title_change`、`teaching_qualification` | 服务层直写 |
 | UC-06-03 教师信息查询与统计 | M6 | `teacher`、`title_change` | 视图 |

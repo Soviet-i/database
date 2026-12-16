@@ -508,7 +508,7 @@ def wrap_symbol_fonts(tex: str) -> str:
 
 
 def breakable_texttt(tex: str) -> str:
-    """让 `\\texttt{timeslot_occupancy}` 这类长标识符可以在 `_`、`,` 等处折行。
+    """让 `\\texttt{class_session}` 这类长标识符可以在 `_`、`,` 等处折行。
 
     否则列宽不够时它会直接压到右边一列上，两列文字叠印，读起来像乱码。
     """

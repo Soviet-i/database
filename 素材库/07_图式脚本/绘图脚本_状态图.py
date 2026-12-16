@@ -115,7 +115,7 @@ def fig412():
     d.state("F", "", 5, 0, kind="final")
 
     d.edge("I0", "A", "由开课计划派生")
-    d.edge("A", "B", "排课成功（生成时间片占用）")
+    d.edge("A", "B", "排课成功（登记上课安排）")
     d.edge("B", "A", "撤销排课",
            a_side="left", b_side="left", chan_dx=10)
     d.edge("B", "C", "课表发布")
@@ -128,7 +128,7 @@ def fig412():
     d.edge("E", "F", "")
     d.edge("V", "F", "", a_side="bottom", b_side="right")
     d.note("只有「可选」状态才允许学生选课（UC-01-04 前置条件）。\n"
-           "停课不删除时间片占用，改为占用置「已作废」，\n以保留调停课痕迹。", 2, 1, to="C")
+           "停课不删除上课安排，改为将对应安排置「停用」，\n以保留调停课痕迹。", 2, 1, to="C")
     return d
 
 

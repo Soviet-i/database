@@ -24,67 +24,66 @@ teacher: 李晶、刁婷
 | 6 | `admin` | 教务管理员 | `staff_no` | — | `college_code` → `college`（人员归属） | 组织与人员 |
 | 7 | `term` | 学期 | `term_code` | — | — | 课程与选课 |
 | 8 | `timeslot` | 节次基准 | (`term_code`,`period_no`) | — | `term_code` → `term` | 教室与时间资源 |
-| 9 | `timeslot_occupancy` | 时间片占用 | (`resource_type`,`resource_id`,`term_code`,`weekday`,`start_period`,`start_week`,`end_week`,`week_parity`) | — | `term_code` → `term`；资源为逻辑引用；`session_no` → `class_session`（可空） | 教室与时间资源 |
-| 10 | `approval` | 审批单 | `approval_no` | — | `open_no` → `teaching_class`（可空）；`enroll_no` → `enrollment`（可空）；申请人为逻辑引用 | 审批与审计 |
-| 11 | `approval_step` | 审批记录 | `step_id` | (`approval_no`,`step_ord`) | `approval_no` → `approval`；`admin_no` → `admin` | 审批与审计 |
-| 12 | `audit_log` | 操作日志 | `log_no` | — | —（被审对象为逻辑引用） | 审批与审计 |
-| 13 | `attachment` | 附件 | `attachment_no` | — | `approval_no` → `approval`（可空） | 课程与选课 |
-| 14 | `course` | 课程 | `course_no` | — | `college_code` → `college`（归口） | 课程与选课 |
-| 15 | `program` | 培养方案 | `program_no` | (`name`,`grade_year`,`version_no`) | — | 课程与选课 |
-| 16 | `program_major` | 方案适用专业 | (`program_no`,`major_code`) | — | `program_no` → `program`；`major_code` → `major` | 课程与选课 |
-| 17 | `program_item` | 培养方案条目 | `item_no` | (`program_no`,`course_no`) | `program_no` → `program`；`course_no` → `course`；`requirement_no` → `study_requirement`；`assessment_no` → `assessment_type` | 课程与选课 |
-| 18 | `study_requirement` | 修读要求 | `requirement_no` | `name` | — | 课程与选课 |
-| 19 | `assessment_type` | 考核方式 | `assessment_no` | `name` | — | 课程与选课 |
-| 20 | `course_prerequisite` | 课程先修 | (`course_no`,`prereq_course_no`) | — | 两列均 → `course` | 课程与选课 |
-| 21 | `plan` | 开课计划 | `plan_no` | — | `course_no` → `course`；`term_code` → `term`；`college_code` → `college`；`assessment_no` → `assessment_type`；`staff_no` → `admin`（编制人） | 课程与选课 |
-| 22 | `teaching_class` | 教学班 | `open_no` | — | `plan_no` → `plan` | 课程与选课 |
-| 23 | `teaching_assignment` | 教学班授课 | (`open_no`,`teacher_no`) | — | `open_no` → `teaching_class`；`teacher_no` → `teacher` | 课程与选课 |
-| 24 | `class_group` | 教学班合班 | (`open_no`,`class_no`) | — | `open_no` → `teaching_class`；`class_no` → `class` | 课程与选课 |
-| 25 | `enrollment_window` | 选课阶段 | `window_no` | — | `term_code` → `term` | 课程与选课 |
-| 26 | `enrollment` | 选课记录 | `enroll_no` | (`student_no`,`course_no`,`term_code`,`active_flag`) | `student_no` → `student`；`open_no` → `teaching_class`；`window_no` → `enrollment_window` | 课程与选课 |
-| 27 | `schedule_change` | 调课单 | `change_no` | `approval_no` | `open_no` → `teaching_class`；`approval_no` → `approval`（一单一审批）；(`target_building_code`,`target_room_no`) → `room`（目标教室，可空）；`session_no` → `class_session`（可空）；`target_teacher_no` → `teacher`（可空） | 课程与选课 |
-| 28 | `grade_record` | 成绩记录 | `grade_record_no` | (`enroll_no`,`grade_mark`) | `enroll_no` → `enrollment`；`exam_no` → `exam_schedule`（可空） | 成绩 |
-| 29 | `grade_item_score` | 成绩明细 | (`grade_record_no`,`item_no`) | — | `grade_record_no` → `grade_record`；`item_no` → `grading_item` | 成绩 |
-| 30 | `grading_scheme` | 计分方案 | `open_no` | — | `open_no` → `teaching_class`；(`gpa_rule_no`,`gpa_ver_no`) → `gpa_rule`（可空） | 成绩 |
-| 31 | `grading_item` | 成绩项 | `item_no` | (`open_no`,`item_code`) | `open_no` → `grading_scheme` | 成绩 |
-| 32 | `grade_change` | 改分申请 | `grade_change_no` | `approval_no` | `grade_record_no` → `grade_record`；`item_no` → `grading_item`（可空）；`approval_no` → `approval`；`prev_change_no` → `grade_change`（可空）；`grade_check_no` → `grade_check`（可空） | 成绩 |
-| 33 | `grade_check` | 查卷申请 | `grade_check_no` | `approval_no` | `grade_record_no` → `grade_record`；`item_no` → `grading_item`（可空）；`approval_no` → `approval` | 成绩 |
-| 34 | `paper_analysis` | 试卷分析 | `open_no` | — | `open_no` → `teaching_class`；`teacher_no` → `teacher` | 成绩 |
-| 35 | `gpa_rule` | 绩点规则 | (`gpa_rule_no`,`gpa_ver_no`) | — | — | 成绩 |
-| 36 | `gpa_rule_band` | 绩点档位 | (`gpa_rule_no`,`gpa_ver_no`,`band_no`) | — | (`gpa_rule_no`,`gpa_ver_no`) → `gpa_rule` | 成绩 |
-| 37 | `exam_schedule` | 考试安排 | `exam_no` | — | `term_code` → `term`；`prev_exam_no` → `exam_schedule`（可空） | 考试 |
-| 38 | `exam_class` | 考试覆盖教学班 | (`exam_no`,`open_no`) | — | `exam_no` → `exam_schedule`；`open_no` → `teaching_class` | 考试 |
-| 39 | `exam_room` | 考场分配 | (`exam_no`,`room_seq_no`) | — | `exam_no` → `exam_schedule`；(`building_code`,`room_no`) → `room` | 考试 |
-| 40 | `exam_invigilator` | 监考安排 | (`exam_no`,`room_seq_no`,`teacher_no`) | — | (`exam_no`,`room_seq_no`) → `exam_room`；`teacher_no` → `teacher` | 考试 |
-| 41 | `exam_deferral` | 缓考申请 | `deferral_no` | `approval_no` | `enroll_no` → `enrollment`；`exam_no` → `exam_schedule`；`approval_no` → `approval`；`prev_deferral_no` → `exam_deferral`（可空） | 考试 |
-| 42 | `student_status` | 学籍 | `student_no` | — | `student_no` → `student`；`college_code` → `college`；`major_code` → `major`；`class_no` → `class` | 学籍 |
-| 43 | `status_change` | 学籍异动 | `change_no` | — | `student_no` → `student`；`type_code` → `change_type`；`approval_no` → `approval` | 学籍 |
-| 44 | `change_type` | 异动类别 | `type_code` | `name` | — | 学籍 |
-| 45 | `change_rule` | 异动类别规则 | (`type_code`,`from_status`) | — | `type_code` → `change_type` | 学籍 |
-| 46 | `family` | 家庭成员 | (`student_no`,`name`,`relation`) | — | `student_no` → `student` | 学籍 |
-| 47 | `grad_audit` | 毕业资格审核 | (`student_no`,`batch_no`) | — | `student_no` → `student` | 学籍 |
-| 48 | `building` | 教学楼 | `building_code` | — | — | 教室与时间资源 |
-| 49 | `room_type` | 教室类型 | `room_type_no` | `name` | — | 教室与时间资源 |
-| 50 | `room` | 教室 | (`building_code`,`room_no`) | — | `building_code` → `building`；`room_type_no` → `room_type` | 教室与时间资源 |
-| 51 | `title_change` | 职称变更 | (`teacher_no`,`effect_date`) | — | `teacher_no` → `teacher` | 组织与人员 |
-| 52 | `teaching_qualification` | 授课资格 | (`teacher_no`,`course_no`) | — | `teacher_no` → `teacher`；`course_no` → `course` | 组织与人员 |
-| 53 | `review_batch` | 评价批次 | `batch_no` | — | `term_code` → `term` | 评教 |
-| 54 | `review_item` | 问卷指标 | `item_code` | — | `batch_no` → `review_batch` | 评教 |
-| 55 | `review_result` | 评教结果 | (`enroll_no`,`teacher_no`) | — | `enroll_no` → `enrollment`；`teacher_no` → `teacher`；`batch_no` → `review_batch` | 评教 |
-| 56 | `thesis_topic` | 毕设课题 | `topic_no` | — | `tutor_no` → `teacher`；`tutor_no2` → `teacher`（可空）；`approval_no` → `approval`（可空） | 毕业设计 |
-| 57 | `thesis_topic_apply` | 选题申请 | `apply_no` | — | `student_no` → `student`；`topic_no` → `thesis_topic` | 毕业设计 |
-| 58 | `thesis_project` | 毕设任务 | `project_no` | `apply_no` | `student_no` → `student`；`topic_no` → `thesis_topic`；`apply_no` → `thesis_topic_apply` | 毕业设计 |
-| 59 | `thesis_stage_req` | 毕设阶段要求 | `req_no` | (`grad_year`,`stage`) | —（届别为值，不建外键） | 毕业设计 |
-| 60 | `thesis_material` | 毕设阶段提交 | (`task_no`,`req_no`) | — | `task_no` → `thesis_project`；`req_no` → `thesis_stage_req`；`approval_no` → `approval`（可空） | 毕业设计 |
-| 61 | `thesis_change` | 毕设变更申请 | `change_no` | `approval_no` | `project_no` → `thesis_project`；`approval_no` → `approval` | 毕业设计 |
-| 62 | `exam_assignment` | 应考分配 | (`exam_no`,`enroll_no`) | `deferral_no` | (`exam_no`,`room_seq_no`) → `exam_room`；`enroll_no` → `enrollment`；`deferral_no` → `exam_deferral`（可空） | 考试 |
-| 63 | `class_session` | 上课安排 | `session_no` | — | `open_no` → `teaching_class`；`teacher_no` → `teacher`；(`building_code`,`room_no`) → `room` | 课程与选课 |
-| 64 | `room_booking` | 教室借用单 | `approval_no` | — | `approval_no` → `approval`；`term_code` → `term`；(`building_code`,`room_no`) → `room` | 教室与时间资源 |
-| 65 | `class_major` | 教学班限选专业 | (`open_no`,`major_code`) | — | `open_no` → `teaching_class`；`major_code` → `major` | 课程与选课 |
+| 9 | `approval` | 审批单 | `approval_no` | — | `open_no` → `teaching_class`（可空）；`enroll_no` → `enrollment`（可空）；申请人为逻辑引用 | 审批与审计 |
+| 10 | `approval_step` | 审批记录 | `step_id` | (`approval_no`,`step_ord`) | `approval_no` → `approval`；`admin_no` → `admin` | 审批与审计 |
+| 11 | `audit_log` | 操作日志 | `log_no` | — | —（被审对象为逻辑引用） | 审批与审计 |
+| 12 | `attachment` | 附件 | `attachment_no` | — | `approval_no` → `approval`（可空） | 课程与选课 |
+| 13 | `course` | 课程 | `course_no` | — | `college_code` → `college`（归口） | 课程与选课 |
+| 14 | `program` | 培养方案 | `program_no` | (`name`,`grade_year`,`version_no`) | — | 课程与选课 |
+| 15 | `program_major` | 方案适用专业 | (`program_no`,`major_code`) | — | `program_no` → `program`；`major_code` → `major` | 课程与选课 |
+| 16 | `program_item` | 培养方案条目 | `item_no` | (`program_no`,`course_no`) | `program_no` → `program`；`course_no` → `course`；`requirement_no` → `study_requirement`；`assessment_no` → `assessment_type` | 课程与选课 |
+| 17 | `study_requirement` | 修读要求 | `requirement_no` | `name` | — | 课程与选课 |
+| 18 | `assessment_type` | 考核方式 | `assessment_no` | `name` | — | 课程与选课 |
+| 19 | `course_prerequisite` | 课程先修 | (`course_no`,`prereq_course_no`) | — | 两列均 → `course` | 课程与选课 |
+| 20 | `plan` | 开课计划 | `plan_no` | — | `course_no` → `course`；`term_code` → `term`；`college_code` → `college`；`assessment_no` → `assessment_type`；`staff_no` → `admin`（编制人） | 课程与选课 |
+| 21 | `teaching_class` | 教学班 | `open_no` | — | `plan_no` → `plan` | 课程与选课 |
+| 22 | `teaching_assignment` | 教学班授课 | (`open_no`,`teacher_no`) | — | `open_no` → `teaching_class`；`teacher_no` → `teacher` | 课程与选课 |
+| 23 | `class_group` | 教学班合班 | (`open_no`,`class_no`) | — | `open_no` → `teaching_class`；`class_no` → `class` | 课程与选课 |
+| 24 | `enrollment_window` | 选课阶段 | `window_no` | — | `term_code` → `term` | 课程与选课 |
+| 25 | `enrollment` | 选课记录 | `enroll_no` | (`student_no`,`course_no`,`term_code`,`active_flag`) | `student_no` → `student`；`open_no` → `teaching_class`；`window_no` → `enrollment_window` | 课程与选课 |
+| 26 | `schedule_change` | 调课单 | `change_no` | `approval_no` | `open_no` → `teaching_class`；`approval_no` → `approval`（一单一审批）；(`target_building_code`,`target_room_no`) → `room`（目标教室，可空）；`session_no` → `class_session`（可空）；`target_teacher_no` → `teacher`（可空） | 课程与选课 |
+| 27 | `grade_record` | 成绩记录 | `grade_record_no` | (`enroll_no`,`grade_mark`) | `enroll_no` → `enrollment`；`exam_no` → `exam_schedule`（可空） | 成绩 |
+| 28 | `grade_item_score` | 成绩明细 | (`grade_record_no`,`item_no`) | — | `grade_record_no` → `grade_record`；`item_no` → `grading_item` | 成绩 |
+| 29 | `grading_scheme` | 计分方案 | `open_no` | — | `open_no` → `teaching_class`；(`gpa_rule_no`,`gpa_ver_no`) → `gpa_rule`（可空） | 成绩 |
+| 30 | `grading_item` | 成绩项 | `item_no` | (`open_no`,`item_code`) | `open_no` → `grading_scheme` | 成绩 |
+| 31 | `grade_change` | 改分申请 | `grade_change_no` | `approval_no` | `grade_record_no` → `grade_record`；`item_no` → `grading_item`（可空）；`approval_no` → `approval`；`prev_change_no` → `grade_change`（可空）；`grade_check_no` → `grade_check`（可空） | 成绩 |
+| 32 | `grade_check` | 查卷申请 | `grade_check_no` | `approval_no` | `grade_record_no` → `grade_record`；`item_no` → `grading_item`（可空）；`approval_no` → `approval` | 成绩 |
+| 33 | `paper_analysis` | 试卷分析 | `open_no` | — | `open_no` → `teaching_class`；`teacher_no` → `teacher` | 成绩 |
+| 34 | `gpa_rule` | 绩点规则 | (`gpa_rule_no`,`gpa_ver_no`) | — | — | 成绩 |
+| 35 | `gpa_rule_band` | 绩点档位 | (`gpa_rule_no`,`gpa_ver_no`,`band_no`) | — | (`gpa_rule_no`,`gpa_ver_no`) → `gpa_rule` | 成绩 |
+| 36 | `exam_schedule` | 考试安排 | `exam_no` | — | `term_code` → `term`；`prev_exam_no` → `exam_schedule`（可空） | 考试 |
+| 37 | `exam_class` | 考试覆盖教学班 | (`exam_no`,`open_no`) | — | `exam_no` → `exam_schedule`；`open_no` → `teaching_class` | 考试 |
+| 38 | `exam_room` | 考场分配 | (`exam_no`,`room_seq_no`) | — | `exam_no` → `exam_schedule`；(`building_code`,`room_no`) → `room` | 考试 |
+| 39 | `exam_invigilator` | 监考安排 | (`exam_no`,`room_seq_no`,`teacher_no`) | — | (`exam_no`,`room_seq_no`) → `exam_room`；`teacher_no` → `teacher` | 考试 |
+| 40 | `exam_deferral` | 缓考申请 | `deferral_no` | `approval_no` | `enroll_no` → `enrollment`；`exam_no` → `exam_schedule`；`approval_no` → `approval`；`prev_deferral_no` → `exam_deferral`（可空） | 考试 |
+| 41 | `student_status` | 学籍 | `student_no` | — | `student_no` → `student`；`college_code` → `college`；`major_code` → `major`；`class_no` → `class` | 学籍 |
+| 42 | `status_change` | 学籍异动 | `change_no` | — | `student_no` → `student`；`type_code` → `change_type`；`approval_no` → `approval` | 学籍 |
+| 43 | `change_type` | 异动类别 | `type_code` | `name` | — | 学籍 |
+| 44 | `change_rule` | 异动类别规则 | (`type_code`,`from_status`) | — | `type_code` → `change_type` | 学籍 |
+| 45 | `family` | 家庭成员 | (`student_no`,`name`,`relation`) | — | `student_no` → `student` | 学籍 |
+| 46 | `grad_audit` | 毕业资格审核 | (`student_no`,`batch_no`) | — | `student_no` → `student` | 学籍 |
+| 47 | `building` | 教学楼 | `building_code` | — | — | 教室与时间资源 |
+| 48 | `room_type` | 教室类型 | `room_type_no` | `name` | — | 教室与时间资源 |
+| 49 | `room` | 教室 | (`building_code`,`room_no`) | — | `building_code` → `building`；`room_type_no` → `room_type` | 教室与时间资源 |
+| 50 | `title_change` | 职称变更 | (`teacher_no`,`effect_date`) | — | `teacher_no` → `teacher` | 组织与人员 |
+| 51 | `teaching_qualification` | 授课资格 | (`teacher_no`,`course_no`) | — | `teacher_no` → `teacher`；`course_no` → `course` | 组织与人员 |
+| 52 | `review_batch` | 评价批次 | `batch_no` | — | `term_code` → `term` | 评教 |
+| 53 | `review_item` | 问卷指标 | `item_code` | — | `batch_no` → `review_batch` | 评教 |
+| 54 | `review_result` | 评教结果 | (`enroll_no`,`teacher_no`) | — | `enroll_no` → `enrollment`；`teacher_no` → `teacher`；`batch_no` → `review_batch` | 评教 |
+| 55 | `thesis_topic` | 毕设课题 | `topic_no` | — | `tutor_no` → `teacher`；`tutor_no2` → `teacher`（可空）；`approval_no` → `approval`（可空） | 毕业设计 |
+| 56 | `thesis_topic_apply` | 选题申请 | `apply_no` | — | `student_no` → `student`；`topic_no` → `thesis_topic` | 毕业设计 |
+| 57 | `thesis_project` | 毕设任务 | `project_no` | `apply_no` | `student_no` → `student`；`topic_no` → `thesis_topic`；`apply_no` → `thesis_topic_apply` | 毕业设计 |
+| 58 | `thesis_stage_req` | 毕设阶段要求 | `req_no` | (`grad_year`,`stage`) | —（届别为值，不建外键） | 毕业设计 |
+| 59 | `thesis_material` | 毕设阶段提交 | (`task_no`,`req_no`) | — | `task_no` → `thesis_project`；`req_no` → `thesis_stage_req`；`approval_no` → `approval`（可空） | 毕业设计 |
+| 60 | `thesis_change` | 毕设变更申请 | `change_no` | `approval_no` | `project_no` → `thesis_project`；`approval_no` → `approval` | 毕业设计 |
+| 61 | `exam_assignment` | 应考分配 | (`exam_no`,`enroll_no`) | `deferral_no` | (`exam_no`,`room_seq_no`) → `exam_room`；`enroll_no` → `enrollment`；`deferral_no` → `exam_deferral`（可空） | 考试 |
+| 62 | `class_session` | 上课安排 | `session_no` | — | `open_no` → `teaching_class`；`teacher_no` → `teacher`；(`building_code`,`room_no`) → `room` | 课程与选课 |
+| 63 | `room_booking` | 教室借用单 | `approval_no` | — | `approval_no` → `approval`；`term_code` → `term`；(`building_code`,`room_no`) → `room` | 教室与时间资源 |
+| 64 | `class_major` | 教学班限选专业 | (`open_no`,`major_code`) | — | `open_no` → `teaching_class`；`major_code` → `major` | 课程与选课 |
 
 ## C.2　核心表字段结构
 
-本节收 21 张核心表的字段结构，按业务域先后排列。后补的四张业务表——应考分配、上课安排、教室借用单、教学班限选专业——另收在 C.5，编号接在本节之后，便于看出它们是后加的；两节合计 25 张，覆盖全部逐字段登记的表。
+本节收 20 张核心表的字段结构，按业务域先后排列。后补的四张业务表——应考分配、上课安排、教室借用单、教学班限选专业——另收在 C.5，编号接在本节之后，便于看出它们是后加的；两节合计 24 张，覆盖全部逐字段登记的表。
 
 **附表 C-2　学生表 `student`**
 
@@ -174,25 +173,7 @@ teacher: 李晶、刁婷
 | 14 | 评教时间 | `review_time` | DATETIME(3) | 是 | | 完成评教时写入 |
 | 15 | 有效标志 | `active_flag` | TINYINT | 是 | | 生成列：状态为已选取 1，否则取 NULL；与学号、课程号、学期码构成 UK（C18） |
 
-**附表 C-7　时间片占用表 `timeslot_occupancy`**
-
-| 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
-| :-: | --- | --- | --- | :-: | --- | --- |
-| 1 | 资源类型 | `resource_type` | CHAR(1) | 否 | PK | 1 教室 / 2 教师 / 3 班级 / 4 考场 / 5 学生 |
-| 2 | 资源标识 | `resource_id` | VARCHAR(60) | 否 | PK | 教室取"楼-教室号"，其余取业务码 |
-| 3 | 学年学期码 | `term_code` | VARCHAR(12) | 否 | PK/FK | `term` |
-| 4 | 星期 | `weekday` | TINYINT | 否 | PK | 1–7 |
-| 5 | 起始节 | `start_period` | TINYINT | 否 | PK | 1–14 |
-| 6 | 结束节 | `end_period` | TINYINT | 否 | | 大于等于起始节 |
-| 7 | 起始周 | `start_week` | TINYINT | 否 | PK | 1–26，与结束周、单双周一起构成占用的生效区间 |
-| 8 | 结束周 | `end_week` | TINYINT | 否 | PK | 1–26 |
-| 9 | 单双周 | `week_parity` | CHAR(1) | 否 | PK | 0 全周 / 1 单周 / 2 双周 |
-| 10 | 来源类型 | `source_type` | CHAR(1) | 否 | | 1 排课 / 2 排考 / 3 借用 / 4 调课 / 5 停课 |
-| 11 | 来源单据号 | `source_doc_no` | VARCHAR(30) | 是 | | 排课取开课编号，借用取审批单号 |
-| 12 | 状态 | `status` | CHAR(1) | 否 | | 1 有效 / 0 已作废，只作废不删除 |
-| 13 | 上课安排号 | `session_no` | INT | 是 | FK | 按安排定位排课、调课和选课占用 |
-
-**附表 C-8　审批单表 `approval`**
+**附表 C-7　审批单表 `approval`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -210,7 +191,7 @@ teacher: 李晶、刁婷
 | 12 | 教师确认结果 | `confirm_result` | CHAR(1) | 是 | | 1 同意 / 2 不同意 |
 | 13 | 教师确认时间 | `confirm_time` | DATETIME(3) | 是 | | |
 
-**附表 C-9　审批记录表 `approval_step`**
+**附表 C-8　审批记录表 `approval_step`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -223,7 +204,7 @@ teacher: 李晶、刁婷
 | 7 | 审批意见 | `opinion` | TEXT | 是 | | |
 | 8 | 审批时间 | `approve_time` | DATETIME(3) | 否 | | 只追加，触发器拒绝改删（C20） |
 
-**附表 C-10　成绩记录表 `grade_record`**
+**附表 C-9　成绩记录表 `grade_record`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -237,7 +218,7 @@ teacher: 李晶、刁婷
 | 8 | 发布时间 | `pub_time` | DATETIME(3) | 是 | | 为空即未发布；发布只写本列（C14） |
 | 9 | 考试编号 | `exam_no` | CHAR(30) | 是 | FK | 补缓考成绩引用实际考试，原修读和考试类型须匹配 |
 
-**附表 C-11　成绩明细表 `grade_item_score`**
+**附表 C-10　成绩明细表 `grade_item_score`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -246,7 +227,7 @@ teacher: 李晶、刁婷
 | 3 | 得分 | `score` | DECIMAL(5,1) | 是 | | 0–100，未录为空；缺项禁止提交（C17） |
 | 4 | 录入方式 | `entry_mode` | CHAR(1) | 是 | | 单录／导入 |
 
-**附表 C-12　改分申请表 `grade_change`**
+**附表 C-11　改分申请表 `grade_change`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -264,7 +245,7 @@ teacher: 李晶、刁婷
 | 12 | 重提前序单号 | `prev_change_no` | CHAR(30) | 是 | FK | 自引用，退回后新单可指旧单 |
 | 13 | 查卷申请号 | `grade_check_no` | CHAR(30) | 是 | FK | `grade_check`，可作为改分依据 |
 
-**附表 C-13　查卷申请表 `grade_check`**
+**附表 C-12　查卷申请表 `grade_check`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -277,7 +258,7 @@ teacher: 李晶、刁婷
 | 7 | 申请时间 | `apply_time` | DATETIME(3) | 否 | | |
 | 8 | 审批单号 | `approval_no` | CHAR(30) | 否 | FK/UK | `approval`，一单一张 |
 
-**附表 C-14　计分方案表 `grading_scheme`**
+**附表 C-13　计分方案表 `grading_scheme`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -289,7 +270,7 @@ teacher: 李晶、刁婷
 | 6 | 绩点规则编号 | `gpa_rule_no` | CHAR(20) | 是 | FK | `gpa_rule`，方案冻结所引的规则版本 |
 | 7 | 绩点规则版本 | `gpa_ver_no` | INT | 是 | FK | 与上一列共同指向规则版本，换版不追溯 |
 
-**附表 C-15　绩点规则表 `gpa_rule`**
+**附表 C-14　绩点规则表 `gpa_rule`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -298,7 +279,7 @@ teacher: 李晶、刁婷
 | 3 | 生效范围 | `effect_scope` | VARCHAR(60) | 是 | | |
 | 4 | 状态 | `status` | CHAR(1) | 否 | | 1 启用 / 2 停用 |
 
-**附表 C-16　绩点档位表 `gpa_rule_band`**
+**附表 C-15　绩点档位表 `gpa_rule_band`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -311,7 +292,7 @@ teacher: 李晶、刁婷
 | 7 | 边界归属 | `upper_included` | TINYINT(1) | 是 | | 1 含上界，0 不含上界 |
 | 8 | 绩点 | `points` | DECIMAL(3,1) | 否 | | 0–5 |
 
-**附表 C-17　考试安排表 `exam_schedule`**
+**附表 C-16　考试安排表 `exam_schedule`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -328,7 +309,7 @@ teacher: 李晶、刁婷
 | 11 | 前序考试编号 | `prev_exam_no` | CHAR(30) | 是 | FK | 自引用，替换关系 |
 | 12 | 撤销原因 | `cancel_reason` | TEXT | 是 | | |
 
-**附表 C-18　教室表 `room`**
+**附表 C-17　教室表 `room`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -340,7 +321,7 @@ teacher: 李晶、刁婷
 | 6 | 教学功能区 | `function_area` | VARCHAR(60) | 是 | | |
 | 7 | 状态 | `status` | CHAR(1) | 否 | | 1 可用 / 2 维修 / 3 停用 / 4 锁定 |
 
-**附表 C-19　评价批次表 `review_batch`**
+**附表 C-18　评价批次表 `review_batch`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -354,7 +335,7 @@ teacher: 李晶、刁婷
 | 8 | 最小样本阈值 | `min_sample` | INT | 是 | | 低于则抑制结果 |
 | 9 | 结果发布时间 | `pub_time` | DATETIME(3) | 是 | | 为空即结果不可见 |
 
-**附表 C-20　评教结果表 `review_result`**
+**附表 C-19　评教结果表 `review_result`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -367,7 +348,7 @@ teacher: 李晶、刁婷
 
 评教结果以选课记录与教师工号为复合主键，一师一行；教学班与学期由选课记录带出。学生提交时按授课关系逐师写入结果，全部成功后才更新选课记录上的完成状态。
 
-**附表 C-21　毕设任务表 `thesis_project`**
+**附表 C-20　毕设任务表 `thesis_project`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -383,7 +364,7 @@ teacher: 李晶、刁婷
 | 10 | 成绩发布时间 | `pub_time` | DATETIME(3) | 是 | | 为空即未发布 |
 | 11 | 更正原因 | `correct_reason` | TEXT | 是 | | |
 
-**附表 C-22　调课单表 `schedule_change`**
+**附表 C-21　调课单表 `schedule_change`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -410,7 +391,7 @@ teacher: 李晶、刁婷
 
 ## C.3　其余表关键字段
 
-**附表 C-23　① 组织与人员其余表**
+**附表 C-22　① 组织与人员其余表**
 
 | 序号 | 表名 | 中文名 | 主键 | 关键字段 | 设计要点 |
 | :-: | --- | --- | --- | --- | --- |
@@ -422,7 +403,7 @@ teacher: 李晶、刁婷
 | 6 | `title_change` | 职称变更 | (`teacher_no`,`effect_date`) | `title`、`assess_date` | 只追加，同一时刻一条有效 |
 | 7 | `teaching_qualification` | 授课资格 | (`teacher_no`,`course_no`) | `valid_from` | 工号和课程号共同标识授课资格。资格自起始日长期有效，排课与调课时按首次实际授课日核验 |
 
-**附表 C-24　② 课程与选课其余表**
+**附表 C-23　② 课程与选课其余表**
 
 | 序号 | 表名 | 中文名 | 主键 | 关键字段 | 设计要点 |
 | :-: | --- | --- | --- | --- | --- |
@@ -440,7 +421,7 @@ teacher: 李晶、刁婷
 | 12 | `enrollment_window` | 选课阶段 | `window_no` | `term_code`、`category`、起止时间、`grade_year`、`status` | 入学级适用，阶段为 1 正选、2 补选、3 退选、4 重修、5 免听，起始含、截止不含 |
 | 13 | `attachment` | 附件 | `attachment_no` | `doc_type`、`material_type`、`storage_uri`、`approval_no` | 只存位置引用，文件不入库 |
 
-**附表 C-25　③ 成绩、④ 考试其余表**
+**附表 C-24　③ 成绩、④ 考试其余表**
 
 | 序号 | 表名 | 中文名 | 主键 | 关键字段 | 设计要点 |
 | :-: | --- | --- | --- | --- | --- |
@@ -451,7 +432,7 @@ teacher: 李晶、刁婷
 | 5 | `exam_invigilator` | 监考安排 | (`exam_no`,`room_seq_no`,`teacher_no`) | `invigilator_role` | 主／副监考同表，同一场地不得重复配角色 |
 | 6 | `exam_deferral` | 缓考申请 | `deferral_no` | `enroll_no`、`exam_no`、`reason`、`material_ref`、`approval_no`、`prev_deferral_no` | 直接挂一条修读与一场考试；获准后另建替代场次，至多一条有效后续安排 |
 
-**附表 C-26　⑤ 学籍、⑥ 教室与时间资源、⑦ 毕业设计其余表**
+**附表 C-25　⑤ 学籍、⑥ 教室与时间资源、⑦ 毕业设计其余表**
 
 | 序号 | 表名 | 中文名 | 主键 | 关键字段 | 设计要点 |
 | :-: | --- | --- | --- | --- | --- |
@@ -468,7 +449,7 @@ teacher: 李晶、刁婷
 | 11 | `thesis_material` | 毕设阶段提交 | (`task_no`,`req_no`) | `storage_uri`、`submit_time`、`audit_result`、`audit_opinion`、`auditor_no`、`approval_no` | 一个任务一个阶段要求只留最终版，审核通过后文件不得覆盖（C21） |
 | 12 | `thesis_change` | 毕设变更申请 | `change_no` | `project_no`、`type`、原值与拟值快照、`effect_time`、`approval_no` | 审批通过后一并生效 |
 
-**附表 C-27　⑧ 评教、⑨ 审批与审计其余表**
+**附表 C-26　⑧ 评教、⑨ 审批与审计其余表**
 
 | 序号 | 表名 | 中文名 | 主键 | 关键字段 | 设计要点 |
 | :-: | --- | --- | --- | --- | --- |
@@ -479,7 +460,7 @@ teacher: 李晶、刁婷
 
 C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表见 C.3，各项受控编码及结论值见下表。评教选项按所选问卷校验。
 
-**附表 C-28　编码列与结论列的取值口径**
+**附表 C-27　编码列与结论列的取值口径**
 
 | 表 | 列 | 取值范围 |
 | --- | --- | --- |
@@ -505,10 +486,9 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | `thesis_material` | `audit_result` | 1 已提交 / 2 通过 / 3 退回 |
 | `grad_audit` | `audit_conclusion` | 毕业 / 不毕业 |
 
-
 ## C.5　应考、课次和借用
 
-**附表 C-29　应考分配表 `exam_assignment`**
+**附表 C-28　应考分配表 `exam_assignment`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -518,7 +498,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | 4 | 缓考申请号 | `deferral_no` | CHAR(30) | 是 | UK/FK | 后续缓考场次指向获准申请 |
 | 5 | 分配时间 | `alloc_time` | DATETIME(3) | 否 | | 发布时刻 |
 
-**附表 C-30　上课安排表 `class_session`**
+**附表 C-29　上课安排表 `class_session`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -535,7 +515,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | 11 | 周型 | `week_parity` | CHAR(1) | 否 | | 0 全周，1 单周，2 双周 |
 | 12 | 状态 | `status` | CHAR(1) | 否 | | 1 有效，0 已替换或停课 |
 
-**附表 C-31　教室借用单表 `room_booking`**
+**附表 C-30　教室借用单表 `room_booking`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
@@ -551,9 +531,10 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 | 10 | 结束周 | `end_week` | TINYINT | 否 | | 含结束周 |
 | 11 | 周型 | `week_parity` | CHAR(1) | 否 | | 0 全周，1 单周，2 双周 |
 
-**附表 C-32　教学班限选专业表 `class_major`**
+**附表 C-31　教学班限选专业表 `class_major`**
 
 | 序号 | 字段名称 | 字段代码 | 字段类型 | 可否为空 | 键 | 备注 |
 | :-: | --- | --- | --- | :-: | --- | --- |
 | 1 | 开课编号 | `open_no` | CHAR(10) | 否 | PK/FK | 无限制行表示开放给全部专业 |
 | 2 | 专业代码 | `major_code` | CHAR(20) | 否 | PK/FK | 按当前学籍专业核验 |
+

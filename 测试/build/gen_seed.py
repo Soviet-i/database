@@ -299,7 +299,7 @@ SPEC = [
 ]
 
 course_info = {row[0]: row for row in COURSES}
-plans, tclasses, assigns, cgroups, occ = [], [], [], [], []
+plans, tclasses, assigns, cgroups = [], [], [], []
 for (ono, pno, course, term, teacher, room, wd, p1, p2, w1, w2, cap, status, classes, assess) in SPEC:
     info = course_info[course]
     plans.append((pno, "2", 0, info[2], info[3], info[6], info[7], 1, 1,
@@ -309,12 +309,6 @@ for (ono, pno, course, term, teacher, room, wd, p1, p2, w1, w2, cap, status, cla
     assigns.append((ono, teacher, "1", info[3]))
     for c in classes:
         cgroups.append((ono, c, 1 if c == classes[0] else 0))
-    if room:
-        rid = f"{room[0]}-{room[1]}"
-        for rt, res in (("1", rid), ("2", teacher)):
-            occ.append((rt, res, term, wd, p1, p2, w1, w2, "0", "1", ono, "1"))
-        for c in classes:
-            occ.append(("3", c, term, wd, p1, p2, w1, w2, "0", "1", ono, "1"))
 
 ins(biz, "plan", ["plan_no", "status", "mismatch_flag", "credits", "total_hours",
                   "lecture_hours", "practice_hours", "planned_class_count", "confirm_flag",
@@ -330,9 +324,6 @@ sessions = [(row[1], row[0], row[4], *row[5], *row[6:11], "0", "1")
 ins(biz, "class_session", ["session_no", "open_no", "teacher_no", "building_code", "room_no",
                            "weekday", "start_period", "end_period", "start_week", "end_week",
                            "week_parity", "status"], sessions)
-ins(biz, "timeslot_occupancy", ["resource_type", "resource_id", "term_code", "weekday",
-                                "start_period", "end_period", "start_week", "end_week",
-                                "week_parity", "source_type", "source_doc_no", "status"], occ)
 
 GRADES = {
     "OP2510001": {"S2023001": 95.0, "S2023002": 88.0, "S2023003": 76.0, "S2023004": 92.0,
@@ -432,28 +423,11 @@ biz.append("UPDATE grade_item_score gis JOIN grade_record gr ON gr.grade_record_
            "SET gis.score = NULL WHERE e.open_no = 'OP2520004' AND e.student_no = 'S2023008';")
 biz.append("")
 
-biz.append("-- 学生时间片占用按实际教室课次复制占用（与 sp_enroll 口径一致）")
-biz.append("INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, "
-           "start_period, end_period, start_week, end_week, week_parity, source_type, "
-           "source_doc_no, status) "
-           "SELECT DISTINCT '5', e.student_no, o.term_code, o.weekday, o.start_period, o.end_period, "
-           "o.start_week, o.end_week, o.week_parity, '1', e.open_no, '1' "
-           "FROM enrollment e JOIN timeslot_occupancy o "
-           "  ON o.source_doc_no = e.open_no AND o.resource_type = '1' AND o.status = '1' "
-           "WHERE e.status = '1' AND NOT EXISTS (SELECT 1 FROM timeslot_occupancy x "
-           "  WHERE x.resource_type = '5' AND x.resource_id = e.student_no "
-           "    AND x.term_code = o.term_code AND x.weekday = o.weekday "
-           "    AND x.start_period = o.start_period);")
-biz.append("")
 biz.append("-- 已选人数与实际修读记录对齐")
 biz.append("UPDATE teaching_class tc SET selected_count = (SELECT COUNT(*) FROM enrollment e "
            "WHERE e.open_no = tc.open_no AND e.status = '1');")
 biz.append("")
 
-biz.append("""
-UPDATE timeslot_occupancy o JOIN class_session s ON s.open_no=o.source_doc_no
-SET o.session_no=s.session_no WHERE o.source_type='1';
-""")
 # ---------------------------------------------------------------- ④ 考试
 ins(biz, "exam_schedule", ["exam_no", "name", "type", "term_code", "exam_stage",
                            "exam_date", "start_period", "end_period", "status", "revision", "prev_exam_no",
@@ -515,33 +489,12 @@ ins(biz, "exam_deferral", ["deferral_no", "reason", "material_ref", "apply_date"
     [("DF2026001", "因病无法参加期末考试", "oss://attach/2.pdf", "2026-01-02", 2,
       "EX20260101", "AP202601000002", None)])
 
-# 从已发布安排恢复实际占用，保留分配时人数快照，剔除已获准缓考的学生。
+# 从已发布安排恢复应考分配，保留分配时人数快照。
 biz.append("""
 INSERT INTO exam_assignment (exam_no,enroll_no,room_seq_no,alloc_time)
 SELECT ec.exam_no,e.enroll_no,r.room_seq_no,r.alloc_time FROM exam_class ec
 JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN exam_room r ON r.exam_no=ec.exam_no;
-
-INSERT INTO timeslot_occupancy
-    (resource_type, resource_id, term_code, weekday, start_period, end_period,
-     start_week, end_week, week_parity, source_type, source_doc_no, status)
-WITH resources AS (
-    SELECT exam_no, '1' AS kind, CONCAT(building_code, '-', room_no) AS id FROM exam_room
-    UNION ALL
-    SELECT exam_no, '2', teacher_no FROM exam_invigilator
-    UNION ALL
-    SELECT DISTINCT ec.exam_no, '5', e.student_no
-    FROM exam_class ec JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
-    WHERE NOT EXISTS (
-        SELECT 1 FROM exam_deferral d JOIN approval a ON a.approval_no=d.approval_no
-        WHERE d.enroll_no=e.enroll_no AND d.exam_no=ec.exam_no AND a.status='3'
-    )
-)
-SELECT r.kind, r.id, x.term_code, WEEKDAY(x.exam_date)+1, x.start_period, x.end_period,
-       1 + DATEDIFF(x.exam_date, t.start_date) DIV 7, 1 + DATEDIFF(x.exam_date, t.start_date) DIV 7,
-       '0', '2', x.exam_no, '1'
-FROM resources r JOIN exam_schedule x USING (exam_no) JOIN term t USING (term_code)
-WHERE x.status='2';
 """)
 
 ins(biz, "status_change", ["change_no", "student_no", "type_code", "apply_time",

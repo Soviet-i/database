@@ -201,14 +201,23 @@ def build(spec, sizes, panel_spec, tight=False):
 
 def main() -> int:
     spec = json.loads((BUILD / 'model.json').read_text(encoding='utf-8'))
+    codes = {table['code'] for table in spec['tables']}
+    previous = {}
+    existing = BUILD / 'layout.json'
+    if existing.exists():
+        prior = json.loads(existing.read_text(encoding='utf-8'))
+        previous = {
+            'pdm_sizes': {k: tuple(v[2:]) for k, v in prior.get('pdm_sizes', {}).items() if k in codes},
+            'ldm_sizes': {k: tuple(v[2:]) for k, v in prior.get('ldm_sizes', {}).items() if k in codes},
+        }
     measured_pdm = BUILD / '试' / 'laidout.pdm'
     pdm_sizes = read_sizes(measured_pdm) if measured_pdm.exists() else {}
-    pdm_sizes = {**estimate(spec), **pdm_sizes}
+    pdm_sizes = {**estimate(spec), **previous.get('pdm_sizes', {}), **pdm_sizes}
     pdm_positions, pdm_panels, pdm_shape = build(spec, pdm_sizes, PDM_PANELS, tight=True)
 
     measured_ldm = BUILD / '试' / 'laidout.ldm'
     ldm_boxes = read_sizes(measured_ldm) if measured_ldm.exists() else {}
-    ldm_boxes = {**estimate(spec, logical=True), **ldm_boxes}
+    ldm_boxes = {**estimate(spec, logical=True), **previous.get('ldm_sizes', {}), **ldm_boxes}
     ldm_positions, ldm_panels, ldm_shape = build(spec, ldm_boxes, LDM_PANELS)
     payload = dict(
         outer=OUTER,

@@ -263,9 +263,9 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 教学班不能更换课程、学期或引用不匹配的计划';
     END IF;
     IF NEW.capacity>OLD.capacity AND EXISTS (
-        SELECT 1 FROM timeslot_occupancy o JOIN room r ON o.resource_id=CONCAT(r.building_code,'-',r.room_no)
-        WHERE o.source_doc_no=OLD.open_no AND o.term_code=OLD.term_code AND o.resource_type='1'
-          AND o.status='1' AND o.source_type IN ('1','4') AND r.capacity<NEW.capacity FOR SHARE
+        SELECT 1 FROM class_session s JOIN room r
+          ON r.building_code=s.building_code AND r.room_no=s.room_no
+        WHERE s.open_no=OLD.open_no AND s.status='1' AND r.capacity<NEW.capacity FOR SHARE
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 扩容超过现有教室容量';
     END IF;

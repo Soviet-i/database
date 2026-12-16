@@ -13,13 +13,13 @@
   \node[proc, minimum width=3.150cm] (p42) at (8.750,8.600) {{\pno{P4.2}}\\资格与窗口校验};
   \node[proc, minimum width=3.150cm] (p43) at (13.900,8.600) {{\pno{P4.3}}\\时间冲突校验};
   \node[proc, minimum width=3.150cm] (p44) at (19.050,8.600) {{\pno{P4.4}}\\占用名额};
-  \node[proc, minimum width=3.150cm] (p45) at (24.200,8.600) {{\pno{P4.5}}\\写记录与占用};
+  \node[proc, minimum width=3.150cm] (p45) at (24.200,8.600) {{\pno{P4.5}}\\写选课记录};
 
   % ---------------- 数据存储 ----------------
   \node[store] (d8) at (2.900,10.900) {D8 选课阶段};
   \node[store] (d2) at (7.900,10.900) {D2 课程};
   \node[store] (d4) at (11.000,12.950) {D4 教学班};
-  \node[store] (d5) at (21.000,10.600) {D5 时间片占用};
+  \node[store] (d5) at (21.000,10.600) {D5 时间安排};
   \node[store] (d6) at (21.000,12.800) {D6 选课记录};
 
   %% ---------------- 数据流 ----------------
@@ -43,7 +43,6 @@
   \draw[flow] (p44.south -| 19.400,0) -- (19.400,4.050) -- (3.500,4.050) -- (e3.north -| 3.500,0);   % P4.4→E3
   \draw[flow] (p44.east) -- (p45.west);   % P4.4→P4.5
   \draw[flow] (p45.north -| 24.400,0) -- (24.400,12.800) -- (d6.east);   % P4.5→D6
-  \draw[flow] (p45.north -| 23.000,0) -- (23.000,10.600) -- (d5.east);   % P4.5→D5
   \draw[flow] (p45.south -| 24.200,0) -- (24.200,3.350) -- (3.900,3.350) -- (3.900,2.400) -- (e3.east);   % P4.5→E3
 
   %% ---------------- 流名 ----------------
@@ -58,7 +57,7 @@
   \node[lab, anchor=west] at (10.240,9.620) {限选专业、选课容量};
   \node[lab, anchor=north] at (11.325,7.690) {通过资格与窗口的请求};
   \node[lab, anchor=west] at (9.820,6.678) {不满足先修或限选};
-  \node[lab, anchor=south] at (16.101,10.620) {已占用的时间区间};
+  \node[lab, anchor=south] at (14.852,10.990) {有效上课与考试安排};
   \node[lab, anchor=west] at (21.220,12.005) {个人已选课程时段};
   \node[lab, anchor=west] at (14.120,6.328) {时间冲突};
   \node[lab, anchor=south] at (16.475,8.820) {无冲突的请求};
@@ -67,7 +66,6 @@
   \node[lab, anchor=west] at (19.620,5.978) {名额已满};
   \node[lab, anchor=south] at (21.625,8.820) {已占名额的请求};
   \node[lab, anchor=west] at (24.620,11.047) {选课记录（状态＝已选）};
-  \node[lab, anchor=east] at (22.780,9.751) {时间片占用（资源类型＝学生）};
   \node[lab, anchor=west] at (24.420,5.628) {选课成功};
 
   \dfdlegend{0.90}{0.55}

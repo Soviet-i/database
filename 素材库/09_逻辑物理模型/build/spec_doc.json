@@ -169,41 +169,6 @@
   },
   {
    "no": 9,
-   "code": "timeslot_occupancy",
-   "name": "时间片占用",
-   "pk": [
-    "resource_type",
-    "resource_id",
-    "term_code",
-    "weekday",
-    "start_period",
-    "start_week",
-    "end_week",
-    "week_parity"
-   ],
-   "uk": [],
-   "fk": [
-    {
-     "cols": [
-      "term_code"
-     ],
-     "ref": "term",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
-      "session_no"
-     ],
-     "ref": "class_session",
-     "nullable": true,
-     "logical": false
-    }
-   ],
-   "domain": "教室与时间资源"
-  },
-  {
-   "no": 10,
    "code": "approval",
    "name": "审批单",
    "pk": [
@@ -231,7 +196,7 @@
    "domain": "审批与审计"
   },
   {
-   "no": 11,
+   "no": 10,
    "code": "approval_step",
    "name": "审批记录",
    "pk": [
@@ -264,7 +229,7 @@
    "domain": "审批与审计"
   },
   {
-   "no": 12,
+   "no": 11,
    "code": "audit_log",
    "name": "操作日志",
    "pk": [
@@ -275,7 +240,7 @@
    "domain": "审批与审计"
   },
   {
-   "no": 13,
+   "no": 12,
    "code": "attachment",
    "name": "附件",
    "pk": [
@@ -295,7 +260,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 14,
+   "no": 13,
    "code": "course",
    "name": "课程",
    "pk": [
@@ -315,7 +280,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 15,
+   "no": 14,
    "code": "program",
    "name": "培养方案",
    "pk": [
@@ -332,7 +297,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 16,
+   "no": 15,
    "code": "program_major",
    "name": "方案适用专业",
    "pk": [
@@ -361,7 +326,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 17,
+   "no": 16,
    "code": "program_item",
    "name": "培养方案条目",
    "pk": [
@@ -410,7 +375,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 18,
+   "no": 17,
    "code": "study_requirement",
    "name": "修读要求",
    "pk": [
@@ -425,7 +390,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 19,
+   "no": 18,
    "code": "assessment_type",
    "name": "考核方式",
    "pk": [
@@ -440,7 +405,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 20,
+   "no": 19,
    "code": "course_prerequisite",
    "name": "课程先修",
    "pk": [
@@ -469,7 +434,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 21,
+   "no": 20,
    "code": "plan",
    "name": "开课计划",
    "pk": [
@@ -521,7 +486,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 22,
+   "no": 21,
    "code": "teaching_class",
    "name": "教学班",
    "pk": [
@@ -541,7 +506,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 23,
+   "no": 22,
    "code": "teaching_assignment",
    "name": "教学班授课",
    "pk": [
@@ -570,7 +535,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 24,
+   "no": 23,
    "code": "class_group",
    "name": "教学班合班",
    "pk": [
@@ -599,7 +564,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 25,
+   "no": 24,
    "code": "enrollment_window",
    "name": "选课阶段",
    "pk": [
@@ -619,7 +584,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 26,
+   "no": 25,
    "code": "enrollment",
    "name": "选课记录",
    "pk": [
@@ -662,7 +627,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 27,
+   "no": 26,
    "code": "schedule_change",
    "name": "调课单",
    "pk": [
@@ -719,7 +684,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 28,
+   "no": 27,
    "code": "grade_record",
    "name": "成绩记录",
    "pk": [
@@ -752,7 +717,7 @@
    "domain": "成绩"
   },
   {
-   "no": 29,
+   "no": 28,
    "code": "grade_item_score",
    "name": "成绩明细",
    "pk": [
@@ -781,7 +746,7 @@
    "domain": "成绩"
   },
   {
-   "no": 30,
+   "no": 29,
    "code": "grading_scheme",
    "name": "计分方案",
    "pk": [
@@ -810,7 +775,7 @@
    "domain": "成绩"
   },
   {
-   "no": 31,
+   "no": 30,
    "code": "grading_item",
    "name": "成绩项",
    "pk": [
@@ -835,7 +800,7 @@
    "domain": "成绩"
   },
   {
-   "no": 32,
+   "no": 31,
    "code": "grade_change",
    "name": "改分申请",
    "pk": [
@@ -891,7 +856,7 @@
    "domain": "成绩"
   },
   {
-   "no": 33,
+   "no": 32,
    "code": "grade_check",
    "name": "查卷申请",
    "pk": [
@@ -931,7 +896,7 @@
    "domain": "成绩"
   },
   {
-   "no": 34,
+   "no": 33,
    "code": "paper_analysis",
    "name": "试卷分析",
    "pk": [
@@ -959,7 +924,7 @@
    "domain": "成绩"
   },
   {
-   "no": 35,
+   "no": 34,
    "code": "gpa_rule",
    "name": "绩点规则",
    "pk": [
@@ -971,7 +936,7 @@
    "domain": "成绩"
   },
   {
-   "no": 36,
+   "no": 35,
    "code": "gpa_rule_band",
    "name": "绩点档位",
    "pk": [
@@ -994,7 +959,7 @@
    "domain": "成绩"
   },
   {
-   "no": 37,
+   "no": 36,
    "code": "exam_schedule",
    "name": "考试安排",
    "pk": [
@@ -1022,7 +987,7 @@
    "domain": "考试"
   },
   {
-   "no": 38,
+   "no": 37,
    "code": "exam_class",
    "name": "考试覆盖教学班",
    "pk": [
@@ -1051,7 +1016,7 @@
    "domain": "考试"
   },
   {
-   "no": 39,
+   "no": 38,
    "code": "exam_room",
    "name": "考场分配",
    "pk": [
@@ -1081,7 +1046,7 @@
    "domain": "考试"
   },
   {
-   "no": 40,
+   "no": 39,
    "code": "exam_invigilator",
    "name": "监考安排",
    "pk": [
@@ -1112,7 +1077,7 @@
    "domain": "考试"
   },
   {
-   "no": 41,
+   "no": 40,
    "code": "exam_deferral",
    "name": "缓考申请",
    "pk": [
@@ -1160,7 +1125,7 @@
    "domain": "考试"
   },
   {
-   "no": 42,
+   "no": 41,
    "code": "student_status",
    "name": "学籍",
    "pk": [
@@ -1204,7 +1169,7 @@
    "domain": "学籍"
   },
   {
-   "no": 43,
+   "no": 42,
    "code": "status_change",
    "name": "学籍异动",
    "pk": [
@@ -1240,7 +1205,7 @@
    "domain": "学籍"
   },
   {
-   "no": 44,
+   "no": 43,
    "code": "change_type",
    "name": "异动类别",
    "pk": [
@@ -1255,7 +1220,7 @@
    "domain": "学籍"
   },
   {
-   "no": 45,
+   "no": 44,
    "code": "change_rule",
    "name": "异动类别规则",
    "pk": [
@@ -1276,7 +1241,7 @@
    "domain": "学籍"
   },
   {
-   "no": 46,
+   "no": 45,
    "code": "family",
    "name": "家庭成员",
    "pk": [
@@ -1298,7 +1263,7 @@
    "domain": "学籍"
   },
   {
-   "no": 47,
+   "no": 46,
    "code": "grad_audit",
    "name": "毕业资格审核",
    "pk": [
@@ -1319,7 +1284,7 @@
    "domain": "学籍"
   },
   {
-   "no": 48,
+   "no": 47,
    "code": "building",
    "name": "教学楼",
    "pk": [
@@ -1330,7 +1295,7 @@
    "domain": "教室与时间资源"
   },
   {
-   "no": 49,
+   "no": 48,
    "code": "room_type",
    "name": "教室类型",
    "pk": [
@@ -1345,7 +1310,7 @@
    "domain": "教室与时间资源"
   },
   {
-   "no": 50,
+   "no": 49,
    "code": "room",
    "name": "教室",
    "pk": [
@@ -1374,7 +1339,7 @@
    "domain": "教室与时间资源"
   },
   {
-   "no": 51,
+   "no": 50,
    "code": "title_change",
    "name": "职称变更",
    "pk": [
@@ -1395,7 +1360,7 @@
    "domain": "组织与人员"
   },
   {
-   "no": 52,
+   "no": 51,
    "code": "teaching_qualification",
    "name": "授课资格",
    "pk": [
@@ -1424,7 +1389,7 @@
    "domain": "组织与人员"
   },
   {
-   "no": 53,
+   "no": 52,
    "code": "review_batch",
    "name": "评价批次",
    "pk": [
@@ -1444,7 +1409,7 @@
    "domain": "评教"
   },
   {
-   "no": 54,
+   "no": 53,
    "code": "review_item",
    "name": "问卷指标",
    "pk": [
@@ -1464,7 +1429,7 @@
    "domain": "评教"
   },
   {
-   "no": 55,
+   "no": 54,
    "code": "review_result",
    "name": "评教结果",
    "pk": [
@@ -1501,7 +1466,7 @@
    "domain": "评教"
   },
   {
-   "no": 56,
+   "no": 55,
    "code": "thesis_topic",
    "name": "毕设课题",
    "pk": [
@@ -1537,7 +1502,7 @@
    "domain": "毕业设计"
   },
   {
-   "no": 57,
+   "no": 56,
    "code": "thesis_topic_apply",
    "name": "选题申请",
    "pk": [
@@ -1565,7 +1530,7 @@
    "domain": "毕业设计"
   },
   {
-   "no": 58,
+   "no": 57,
    "code": "thesis_project",
    "name": "毕设任务",
    "pk": [
@@ -1605,7 +1570,7 @@
    "domain": "毕业设计"
   },
   {
-   "no": 59,
+   "no": 58,
    "code": "thesis_stage_req",
    "name": "毕设阶段要求",
    "pk": [
@@ -1621,7 +1586,7 @@
    "domain": "毕业设计"
   },
   {
-   "no": 60,
+   "no": 59,
    "code": "thesis_material",
    "name": "毕设阶段提交",
    "pk": [
@@ -1658,7 +1623,7 @@
    "domain": "毕业设计"
   },
   {
-   "no": 61,
+   "no": 60,
    "code": "thesis_change",
    "name": "毕设变更申请",
    "pk": [
@@ -1690,7 +1655,7 @@
    "domain": "毕业设计"
   },
   {
-   "no": 62,
+   "no": 61,
    "code": "exam_assignment",
    "name": "应考分配",
    "pk": [
@@ -1732,7 +1697,7 @@
    "domain": "考试"
   },
   {
-   "no": 63,
+   "no": 62,
    "code": "class_session",
    "name": "上课安排",
    "pk": [
@@ -1769,7 +1734,7 @@
    "domain": "课程与选课"
   },
   {
-   "no": 64,
+   "no": 63,
    "code": "room_booking",
    "name": "教室借用单",
    "pk": [
@@ -1806,7 +1771,7 @@
    "domain": "教室与时间资源"
   },
   {
-   "no": 65,
+   "no": 64,
    "code": "class_major",
    "name": "教学班限选专业",
    "pk": [
@@ -2348,112 +2313,6 @@
     "nullable": true,
     "key": "",
     "note": "生成列：状态为已选取 1，否则取 NULL；与学号、课程号、学期码构成 UK（C18）"
-   }
-  ],
-  "timeslot_occupancy": [
-   {
-    "code": "resource_type",
-    "name": "资源类型",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "PK",
-    "note": "1 教室 / 2 教师 / 3 班级 / 4 考场 / 5 学生"
-   },
-   {
-    "code": "resource_id",
-    "name": "资源标识",
-    "type": "VARCHAR(60)",
-    "nullable": false,
-    "key": "PK",
-    "note": "教室取\"楼-教室号\"，其余取业务码"
-   },
-   {
-    "code": "term_code",
-    "name": "学年学期码",
-    "type": "VARCHAR(12)",
-    "nullable": false,
-    "key": "PK/FK",
-    "note": "`term`"
-   },
-   {
-    "code": "weekday",
-    "name": "星期",
-    "type": "TINYINT",
-    "nullable": false,
-    "key": "PK",
-    "note": "1–7"
-   },
-   {
-    "code": "start_period",
-    "name": "起始节",
-    "type": "TINYINT",
-    "nullable": false,
-    "key": "PK",
-    "note": "1–14"
-   },
-   {
-    "code": "end_period",
-    "name": "结束节",
-    "type": "TINYINT",
-    "nullable": false,
-    "key": "",
-    "note": "大于等于起始节"
-   },
-   {
-    "code": "start_week",
-    "name": "起始周",
-    "type": "TINYINT",
-    "nullable": false,
-    "key": "PK",
-    "note": "1–26，与结束周、单双周一起构成占用的生效区间"
-   },
-   {
-    "code": "end_week",
-    "name": "结束周",
-    "type": "TINYINT",
-    "nullable": false,
-    "key": "PK",
-    "note": "1–26"
-   },
-   {
-    "code": "week_parity",
-    "name": "单双周",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "PK",
-    "note": "0 全周 / 1 单周 / 2 双周"
-   },
-   {
-    "code": "source_type",
-    "name": "来源类型",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "",
-    "note": "1 排课 / 2 排考 / 3 借用 / 4 调课 / 5 停课"
-   },
-   {
-    "code": "source_doc_no",
-    "name": "来源单据号",
-    "type": "VARCHAR(30)",
-    "nullable": true,
-    "key": "",
-    "note": "排课取开课编号，借用取审批单号"
-   },
-   {
-    "code": "status",
-    "name": "状态",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "",
-    "note": "1 有效 / 0 已作废，只作废不删除"
-   },
-   {
-    "code": "session_no",
-    "name": "上课安排号",
-    "type": "INT",
-    "nullable": true,
-    "key": "FK",
-    "note": "按安排定位排课、调课和选课占用"
    }
   ],
   "approval": [
@@ -4089,40 +3948,39 @@
  },
  "indexes": [
   {
-   "source": "冲突复验（`sp_occupy`）",
-   "table": "timeslot_occupancy",
-   "cols": [
-    "resource_type",
-    "resource_id",
-    "term_code",
-    "weekday",
-    "start_period",
-    "status"
-   ],
-   "kind": "普通",
-   "reason": "加锁复验按这四列的字面顺序取等值、节次取范围，锁住同资源同星期的一小段，再在过程内判周次与节次区间相交；同区间是否有行另由主键定位（C15）"
-  },
-  {
-   "source": "学生课表（`v_class_schedule`）",
-   "table": "timeslot_occupancy",
-   "cols": [
-    "term_code",
-    "resource_type",
-    "resource_id",
-    "weekday"
-   ],
-   "kind": "普通",
-   "reason": "按学期与资源取整周网格，覆盖一次课表的全部行"
-  },
-  {
-   "source": "选课名单（`v_teacher_roster`）",
-   "table": "enrollment",
+   "source": "教学班排课与选课状态",
+   "table": "class_session",
    "cols": [
     "open_no",
     "status"
    ],
    "kind": "普通",
-   "reason": "按教学班取有效记录，退选行不进名单"
+   "reason": "按教学班取全部有效上课安排，课表视图与停课、调课都走这条路"
+  },
+  {
+   "source": "教室冲突复验与教室课表",
+   "table": "class_session",
+   "cols": [
+    "building_code",
+    "room_no",
+    "weekday",
+    "start_period",
+    "status"
+   ],
+   "kind": "普通",
+   "reason": "按教室与星期取节次范围的候选安排，覆盖有效课表行（C15）"
+  },
+  {
+   "source": "教师冲突复验与教师课表",
+   "table": "class_session",
+   "cols": [
+    "teacher_no",
+    "weekday",
+    "start_period",
+    "status"
+   ],
+   "kind": "普通",
+   "reason": "按教师与星期取候选安排，判断同一时段是否已有课（C15）"
   },
   {
    "source": "一人一课校验（`sp_enroll`）",
@@ -4134,7 +3992,72 @@
     "active_flag"
    ],
    "kind": "唯一",
-   "reason": "既做 C18 的约束，也做\"选课前查重\"的访问路径"
+   "reason": "由候选键生成唯一键，既做 C18 的约束，也做“选课前查重”的访问路径"
+  },
+  {
+   "source": "已发布考试与考表查询",
+   "table": "exam_schedule",
+   "cols": [
+    "term_code",
+    "status",
+    "exam_date"
+   ],
+   "kind": "普通",
+   "reason": "按学期取已发布考试，按日期给考表排序"
+  },
+  {
+   "source": "考场教室冲突复验",
+   "table": "exam_room",
+   "cols": [
+    "building_code",
+    "room_no",
+    "exam_no"
+   ],
+   "kind": "普通",
+   "reason": "按教室定位考场，关联考试安排判断时段冲突（C15）"
+  },
+  {
+   "source": "成绩项查重",
+   "table": "grading_item",
+   "cols": [
+    "open_no",
+    "item_code"
+   ],
+   "kind": "唯一",
+   "reason": "由候选键生成唯一键，一个教学班内成绩项编号唯一，兼作约束"
+  },
+  {
+   "source": "监考教师冲突复验",
+   "table": "exam_invigilator",
+   "cols": [
+    "teacher_no",
+    "exam_no"
+   ],
+   "kind": "普通",
+   "reason": "按教师定位监考，关联考试安排判断时段冲突（C15）"
+  },
+  {
+   "source": "教室借用冲突复验",
+   "table": "room_booking",
+   "cols": [
+    "building_code",
+    "room_no",
+    "term_code",
+    "weekday",
+    "start_period"
+   ],
+   "kind": "普通",
+   "reason": "按教室与星期取借用候选，关联审批状态判断是否生效（C15）"
+  },
+  {
+   "source": "选课名单（`v_teacher_roster`）",
+   "table": "enrollment",
+   "cols": [
+    "open_no",
+    "status"
+   ],
+   "kind": "普通",
+   "reason": "按教学班取有效记录，退选行不进名单"
   },
   {
    "source": "登分待办",
@@ -4156,16 +4079,6 @@
    ],
    "kind": "普通",
    "reason": "按岗位环节与状态取待办，按申请时间排序"
-  },
-  {
-   "source": "成绩项查重",
-   "table": "grading_item",
-   "cols": [
-    "open_no",
-    "item_code"
-   ],
-   "kind": "唯一",
-   "reason": "一个教学班内成绩项编号唯一，兼作约束"
   },
   {
    "source": "缓考待安排",
@@ -4207,16 +4120,6 @@
    ],
    "kind": "普通",
    "reason": "按审核结论取待审与退回的阶段提交，按提交时间排序"
-  },
-  {
-   "source": "资源占用统计",
-   "table": "timeslot_occupancy",
-   "cols": [
-    "term_code",
-    "source_type"
-   ],
-   "kind": "普通",
-   "reason": "教室使用统计按来源类型分组，走覆盖索引"
   },
   {
    "source": "审计检索",

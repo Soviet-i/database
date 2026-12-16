@@ -17,21 +17,20 @@ VALUES ('EXTEST01', 'OP2520002'), ('EXTEST02', 'OP2520003');
 
 CALL t_case('KS-01', '考试', 'C16', '考试-安排考试',
     '给某学期的一门课程安排考试',
-    '考场与监考写入，考试状态转为已发布，教室、监考教师各一条及 8 位学生占用');
+    '考场与监考写入，考试状态转为已发布，教室、监考教师各一条及 8 位学生应考分配');
 CALL sp_exam_arrange('EXTEST01', '1', 'B', '201', 'T006', 3, 4);
 CALL p_assert_eq('KS-01',
     (SELECT CONCAT(
         (SELECT status FROM exam_schedule WHERE exam_no = 'EXTEST01'), '/',
         (SELECT COUNT(*) FROM exam_room WHERE exam_no = 'EXTEST01'), '/',
         (SELECT COUNT(*) FROM exam_invigilator WHERE exam_no = 'EXTEST01'), '/',
-        (SELECT COUNT(*) FROM timeslot_occupancy
-          WHERE source_doc_no = 'EXTEST01' AND status = '1'))),
-    '2/1/1/10', '一场一室、一名监考、八名学生');
+        (SELECT COUNT(*) FROM exam_assignment WHERE exam_no = 'EXTEST01'))),
+    '2/1/1/8', '一场一室、一名监考、八名学生');
 
 CALL t_case('KS-02', '考试', 'C15', '考试-安排考试',
     '同一时段把另一场考试排进已被占用的教室',
     '被拒绝，考场时间冲突');
-CALL p_assert_error('KS-02', 1644, 'SP_OCCUPY',
+CALL p_assert_error('KS-02', 1644, 'SP_EXAM',
     'CALL sp_exam_arrange(''EXTEST02'', ''1'', ''B'', ''201'', ''T002'', 3, 4)',
     'B201 在同一日期同一节次已被 EXTEST01 占用');
 
@@ -39,7 +38,7 @@ CALL t_case('KS-03', '考试', 'C15', '考试-安排考试',
     '考场空闲但监考教师在同一时段已有监考',
     '被拒绝，监考教师冲突');
 SAVEPOINT sp_exam_teacher;
-CALL p_assert_error('KS-03', 1644, 'SP_OCCUPY',
+CALL p_assert_error('KS-03', 1644, 'SP_EXAM',
     'CALL sp_exam_arrange(''EXTEST02'', ''1'', ''A'', ''103'', ''T006'', 3, 4)',
     '周海涛同一时段已在 B201 监考');
 ROLLBACK TO SAVEPOINT sp_exam_teacher;
@@ -53,18 +52,18 @@ CALL p_assert_error('KS-04', 1644, '容量不足',
 
 CALL t_case('KS-05', '考试', '', '考试-排考事务失败',
     '排考在第二步失败时整笔回滚',
-    '考场占用不落库，考试仍是草稿状态');
+    '应考分配与考场不落库，考试仍是草稿状态');
 SAVEPOINT sp_exam_fail;
 CALL p_try('CALL sp_exam_arrange(''EXTEST02'', ''1'', ''A'', ''103'', ''T006'', 3, 4)', @ks05a);
 ROLLBACK TO SAVEPOINT sp_exam_fail;
 CALL p_assert_eq('KS-05',
     CONCAT(@ks05a, '/',
            (SELECT CONCAT(
-               (SELECT COUNT(*) FROM timeslot_occupancy
-                 WHERE source_doc_no = 'EXTEST02' AND status = '1'), '/',
+               (SELECT COUNT(*) FROM exam_assignment
+                 WHERE exam_no = 'EXTEST02'), '/',
                (SELECT COUNT(*) FROM exam_room WHERE exam_no = 'EXTEST02'), '/',
                (SELECT status FROM exam_schedule WHERE exam_no = 'EXTEST02')))),
-    '1/0/0/1', '监考教师冲突导致排考失败，回滚后无占用与考场残留，考试仍为草稿');
+    '1/0/0/1', '监考教师冲突导致排考失败，回滚后无应考分配与考场残留，考试仍为草稿');
 
 -- ---------------------------------------------------------------- 考表与名单
 CALL t_case('KS-06', '考试', '', '考试-学生考表',
@@ -275,23 +274,25 @@ CALL p_assert_error('BS-06', 1644, '已审阶段提交',
 -- ---------------------------------------------------------------- 教室
 CALL t_case('JS-01', '教室', 'C15', '教室-借用',
     '借用一间教室举办讲座',
-    '借用写入一条占用，来源类型为借用；同一时段再借被拒绝');
+    '借用写入一条待审申请，终审通过后进入教室安排；同一时段再借被拒绝');
 CALL sp_apply_booking('T001','2026-2027-1','A','103',80,5,5,6,16,16,'0','讲座',@booking);
 CALL sp_approve(@booking,'A001','1','同意');
-SET @held=(SELECT COUNT(*) FROM timeslot_occupancy WHERE source_doc_no=@booking);
+SET @held=(SELECT COUNT(*) FROM v_room_schedule
+           WHERE term_code='2026-2027-1' AND room_id='A-103' AND weekday=5
+             AND start_period=5 AND source_type='3' AND source_doc_no=@booking);
 CALL sp_approve(@booking,'A002','1','同意');
 CALL p_assert_eq('JS-01',
     (SELECT CONCAT(@held,'/',COUNT(*), '/', MAX(source_type))
-       FROM timeslot_occupancy
-      WHERE resource_type = '1' AND resource_id = 'A-103' AND status = '1'
-        AND term_code = '2026-2027-1' AND weekday = 5 AND start_period = 5),
-    '0/1/3', '初审前后无占用，终审按原申请占用');
+       FROM v_room_schedule
+      WHERE term_code='2026-2027-1' AND room_id='A-103' AND weekday=5
+        AND start_period=5 AND source_doc_no=@booking),
+    '0/1/3', '初审前后教室安排无记录，终审通过后按原申请生效');
 
 CALL t_case('JS-02', '教室', 'C15', '教室-借用',
     '同一教室同一时段重复借用',
-    '被拒绝，时间资源冲突');
-CALL p_assert_error('JS-02', 1644, 'SP_OCCUPY',
-    'CALL sp_occupy(''1'', ''A-103'', ''2026-2027-1'', 5, 5, 6, 16, 16, ''0'', ''3'', ''AP202601000001'', ''A'')',
+    '被拒绝，借用预检发现时间冲突');
+CALL p_assert_error('JS-02', 1644, 'SP_PRECHECK',
+    'CALL sp_apply_booking(''T002'',''2026-2027-1'',''A'',''103'',80,5,5,6,16,16,''0'',''重复借用'',@booking2)',
     '该时段已被借用占用');
 
 CALL t_case('JS-03', '教室', '', '教室-空闲查询',

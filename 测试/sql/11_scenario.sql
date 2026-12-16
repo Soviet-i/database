@@ -98,46 +98,6 @@ INSERT INTO class_session (session_no, open_no, teacher_no, building_code, room_
   (11, 'OP2610003', 'T005', 'B', '201', 4, 1, 2, 1, 16, '0', '1'),
   (12, 'OP2610004', 'T005', 'B', '202', 3, 3, 4, 1, 16, '0', '1');
 
--- timeslot_occupancy: 37 行
-INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, end_period, start_week, end_week, week_parity, source_type, source_doc_no, status) VALUES
-  ('1', 'A-101', '2025-2026-1', 1, 1, 2, 1, 16, '0', '1', 'OP2510001', '1'),
-  ('2', 'T002', '2025-2026-1', 1, 1, 2, 1, 16, '0', '1', 'OP2510001', '1'),
-  ('3', 'K2301', '2025-2026-1', 1, 1, 2, 1, 16, '0', '1', 'OP2510001', '1'),
-  ('1', 'A-102', '2025-2026-1', 2, 3, 4, 1, 16, '0', '1', 'OP2510002', '1'),
-  ('2', 'T003', '2025-2026-1', 2, 3, 4, 1, 16, '0', '1', 'OP2510002', '1'),
-  ('3', 'K2301', '2025-2026-1', 2, 3, 4, 1, 16, '0', '1', 'OP2510002', '1'),
-  ('1', 'B-201', '2025-2026-1', 4, 5, 6, 1, 16, '0', '1', 'OP2510003', '1'),
-  ('2', 'T002', '2025-2026-1', 4, 5, 6, 1, 16, '0', '1', 'OP2510003', '1'),
-  ('3', 'K2301', '2025-2026-1', 4, 5, 6, 1, 16, '0', '1', 'OP2510003', '1'),
-  ('1', 'A-103', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('2', 'T005', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('3', 'K2301', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('3', 'K2302', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('1', 'A-101', '2025-2026-2', 1, 3, 4, 1, 16, '0', '1', 'OP2520001', '1'),
-  ('2', 'T004', '2025-2026-2', 1, 3, 4, 1, 16, '0', '1', 'OP2520001', '1'),
-  ('3', 'K2301', '2025-2026-2', 1, 3, 4, 1, 16, '0', '1', 'OP2520001', '1'),
-  ('1', 'B-202', '2025-2026-2', 5, 1, 2, 1, 16, '0', '1', 'OP2520002', '1'),
-  ('2', 'T006', '2025-2026-2', 5, 1, 2, 1, 16, '0', '1', 'OP2520002', '1'),
-  ('3', 'K2301', '2025-2026-2', 5, 1, 2, 1, 16, '0', '1', 'OP2520002', '1'),
-  ('1', 'A-102', '2025-2026-2', 2, 1, 2, 1, 16, '0', '1', 'OP2520003', '1'),
-  ('2', 'T002', '2025-2026-2', 2, 1, 2, 1, 16, '0', '1', 'OP2520003', '1'),
-  ('3', 'K2301', '2025-2026-2', 2, 1, 2, 1, 16, '0', '1', 'OP2520003', '1'),
-  ('1', 'A-103', '2025-2026-2', 4, 1, 2, 1, 16, '0', '1', 'OP2520004', '1'),
-  ('2', 'T005', '2025-2026-2', 4, 1, 2, 1, 16, '0', '1', 'OP2520004', '1'),
-  ('3', 'K2301', '2025-2026-2', 4, 1, 2, 1, 16, '0', '1', 'OP2520004', '1'),
-  ('1', 'A-101', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610001', '1'),
-  ('2', 'T006', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610001', '1'),
-  ('3', 'K2301', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610001', '1'),
-  ('1', 'A-102', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610002', '1'),
-  ('2', 'T001', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610002', '1'),
-  ('3', 'K2401', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610002', '1'),
-  ('1', 'B-201', '2026-2027-1', 4, 1, 2, 1, 16, '0', '1', 'OP2610003', '1'),
-  ('2', 'T005', '2026-2027-1', 4, 1, 2, 1, 16, '0', '1', 'OP2610003', '1'),
-  ('3', 'K2301', '2026-2027-1', 4, 1, 2, 1, 16, '0', '1', 'OP2610003', '1'),
-  ('1', 'B-202', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610004', '1'),
-  ('2', 'T005', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610004', '1'),
-  ('3', 'K2302', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610004', '1');
-
 -- grading_scheme: 15 行
 INSERT INTO grading_scheme (open_no, status, weight_precision, rounding_rule, pass_threshold, gpa_rule_no, gpa_ver_no) VALUES
   ('OP2510001', '2', 10000, '1', 60.0, 'G01', 1),
@@ -400,15 +360,8 @@ INSERT INTO grade_item_score (grade_record_no, item_no, score, entry_mode) VALUE
 -- OP2520004 有一位学生缺期末明细，用于缺项禁止提交测试（C17）
 UPDATE grade_item_score gis JOIN grade_record gr ON gr.grade_record_no = gis.grade_record_no JOIN enrollment e ON e.enroll_no = gr.enroll_no JOIN grading_item gi   ON gi.item_no = gis.item_no AND gi.item_code = 'EXAM' SET gis.score = NULL WHERE e.open_no = 'OP2520004' AND e.student_no = 'S2023008';
 
--- 学生时间片占用按实际教室课次复制占用（与 sp_enroll 口径一致）
-INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, end_period, start_week, end_week, week_parity, source_type, source_doc_no, status) SELECT DISTINCT '5', e.student_no, o.term_code, o.weekday, o.start_period, o.end_period, o.start_week, o.end_week, o.week_parity, '1', e.open_no, '1' FROM enrollment e JOIN timeslot_occupancy o   ON o.source_doc_no = e.open_no AND o.resource_type = '1' AND o.status = '1' WHERE e.status = '1' AND NOT EXISTS (SELECT 1 FROM timeslot_occupancy x   WHERE x.resource_type = '5' AND x.resource_id = e.student_no     AND x.term_code = o.term_code AND x.weekday = o.weekday     AND x.start_period = o.start_period);
-
 -- 已选人数与实际修读记录对齐
 UPDATE teaching_class tc SET selected_count = (SELECT COUNT(*) FROM enrollment e WHERE e.open_no = tc.open_no AND e.status = '1');
-
-
-UPDATE timeslot_occupancy o JOIN class_session s ON s.open_no=o.source_doc_no
-SET o.session_no=s.session_no WHERE o.source_type='1';
 
 -- exam_schedule: 3 行
 INSERT INTO exam_schedule (exam_no, name, type, term_code, exam_stage, exam_date, start_period, end_period, status, revision, prev_exam_no, cancel_reason) VALUES
@@ -473,27 +426,6 @@ INSERT INTO exam_assignment (exam_no,enroll_no,room_seq_no,alloc_time)
 SELECT ec.exam_no,e.enroll_no,r.room_seq_no,r.alloc_time FROM exam_class ec
 JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN exam_room r ON r.exam_no=ec.exam_no;
-
-INSERT INTO timeslot_occupancy
-    (resource_type, resource_id, term_code, weekday, start_period, end_period,
-     start_week, end_week, week_parity, source_type, source_doc_no, status)
-WITH resources AS (
-    SELECT exam_no, '1' AS kind, CONCAT(building_code, '-', room_no) AS id FROM exam_room
-    UNION ALL
-    SELECT exam_no, '2', teacher_no FROM exam_invigilator
-    UNION ALL
-    SELECT DISTINCT ec.exam_no, '5', e.student_no
-    FROM exam_class ec JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
-    WHERE NOT EXISTS (
-        SELECT 1 FROM exam_deferral d JOIN approval a ON a.approval_no=d.approval_no
-        WHERE d.enroll_no=e.enroll_no AND d.exam_no=ec.exam_no AND a.status='3'
-    )
-)
-SELECT r.kind, r.id, x.term_code, WEEKDAY(x.exam_date)+1, x.start_period, x.end_period,
-       1 + DATEDIFF(x.exam_date, t.start_date) DIV 7, 1 + DATEDIFF(x.exam_date, t.start_date) DIV 7,
-       '0', '2', x.exam_no, '1'
-FROM resources r JOIN exam_schedule x USING (exam_no) JOIN term t USING (term_code)
-WHERE x.status='2';
 
 -- status_change: 1 行
 INSERT INTO status_change (change_no, student_no, type_code, apply_time, effect_term, old_snapshot, new_value, reason, effect_status, effect_time, effect_operator, approval_no) VALUES

@@ -24,14 +24,14 @@ CALL p_assert_error('FH-04',1644,'授课资格',
 ROLLBACK TO schedule;
 
 CALL t_case('FH-05','审计回归','C15','课程-排课冲突','单周第 1～3 周和第 2 周','同教室同节次，两条均有效');
-CALL sp_occupy('1','A-103','2026-2027-1',7,1,2,1,3,'1','3','TEST-ODD','A');
+CALL sp_schedule_class('OP2610005','A','103',7,1,2,1,3,'1','T003');
 CALL sp_precheck_slot('1','A-103','2026-2027-1',7,1,2,2,2,'0');
-CALL sp_occupy('1','A-103','2026-2027-1',7,1,2,2,2,'0','3','TEST-EVEN','A');
-CALL p_assert_eq('FH-05',(SELECT COUNT(*) FROM timeslot_occupancy WHERE source_doc_no IN ('TEST-ODD','TEST-EVEN')
-    AND status='1'),2,'没有共同上课周，预检和登记均放行');
+CALL sp_schedule_class('OP2610005','A','103',7,1,2,2,2,'0','T003');
+CALL p_assert_eq('FH-05',(SELECT COUNT(*) FROM class_session
+    WHERE open_no='OP2610005' AND status='1' AND weekday=7 AND start_period=1),2,'没有共同上课周，预检和排课均放行');
 CALL t_case('FH-06','审计回归','C15','','校历范围','拒绝本学期未定义的周次和节次');
 CALL p_assert_error('FH-06',1644,'SP_PERIOD',
-    'CALL sp_occupy(''1'',''A-103'',''2026-2027-1'',7,14,14,26,26,''0'',''3'',''TEST-OUT'',''A'')','第 26 周第 14 节超出校历');
+    'CALL sp_precheck_slot(''1'',''A-103'',''2026-2027-1'',7,14,14,26,26,''0'')','第 26 周第 14 节超出校历');
 CALL t_case('FH-07','审计回归','C11','课程-学生选课','误传往期窗口','拒绝跨学期选课');
 CALL p_assert_error('FH-07',1644,'窗口','CALL sp_enroll(''S2024002'',''OP2610004'',1,@en)','往期阶段已关闭');
 SAVEPOINT withdrawal;
@@ -41,7 +41,6 @@ CALL p_assert_error('FH-08',1644,'退选窗口','CALL sp_withdraw(70)','精确�
 ROLLBACK TO withdrawal;
 SAVEPOINT public_course;
 DELETE FROM class_group WHERE open_no='OP2610004';
-UPDATE timeslot_occupancy SET status='0' WHERE resource_type='3' AND source_doc_no='OP2610004';
 CALL t_case('FH-09','审计回归','C15','课程-学生选课','无行政班的选修课与个人课表冲突','按真实课次拒绝');
 CALL p_assert_error('FH-09',1644,'时间冲突','CALL sp_enroll(''S2023001'',''OP2610004'',3,@en)','周三第 3、4 节冲突');
 ROLLBACK TO public_course;
@@ -58,14 +57,14 @@ VALUES ('FH-E1','甲','1','2025-2026-2','3','2026-06-26',3,4,'1',1),
 INSERT INTO exam_class (exam_no,open_no) VALUES ('FH-E1','OP2520002'),('FH-E2','OP2520003');
 CALL sp_exam_arrange('FH-E1','1','B','201','T006',3,4);
 CALL t_case('FH-12','审计回归','C15','考试-安排考试','考生相同，监考及教室各异','拒绝学生撞考');
-CALL p_assert_error('FH-12',1644,'SP_OCCUPY',
+CALL p_assert_error('FH-12',1644,'SP_EXAM',
     'CALL sp_exam_arrange(''FH-E2'',''1'',''A'',''103'',''T002'',3,4)','相同 8 人不能同时参加两场考试');
 CALL t_case('FH-13','审计回归','C16','考试-安排考试','对已发布考试重复分配整场人数','重复发布被拒');
 CALL p_assert_error('FH-13',1644,'已发布考试',
     'CALL sp_exam_arrange(''FH-E1'',''2'',''B'',''202'',''T005'',3,4)','禁止重复分配');
 CALL t_case('FH-14','审计回归','C15','考试-安排考试','发布参数与考表节次不同','拒绝错节');
 CALL p_assert_error('FH-14',1644,'节次与考试安排',
-    'CALL sp_exam_arrange(''FH-E2'',''1'',''A'',''103'',''T002'',5,6)','场次与实际占用同源');
+    'CALL sp_exam_arrange(''FH-E2'',''1'',''A'',''103'',''T002'',5,6)','场次与考试安排同源');
 CALL t_case('FH-15','审计回归','C15','考试-学生考表','当前个人考表','排除本人已获缓考和撤销场次');
 SET @app_role='student',@app_login_no='S2023002';
 SET @before_cancel=(SELECT GROUP_CONCAT(exam_no) FROM v_exam_roster WHERE term_code='2025-2026-1');
@@ -205,13 +204,13 @@ INSERT INTO exam_deferral(deferral_no,reason,material_ref,apply_date,enroll_no,e
 VALUES ('FH-DF','因病','test.pdf',CURDATE(),1,'EX20260101','FH-DEFER');
 CALL sp_approve('FH-DEFER','A001','1','同意');
 CALL sp_approve('FH-DEFER','A002','1','同意');
-CALL t_case('FH-32','审计回归','C26','考试-缓考名单','缓考终审只释放本人占用','本人释放，其他 6 位学生及 3 项考务资源仍有效');
+CALL t_case('FH-32','审计回归','C26','考试-缓考名单','缓考终审后本人退出当前应考名单','本人不在当前应考名单，其他 6 位学生及 3 项考务资源仍有效');
 CALL p_assert_eq('FH-32',(SELECT CONCAT(
-    SUM(resource_id='S2023001' AND status='1'),'/',
-    SUM(resource_type='5' AND status='1'),'/',
-    SUM(resource_type IN ('1','2') AND status='1'))
-    FROM timeslot_occupancy WHERE source_doc_no='EX20260101'),
-    '0/6/3','缓考释放范围');
+    (SELECT COUNT(*) FROM v_current_assignment WHERE exam_no='EX20260101' AND student_no='S2023001'),'/',
+    (SELECT COUNT(*) FROM v_current_assignment WHERE exam_no='EX20260101'),'/',
+    (SELECT (SELECT COUNT(*) FROM exam_room WHERE exam_no='EX20260101')
+          + (SELECT COUNT(*) FROM exam_invigilator WHERE exam_no='EX20260101')))),
+    '0/6/3','缓考对当前应考名单与考务资源的影响');
 ROLLBACK TO defer_exam;
 SET timestamp=UNIX_TIMESTAMP('2026-12-15 12:00:00');
 

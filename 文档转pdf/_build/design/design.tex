@@ -150,7 +150,7 @@
 \bottomrule\noalign{}
 \endlastfoot
 共享对象只定义一次 & 被两个以上域使用的结构只在所属域定义一次，其余位置只引用表名与外键 & 五类公共对象各只实现一次，见 4.1～4.5 \\
-结论只追加 & 已生效的结论要改，就新增一行表达更正，不改写旧行 & 改分申请、异动单、审批记录与操作日志只追加；时间片占用只作废不删除 \\
+结论只追加 & 已生效的结论要改，就新增一行表达更正，不改写旧行 & 改分申请、异动单、审批记录与操作日志只追加；上课安排与选课记录以状态停用而不删除 \\
 约束就近落地 & 能由主键、唯一、外键、检查约束挡住的不写触发器；跨行判断收进存储过程，只留一个写入口 & 29 条约束按四类手段分配，见 6.1.4 \\
 派生值不进表 & 能算出来的值不落库，只保留并发判定必须一次完成的计数 & 剩余名额、绩点、学分完成度都由查询推导；已选人数落库，见 6.1.3 \\
 写走过程、读走视图 & 业务账号不直接写基表，按角色裁剪的读模型用视图实现 & 受控写入口由过程与触发器实现，全库 28 个过程，见 6.3 \\
@@ -227,7 +227,7 @@
 
 三类访问各有固定通道。\textbf{写}只经存储过程：凡涉及跨表一致或并发判定的写入都没有第二条路径，过程内部完成校验、加锁与写入，失败整笔回滚。\textbf{读}分两种：面向单个角色的列表与详情走视图，视图内已按数据范围裁剪；跨域的统计与报表走只读从库的物化结果或汇总视图，并标注统计时点。
 
-\textbf{运维与批处理}使用独立账号，只允许在建表、归档、备份窗口内使用。受控表指参与跨表一致或并发判定的核心表（修读、成绩、审批、占用、日志等），业务账号的表级权限只授予视图与过程，这些表不授予任何直接读写权限，这一条是 6.3 授权模型的基础，也是''审批痕迹不可改删''能够成立的前提。
+\textbf{运维与批处理}使用独立账号，只允许在建表、归档、备份窗口内使用。受控表指参与跨表一致或并发判定的核心表（修读、成绩、审批、安排、日志等），业务账号的表级权限只授予视图与过程，这些表不授予任何直接读写权限，这一条是 6.3 授权模型的基础，也是''审批痕迹不可改删''能够成立的前提。
 
 读取路径的选择还有一条实用判据：一次查询若需要三张以上表连接且被高频调用，就固化为视图；若只被一两个页面使用，则保留为服务层的内联查询，不建视图，避免视图数量失控。
 
@@ -241,15 +241,17 @@
 
 鉴权的实现位置在业务服务层的入口与存储过程的入口两处。服务层负责''这个角色的这次请求是否允许发起''，并把角色、登录号与数据范围声明为会话身份；读侧的行范围由视图按这个身份裁剪，写侧的过程按业务前置条件校验。两层用同一个会话身份，过程内按会话身份认人，不按数据库登录账号认人。库内不做身份自证：声明由服务层给出，业务账号不直接对外，因此可信度由服务层保证。角色由人员表直接判定，不查授权关系；身份快照以统一身份认证为准，与本库不一致时以门户为准并记入操作日志。
 
-\section*{4.2　时间片占用与冲突校验}
+\section*{4.2　时间资源与冲突校验}
 
-排课、排考、教室借用、调课、选课五处争抢的是同一份时间资源，因此只建一张 \texttt{timeslot\_\allowbreak{}occupancy}，用资源类型区分教室、教师、班级、考场、学生，用来源类型区分排课、排考、借用、调课、停课。一条占用记录表达''某资源在某学期的某些周、星期几、第几节到第几节被占住''，冲突判定是对这张表做区间相交：同学期、同资源、周次区间相交、单双周相容、星期相同、节次区间相交，六条同时成立即为冲突（C15）。
+排课、排考、教室借用、调课、选课五处争抢同一份时间资源。每类时间直接记录在产生它的业务事实上：上课时间在 \texttt{class\_\allowbreak{}session} 上记教师、教室、星期、节次、起止周、单双周与状态；考试时间在 \texttt{exam\_\allowbreak{}schedule}，考场与监考分别落在 \texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}invigilator}，考生由 \texttt{exam\_\allowbreak{}assignment} 定位；借用时段落在 \texttt{room\_\allowbreak{}booking}；学生与课次的关系经 \texttt{enrollment} 连接。查某位教师、某个班级、某位学生或某间教室的安排，都是沿这些表之间的关系连接得到，每类资源的时间只在其来源表里保存一次。
 
-校验分两个时点，这是全册反复引用的口径：\textbf{预检}发生在申请提交时，只回答''当前能否提交''，不写占用、不加锁；\textbf{复验}发生在真正写占用前，重新判定一次并加锁，因为从申请到生效之间资源可能已被别人占住。预检单独有一个只判不写的过程；复验不另设入口，统一落在写占用那一步的加锁判定里，排课、排考、选课、调课审批与借用终审都在写占用前经过它。退选、撤销借用、停课只做作废，不判冲突。教室借用的预检与复验都以借用单上记的教室、人数与时段为输入，不从调用参数另取：申请时存下的是事实，审批期间这张单不占坑，终审拿单上的事实去比当前占用与当前容量。
+有效性由各来源自己的状态决定：上课安排以 \texttt{status=\allowbreak{}\textquotesingle{}1\textquotesingle{}} 为有效，调课或停课把被替换的原记录置为 \texttt{\textquotesingle{}0\textquotesingle{}} 并保留历史；选课记录以 \texttt{status=\allowbreak{}\textquotesingle{}1\textquotesingle{}} 为有效，退选改成 \texttt{\textquotesingle{}2\textquotesingle{}} 后学生课表自然不再显示，不另设作废记录；教室借用只在审批单 \texttt{status=\allowbreak{}\textquotesingle{}3\textquotesingle{}} 时生效；考试只在安排 \texttt{status=\allowbreak{}\textquotesingle{}2\textquotesingle{}} 时计入时间安排，获准缓考的学生经 \texttt{exam\_\allowbreak{}deferral} 与审批单排除，不计入原场次的考生冲突。
 
-占用只作废不删除。退选、撤销借用、调课都把原占用置为已作废并记来源单据号，``退选''与''从未选过''因此可区分。主键由资源、学期、星期、起始节、起始周、结束周与单双周组成，因此\textbf{一条主键唯一确定一段资源占用的周次区间}：同一资源同一周次区间只留一行有效占用，重复登记同一区间时命中已作废的旧行就复用、命中有效行就拒绝；周次区间相交但不相同的两次登记各有各的主键，靠写前的加锁复验判定，主键不替区间判定兜底。节次区间不参与主键：同一格位上节次不同但周次与周型相同的两次登记仍会撞主键，因此节次相交与否一律由复验判。这样排法才放得下真实课表------``1 到 16 周的课''与''第 18 周的考试''占同一间教室同一个起始节是允许的，而作废过的区间可以再登记。
+冲突判定统一收在 \texttt{sp\_\allowbreak{}check\_\allowbreak{}slot\_\allowbreak{}conflict}：按传入的非空资源分别查上课安排、已发布考试和已通过借用，候选记录在同学期、同星期、节次区间相交、周次区间相交且单双周相容时即冲突（C15）。教室同时查三类来源，教师查上课与监考，班级经 \texttt{class\_\allowbreak{}group} 查上课，学生查有效修读对应的上课安排以及未获准缓考的应考分配。来源表之间没有一张公共时间表，因此每类来源都按自己的业务键建索引，视图再把它们合并成课表：\texttt{v\_\allowbreak{}room\_\allowbreak{}schedule} 合并上课、考试与借用，\texttt{v\_\allowbreak{}class\_\allowbreak{}schedule}、\texttt{v\_\allowbreak{}teacher\_\allowbreak{}schedule}、\texttt{v\_\allowbreak{}student\_\allowbreak{}schedule} 沿教学班、合班、授课与修读关系还原课表。
 
-课次由 \texttt{class\_\allowbreak{}session} 承担，占用表只记当前状态、不记完整时间线。排课按每一段授课落一条上课安排，写明星期、节次、起止周、单双周、授课教师与教室；调课单指向原安排号，只写调整哪几周、要调到什么时段、哪间教室、哪位教师，终审通过后只替换指定周段------其余周次与其余安排照旧，所以''第 8 周临时换课、第 1 至 7 周和第 9 至 16 周仍按原安排上课''在结构上成立。调课时还要把该教学班已选学生的时间占用一并搬到新时段，否则学生的旧时段保护会消失、新时段没有登记。
+校验分两个时点，这是全册反复引用的口径：\textbf{预检}发生在申请提交时，只回答''当前能否提交''，不写数据、不加锁；\textbf{复验}发生在真正写入或审批生效前，重新判定一次并加锁，因为从申请到生效之间资源可能已被别人占住。预检由只读过程 \texttt{sp\_\allowbreak{}precheck\_\allowbreak{}slot} 承担；复验统一落在排课、调课、排考、选课与借用终审的写入过程里，先锁业务根，再按教室、教师、班级、学生的确定顺序锁住共享主数据行，冲突查询对候选记录加共享锁，全部通过后才插入或更新。退选、停课与撤销不判冲突；借用终审拿借用单上记的教室、人数与时段复验，不从调用参数另取。
+
+课次由 \texttt{class\_\allowbreak{}session} 承担，排课按每一段授课落一条安排；调课单指向原安排号，只写调整哪几周、要调到什么时段、哪间教室、哪位教师，终审通过后只替换指定周段------其余周次与其余安排照旧，所以''第 8 周临时换课、第 1 至 7 周和第 9 至 16 周仍按原安排上课''在结构上成立。学生的课表由修读与上课安排的关联派生，调课时改的是课次本身，不需要另行为每名学生维护时间副本。
 
 \section*{4.3　名额占用与释放}
 
@@ -267,7 +269,7 @@
 
 留痕落在操作日志上，记''谁在何时对什么对象做了什么''，粒度是业务事件：新增、修改、删除、导出、审批；登录由统一身份认证方记录，本库只接受它的结果，不重复记一遍。字段级的前后值由业务单自己承担------改分申请存原成绩与新成绩，学籍异动单存原值快照与目标值，职称变更按生效日期追加一条新职称。日志只追加，对被审对象是弱引用（对象类型加对象标识），不建外键，因为被审对象可能是任意一张表，建强引用会让日志表变成全库的汇聚点。
 
-写入方收在一处：受控写入口在提交前各写一条日志，选课、退选、占用登记与作废、整班提交、发布、改分申请、审批推进、毕业核算都留痕，操作人取业务参数里的当事人或会话身份；维护类单表由服务层直接写，导出与批量查询也由服务层调同一个写日志的过程补记，日志编号与业务事务同生共死，业务回滚则日志一并回滚。
+写入方收在一处：受控写入口在提交前各写一条日志，选课、退选、排课与调课、整班提交、发布、改分申请、审批推进、毕业核算都留痕，操作人取业务参数里的当事人或会话身份；维护类单表由服务层直接写，导出与批量查询也由服务层调同一个写日志的过程补记，日志编号与业务事务同生共死，业务回滚则日志一并回滚。
 
 日志本身要脱敏：不写证件号明文、不写分数明文；评教结果以选课记录与教师工号为复合主键，一条修读对一位教师只留一行，提交整次成功或整次撤销（C22）。导出行为一律记日志，因为导出是最容易把批量数据带出系统的动作。
 
@@ -275,7 +277,7 @@
 
 { % do not increment counter
 \begingroup\small
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.281\linewidth}>{\raggedright\arraybackslash}p{0.401\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.137\linewidth}>{\raggedright\arraybackslash}p{0.336\linewidth}>{\raggedright\arraybackslash}p{0.336\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}@{}}
 \multicolumn{4}{@{}l@{}}{\sffamily\bfseries 表 4-1　五类公共对象的复用关系}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -305,7 +307,7 @@
 \bottomrule\noalign{}
 \endlastfoot
 身份与角色 & 学生、教师、教务管理员三张人员表 & M1～M8 全部模块的入口 & C01、C02 \\
-时间片占用 & 节次基准、时间片占用 & M1 排课与调课、M2 排考、M5 借用、M1 选课 & C15 \\
+时间资源与冲突校验 & 节次基准、上课安排、考试安排与考场分配、教室借用单 & M1 排课与调课、M2 排考、M5 借用、M1 选课 & C15 \\
 名额占用与释放 & 教学班（已选人数与容量） & M1 选课与退选 & C16、C18 \\
 两级审批 & 审批单、审批记录 & M1 调课与免听、M2 缓考、M3 成绩审核、改分与查卷、M4 异动、M5 借用、M8 变更 & C12、C20 \\
 审计与日志 & 操作日志 & 全部模块 & C22 \\
@@ -323,7 +325,7 @@
 
 { % do not increment counter
 \begingroup\footnotesize
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.114\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.250\linewidth}>{\raggedright\arraybackslash}p{0.174\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.130\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.240\linewidth}>{\raggedright\arraybackslash}p{0.168\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}@{}}
 \multicolumn{6}{@{}l@{}}{\sffamily\bfseries 表 5-1　模块与用例对照}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
@@ -369,7 +371,7 @@ M6 & 教师模块 & 教师管理 & UC-06-01～06-03 & 业务服务层 & 较高 \
 M7 & 评教模块 & 评教管理 & UC-07-01～07-04 & 业务服务层 & 中 \\
 M8 & 毕业设计模块 & 毕业设计管理 & UC-08-01～08-07 & 业务服务层 & 中 \\
 S1 & 身份与鉴权 & 公共支撑 & UC-00-01，全部模块的入口 & 服务层调用，数据访问层实现 & 高 \\
-S2 & 时间片占用 & 公共支撑 & UC-00-02，M1 排课与调课、M2 排考、M5 借用 & 服务层调用，数据访问层实现 & 高 \\
+S2 & 时间资源与冲突校验 & 公共支撑 & UC-00-02，M1 排课与调课、M2 排考、M5 借用 & 服务层调用，数据访问层实现 & 高 \\
 S3 & 名额占用与释放 & 公共支撑 & UC-00-03、UC-00-04，M1 选课与退选 & 服务层调用，数据访问层实现 & 高 \\
 S4 & 两级审批 & 公共支撑 & UC-00-05，十类审批覆盖 M1～M5、M8 & 服务层调用，数据访问层实现 & 高 \\
 S5 & 审计与日志 & 公共支撑 & 全部模块的写操作与导出 & 服务层调用，数据访问层实现 & 高 \\
@@ -390,7 +392,7 @@ S5 & 审计与日志 & 公共支撑 & 全部模块的写操作与导出 & 服务
 \textbf{图 5-1　系统功能模块结构图}：顶框为''高校教务管理系统''，向下分出 8 个业务模块（M1～M8）与一个公共支撑组。业务模块之下只列本模块的核心功能项，与表 5-1 的用例一一对应，图上取用例简称；公共支撑组用一个虚线框圈住 S1～S5，与业务模块并列挂在顶框的母线上，组内五个框彼此不连线。公共支撑的框画成双边框，是结构图里''库模块''的记号，表示它可被任一业务模块调用，因此不再挂下级框，也不画指向它的单条调用线。
 \end{quote}
 
-结构上有一处刻意的取舍：公共支撑不做成''服务总线''，也不抽成独立部署单元。它们是被过程与视图实现的能力，随业务模块一起部署。这样做的理由是规模------单库、五类支撑、十类审批，把所有能力收进同一个库反而让事务边界最清晰；一旦拆成独立服务，选课就要跨服务保证名额与占用同时成立，代价远大于收益。
+结构上有一处刻意的取舍：公共支撑不做成''服务总线''，也不抽成独立部署单元。它们是被过程与视图实现的能力，随业务模块一起部署。这样做的理由是规模------单库、五类支撑、十类审批，把所有能力收进同一个库反而让事务边界最清晰；一旦拆成独立服务，选课就要跨服务保证名额与时间冲突判定同时成立，代价远大于收益。
 
 \section*{5.3　各业务模块的设计要点}
 
@@ -433,11 +435,11 @@ S5 & 审计与日志 & 公共支撑 & 全部模块的写操作与导出 & 服务
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-M1 课程与选课 & 开课线从培养方案到开课计划、教学班、上课安排与排课；修读线从选课到退选、调课与免听。时间资源与人数资源同时在这里进入系统，是全库写入最重的地方 & 入：培养方案、开课计划与教学班，调课与免听申请，选课与退选请求；出：课表、选课名单、已选人数、上课安排、时间片占用 & 课程、培养方案、开课计划、教学班、选课记录、上课安排，另有方案适用专业、课程先修、教学班授课、教学班合班、教学班限选专业五张关系表 & 只有''可选''的教学班能被选（C10）；一人一学期一门课至多一条有效修读，重修另起记录（C18）；选课记录与学生占用一并成立或一并失败；免听只置标识、不改选课状态（C11）；调课只替换指定周段，其余课次不动 \\
-M2 考试 & 排考要同时占住教室与监考教师两类资源，并避开两者已有的占用；多个教学班可合场，每场可分多室 & 入：考试安排与考场设置、缓考申请；出：考表、考场分配、应考名单、缓考结论 & 考试安排、考场分配、应考分配、缓考申请，另有考试覆盖教学班与监考安排两张关系表；占用写 \texttt{timeslot\_\allowbreak{}occupancy}，资源类型取教室与教师 & 各室人数合计等于本场实际应考名单、每室不超容量（C16）；按考场序号与学号分室，每名考生在同一场只对应一个考场；发布后改期以修订号新增，不覆盖旧行；缓考获准后该生不再计入原场次，替代场次另行发布，缓考标记能否落库由获准结论决定（C26） \\
+M1 课程与选课 & 开课线从培养方案到开课计划、教学班、上课安排与排课；修读线从选课到退选、调课与免听。时间资源与人数资源同时在这里进入系统，是全库写入最重的地方 & 入：培养方案、开课计划与教学班，调课与免听申请，选课与退选请求；出：课表、选课名单、已选人数、上课安排 & 课程、培养方案、开课计划、教学班、选课记录、上课安排，另有方案适用专业、课程先修、教学班授课、教学班合班、教学班限选专业五张关系表 & 只有''可选''的教学班能被选（C10）；一人一学期一门课至多一条有效修读，重修另起记录（C18）；选课记录与时间冲突复验一并成立或一并失败；免听只置标识、不改选课状态（C11）；调课只替换指定周段，其余课次不动 \\
+M2 考试 & 排考要同时占住教室与监考教师两类资源，并避开两者已有的占用；多个教学班可合场，每场可分多室 & 入：考试安排与考场设置、缓考申请；出：考表、考场分配、应考名单、缓考结论 & 考试安排、考场分配、应考分配、缓考申请，另有考试覆盖教学班与监考安排两张关系表；考试时间落在考试安排上，考场与监考关系即时间占用来源 & 各室人数合计等于本场实际应考名单、每室不超容量（C16）；按考场序号与学号分室，每名考生在同一场只对应一个考场；发布后改期以修订号新增，不覆盖旧行；缓考获准后该生不再计入原场次，替代场次另行发布，缓考标记能否落库由获准结论决定（C26） \\
 M3 成绩 & 一条修读可有多条成绩记录，正考、补考、缓考、重修各占一条，靠成绩标记与对应考试区分；成绩记录放总评与登分状态，明细挂在记录下 & 入：教师对本人教学班的录入与整班提交、补缓考按应考名单单独送审、教务管理员的两级审核与发布、学生的查卷与改分申请；出：整班发布的成绩、成绩单、班级与课程统计 & 计分方案、成绩项、成绩记录、成绩明细、改分申请、查卷申请，绩点规则与试卷分析另设辅助表 & 权重合计 100\%、数值成绩落在 0～100、缺项与特殊标记须有受控依据（C17）；登分状态按未录、已录、已提交推进，退回回到已录，发布只写发布时间（C14）；正考整班发布，补缓考逐人送审；学业统计按课程取最高有效实分，同分取先发布者（C27）；已发布成绩的更正一律新增改分申请并留住原值（C21）；查卷绑定申请时的那条成绩记录，同一目标至多一项进行中（C19） \\
 M4 学籍 & 学籍以学生为主体持续存在，异动以事件追加 & 入：异动申请、审批与生效操作、毕业资格批次核算；出：当前学籍快照、异动历史、毕业结论 & 学籍、学籍异动、异动类别与规则、家庭成员、毕业资格审核；异动的审批走 \texttt{approval}，异动单不存审核字段（C08） & 任一时刻只有一条当前学籍（C03）；异动类别须与当前状态匹配，终态不得再异动（C13）；生效前校验原值快照等于当前学籍（C20）；归属变更类异动须给出完整的目标学院、专业与班级，学院经专业传递（C08）；毕业结论只读已发布成绩，不建跨域外键（C27） \\
-M5 教室 & 教室是教学楼的弱实体，``考场''是教室在考试分配中的角色 & 入：教室与楼栋维护、借用申请；出：教室占用视图、借用结论、使用统计 & 教学楼、教室类型、教室、教室借用单；借用的占用写 \texttt{timeslot\_\allowbreak{}occupancy}（来源类型为借用），借用单记申请时的教室、人数与时段 & 教室类型带''是否可排课''标志，不可排课的类型只能借用、不进排课；申请时只预检、终审按借用单复验容量与冲突后才写占用；使用统计按楼、按类型、按周次对占用聚合，不建汇总表 \\
+M5 教室 & 教室是教学楼的弱实体，``考场''是教室在考试分配中的角色 & 入：教室与楼栋维护、借用申请；出：教室占用视图、借用结论、使用统计 & 教学楼、教室类型、教室、教室借用单；借用单记申请时的教室、人数与时段，审批通过后按审批状态计入教室安排 & 教室类型带''是否可排课''标志，不可排课的类型只能借用、不进排课；申请时只预检、终审按借用单复验容量与冲突后才生效；使用统计按楼、按类型、按周次对占用来源聚合，不建汇总表 \\
 M6 教师 & 维护教师主体与两类主数据：职称历史与授课资格 & 入：教务管理员的维护操作、人事系统的入离职事件；出：职称、可授范围、在职状态 & 教师主表，加职称变更与授课资格两张子表 & 职称按生效日期追加，不覆盖上一条（C21）；授课资格以工号加课程号标识、记生效起始日，排课与监考选人时按首次实际授课日核验在职状态与资格起始（C25）；离职事件到达时先检查有无未结课教学班，有则挂起并提示 \\
 M7 评教 & 评教要回答的是''评了算不算数、结果什么时候能看''；一次提交覆盖全班任课教师，一师一行 & 入：评价批次与问卷指标、学生按教学班一次提交、逐师的评教结果；出：按教师汇总的结果、完成情况、按批次发布的结果 & 评价批次、问卷指标、评教结果三张表 & 一次提交为每位任课教师写一条评教结果，问卷答案按题存 JSON；漏评、重复或越界时整次撤销；结果以选课记录与教师工号为复合主键，一条修读对一位教师只留一行（C22）；完成标记记在选课记录上，一条修读只有一条标志（C19）；样本数低于阈值时抑制结果；合讲教师各查本人结果，学生查成绩的准入依赖本模块的完成标记（C29） \\
 M8 毕业设计 & 课题、选题申请、任务、阶段提交、变更五段 & 入：教师的课题申报、学生的选题申请与各阶段材料、阶段要求与变更审批；出：毕设任务、各阶段最终版材料与审核结论、任务上的总评 & 毕设课题、选题申请、毕设任务、阶段要求、阶段提交、变更申请六张表 & 一名学生同一届至多一个有效任务，任务由选中的选题申请唯一派生；阶段提交按''任务＋要求''唯一、只留最终版，审核通过后文件不得覆盖（C21）；总评落在任务上，与课程成绩分开；培养方案指定的毕设学分只从本届已发布任务认定一次，与同名课程成绩去重（C23、C27）；选题要求学籍在读（C28） \\
@@ -459,7 +461,7 @@ M8 毕业设计 & 课题、选题申请、任务、阶段提交、变更五段 &
 \end{center}\nopagebreak[4]
 
 \begin{quote}
-\textbf{图 5-2　学生选课与退选流程}：泳道为学生、业务服务层、数据访问层，按''谁执行''划分：校验与编排在业务服务层，落库的写在数据访问层。选课主干依次是读选课阶段与可选教学班、判资格与先修、锁教学班行、复验时间冲突、判容量、写已选人数与选课记录、取占用行锁、写学生时间片占用、提交；条件不符、时间冲突、名额已满三条失败分支各收在终点，不回流到写动作。虚线圆角框是选课事务，从锁教学班行起算到提交，框内步骤整笔成功或整笔回滚。退选支依次是校验退选窗口、作废该修读名下的占用、已选人数减一，不判冲突。
+\textbf{图 5-2　学生选课与退选流程}：泳道为学生、业务服务层、数据访问层，按''谁执行''划分：校验与编排在业务服务层，落库的写在数据访问层。选课主干依次是读选课阶段与可选教学班、判资格与先修、锁教学班行与学生行、复验时间冲突、判容量、写已选人数与选课记录、提交；条件不符、时间冲突、名额已满三条失败分支各收在终点，不回流到写动作。虚线圆角框是选课事务，从锁教学班行起算到提交，框内步骤整笔成功或整笔回滚。退选支依次是校验退选窗口、将选课记录置为已退选、已选人数减一，不判冲突。
 \end{quote}
 
 成绩链的流程如图 5-3 所示。
@@ -505,14 +507,14 @@ M8 毕业设计 & 课题、选题申请、任务、阶段提交、变更五段 &
 \item
   \textbf{自反联系按普通 M:N 处理。} 课程先修立 \texttt{course\_\allowbreak{}prerequisite}，两端都是课程号；改分申请的重提引用、考试安排的替换关系、缓考申请的重提引用各加一个可空的自引用外键（\texttt{prev\_*}），形成一条可追溯的链。
 \item
-  \textbf{多态引用不建外键。} 时间片占用的资源（教室、教师、班级、考场、学生）、审批单的申请人（教师、学生）、操作日志的被审对象，都用''类型＋标识''两列表达，只建普通索引，不建外键------被引用对象跨越任意多张表，建强引用会让占用表与日志表变成全库汇聚点。这类引用的完整性由写入过程保证。
+  \textbf{多态引用不建外键。} 审批单的申请人（教师、学生）与操作日志的被审对象用''类型＋标识''两列表达，只建普通索引，不建外键------被引用对象跨越任意多张表，建强引用会让日志表变成全库汇聚点。这类引用的完整性由写入过程保证。
 \end{enumerate}
 
 投影到关系模式后有一个必须交代的取舍：\textbf{主键以业务码为主，流水对象用自增号}。实体本来就有唯一、不可改、用户可见的业务编号时，直接以它作主键，让概念、逻辑、物理三层标识一致；修读、成绩项、审批记录、开课计划这类没有稳定自然码的流水对象，用数据库自增的整数号作主键，不强行造一套业务码。
 
 \subsection*{6.1.2　关系模式清单}
 
-全库 65 张表按九个域组织，九个域与概念模型的九个域一一对应，编号同为 ①～⑨，图的格位也相同：每张表只出现在它的所属域里，跨域引用外键而不重复定义。完整的关系模式清单（表名、中文名、主键、候选键、外键与归属域）见附录 C.1。
+全库 64 张表按九个域组织，九个域与概念模型的九个域一一对应，编号同为 ①～⑨，图的格位也相同：每张表只出现在它的所属域里，跨域引用外键而不重复定义。完整的关系模式清单（表名、中文名、主键、候选键、外键与归属域）见附录 C.1。
 
 域按''实体归谁''切分，与第 5 章按''谁有权写''切出的业务模块不是同一套划分：教室模块（M5）与教师模块（M6）不单设数据域，其表分别落在⑥教室与时间资源与①组织与人员里；⑨审批与审计是十类业务共用的单据与留痕，不承接任何业务模块的独占写权限。
 
@@ -550,7 +552,7 @@ M8 毕业设计 & 课题、选题申请、任务、阶段提交、变更五段 &
 ③ 成绩（9 张） & 计分方案、成绩项、成绩记录、成绩明细、改分申请、查卷申请、试卷分析、绩点规则、绩点档位 & 成绩的当前值、明细与更正 \\
 ④ 考试（6 张） & 考试安排、考试覆盖教学班、考场分配、应考分配、监考安排、缓考申请 & 排考、分室与应考名单、缓考 \\
 ⑤ 学籍（6 张） & 学籍、学籍异动、异动类别、异动类别规则、家庭成员、毕业资格审核 & 学生当前归属、异动历史与毕业结论 \\
-⑥ 教室与时间资源（6 张） & 教学楼、教室类型、教室、教室借用单、节次基准、时间片占用 & 场地与时间两类资源，借用单存申请时的事实，排课、排考、借用、选课共用一张占用表判冲突 \\
+⑥ 教室与时间资源（5 张） & 教学楼、教室类型、教室、教室借用单、节次基准 & 场地与时间两类资源，借用单存申请时的事实，时间安排由各业务表及其关系派生 \\
 ⑦ 毕业设计（6 张） & 毕设课题、选题申请、毕设任务、阶段要求、提交材料、变更申请 & 毕设主线 \\
 ⑧ 评教（3 张） & 评价批次、问卷指标、评教结果 & 批次、问卷与逐师评教结果 \\
 ⑨ 审批与审计（3 张） & 审批单、审批记录、操作日志 & 十类业务的统一单据、环节流水与业务留痕 \\
@@ -558,7 +560,7 @@ M8 毕业设计 & 课题、选题申请、任务、阶段提交、变更五段 &
 \endgroup
 }
 
-关系模式清单有四处需要留意。其一，外键列名原则上取被引用表的主键名，语义更明确的别名（\texttt{task\_no}→\texttt{project\_\allowbreak{}no}、\texttt{tutor\_\allowbreak{}no}→\texttt{teacher\_\allowbreak{}no}）在清单里逐条注明；\texttt{open\_no} 因此在多张表里出现，读任何一张表都知道它指向教学班。其二，入学专业、时间片资源这几类跨域引用只作逻辑关联，不建外键约束，理由见 6.1.1 第 6 条。其三，教学班与选课记录保留少量受控冗余列，这是 6.1.3 要解释的第一处反范式。其四，清单登记的候选键在物理模型落成唯一键，建表时生成 \texttt{UNIQUE} 约束；图 6-1 只标主标识，不画候选标识，以免框内记号过密。
+关系模式清单有四处需要留意。其一，外键列名原则上取被引用表的主键名，语义更明确的别名（\texttt{task\_no}→\texttt{project\_\allowbreak{}no}、\texttt{tutor\_\allowbreak{}no}→\texttt{teacher\_\allowbreak{}no}）在清单里逐条注明；\texttt{open\_no} 因此在多张表里出现，读任何一张表都知道它指向教学班。其二，入学专业这类跨域引用只作逻辑关联，不建外键约束，理由见 6.1.1 第 6 条。其三，教学班与选课记录保留少量受控冗余列，这是 6.1.3 要解释的第一处反范式。其四，清单登记的候选键在物理模型落成唯一键，建表时生成 \texttt{UNIQUE} 约束；图 6-1 只标主标识，不画候选标识，以免框内记号过密。
 
 \subsection*{6.1.3　范式分析与反范式说明}
 
@@ -616,7 +618,7 @@ M8 毕业设计 & 课题、选题申请、任务、阶段提交、变更五段 &
 
 { % do not increment counter
 \begingroup\small
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.324\linewidth}>{\raggedright\arraybackslash}p{0.324\linewidth}>{\raggedright\arraybackslash}p{0.162\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.329\linewidth}>{\raggedright\arraybackslash}p{0.329\linewidth}>{\raggedright\arraybackslash}p{0.150\linewidth}@{}}
 \multicolumn{4}{@{}l@{}}{\sffamily\bfseries 表 6-3　完整性约束的实现手段}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
@@ -659,7 +661,7 @@ C11 & 选课记录只有''已选→已退选''一条迁移 & \texttt{CHECK} 限�
 C12 & 审批单六值状态机；审批环节只有院系岗初审与教务处岗终审两环，提交态由''待审''表达 & \texttt{CHECK} 限定两列值域；审批过程按当前环节推进 & 审批时 \\
 C13 & 异动类别须与当前学籍匹配，终态不得再异动 & \texttt{change\_\allowbreak{}rule} 表承载状态机；异动提交过程比对 & 提交时 \\
 C14 & 状态机：成绩记录未录→已录→已提交，退回回到已录；发布只写发布时间，改分不改状态 & \texttt{CHECK} 限定登分状态值域；提交与发布过程判断当前状态 & 提交时、发布时 \\
-C15 & 时间资源冲突判定 & 写占用前由过程做加锁的区间相交判定，候选行按资源与星期锁定后再比周次、节次与单双周；主键覆盖整段区间，同一区间的重复登记命中已作废的旧行则复用、命中有效行则拒绝，相交但不相同的区间由加锁判定挡下，因此周次不相交的排法能并存、别人占着的时段登记不进来 & 提交时（写占用前复验） \\
+C15 & 时间资源冲突判定 & 写入安排或审批生效前由过程统一判定：锁住业务根与教室、教师、班级、学生主数据行，再按来源表查询有效上课安排、已发布考试与已通过借用，比较学期、星期、节次区间、周次区间与单双周；学生另计应考分配并排除获准缓考 & 提交时、生效前复验 \\
 C16 & 已选人数不超容量、各室分配合计等于应考名单且不超该室容量 & 选课过程''写入后仍有余量''才提交；排考发布前按 \texttt{exam\_\allowbreak{}assignment} 逐室计数与考场容量比对，同一考生同一场由唯一约束只落一室 & 提交时 \\
 C17 & 权重合计 100\%、成绩值域、缺项与特殊标记 & \texttt{CHECK} 限定得分与总评范围；数值型评教得分另由触发器按指标声明的分制校验；权重合计、缺项由提交过程逐项校验，缓考、缺考、作弊这类特殊标记必须有依据文字，否则不许整班提交 & 录入时、提交时 \\
 C18 & 一人一学期一门课至多一条有效修读 & \texttt{enrollment} 上的生成列 \texttt{active\_\allowbreak{}flag}（有效行取 1、其余取 NULL）加唯一约束；约束需要的课程与学期列由受控冗余提供 & 提交时 \\
@@ -720,15 +722,15 @@ C18 的落地值得单独说明，因为它是全库唯一需要''条件唯一''
 \texttt{v\_\allowbreak{}student\_\allowbreak{}transcript} & 学生本人成绩单：已发布实分、正考或补考等来源、计入标志与绩点，未完成评教时遮蔽分数 & \texttt{enrollment}、\texttt{grade\_\allowbreak{}record}、\texttt{v\_\allowbreak{}best\_\allowbreak{}grade}、\texttt{grading\_\allowbreak{}scheme} & 本人（C29） \\
 \texttt{v\_\allowbreak{}teacher\_\allowbreak{}roster} & 教师本人教学班的选课名单、登分状态、已录正考分数或已发布实分及来源 & \texttt{teaching\_\allowbreak{}assignment}、\texttt{enrollment}、\texttt{v\_\allowbreak{}ranked\_\allowbreak{}grade}、\texttt{grade\_\allowbreak{}record} & 本人授课 \\
 \texttt{v\_\allowbreak{}grade\_\allowbreak{}distribution} & 按本班修读与绩点档位统计人数，只统计已发布成绩 & \texttt{v\_\allowbreak{}ranked\_\allowbreak{}grade}、\texttt{grading\_\allowbreak{}scheme}、\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}band} & 授课或授权范围 \\
-\texttt{v\_\allowbreak{}dept\_\allowbreak{}teaching\_\allowbreak{}class} & 院系岗视角的教学班与排课情况 & \texttt{teaching\_\allowbreak{}class}、\texttt{plan}、\texttt{course}、\texttt{timeslot\_\allowbreak{}occupancy} & 本院系 \\
-\texttt{v\_\allowbreak{}room\_\allowbreak{}schedule} & 教室×节次的占用网格，供排课与借用查看 & \texttt{room}、\texttt{timeslot\_\allowbreak{}occupancy}、\texttt{timeslot} & 教务岗、教师（只读） \\
+\texttt{v\_\allowbreak{}dept\_\allowbreak{}teaching\_\allowbreak{}class} & 院系岗视角的教学班与排课情况 & \texttt{teaching\_\allowbreak{}class}、\texttt{plan}、\texttt{course}、\texttt{class\_\allowbreak{}session} & 本院系 \\
+\texttt{v\_\allowbreak{}room\_\allowbreak{}schedule} & 教室×节次的占用网格，供排课与借用查看 & \texttt{room}、\texttt{room\_\allowbreak{}type}、\texttt{class\_\allowbreak{}session}、\texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{room\_\allowbreak{}booking}、\texttt{approval}、\texttt{term} & 教务岗、教师（只读） \\
 \texttt{v\_\allowbreak{}pending\_\allowbreak{}approval} & 待办审批列表：院系岗只看初审环节的单据，教务处岗只看终审环节的单据 & \texttt{approval}、各业务单 & 院系岗（本院系）、教务处岗 \\
-\texttt{v\_\allowbreak{}class\_\allowbreak{}schedule} & 班级课表：把占用还原成周次×星期×节次网格 & \texttt{class\_\allowbreak{}group}、\texttt{teaching\_\allowbreak{}class}、\texttt{timeslot\_\allowbreak{}occupancy}、\texttt{timeslot} & 学生本人班级、教师、教务管理员 \\
+\texttt{v\_\allowbreak{}class\_\allowbreak{}schedule} & 班级课表：把上课安排还原成周次×星期×节次网格 & \texttt{class\_\allowbreak{}group}、\texttt{teaching\_\allowbreak{}class}、\texttt{class\_\allowbreak{}session}、\texttt{course}、\texttt{class}、\texttt{teacher}、\texttt{room} & 学生本人班级、教师、教务管理员 \\
 \end{longtable}
 \endgroup
 }
 
-全库共 19 个视图，表 6-4 只列主要的七个，其余按角色与业务补出：另两张课表视图（\texttt{v\_\allowbreak{}student\_\allowbreak{}schedule}、\texttt{v\_\allowbreak{}teacher\_\allowbreak{}schedule}）与表内的班级课表同源，都从占用还原；考务侧四个（\texttt{v\_\allowbreak{}exam\_\allowbreak{}roster} 只返回当前发布的考表、\texttt{v\_\allowbreak{}exam\_\allowbreak{}students} 供授课教师查本班名单、\texttt{v\_\allowbreak{}exam\_\allowbreak{}candidates} 供库内算应考名单、\texttt{v\_\allowbreak{}invigilation} 查监考）；成绩侧三个（\texttt{v\_\allowbreak{}ranked\_\allowbreak{}grade} 取每条修读的最高有效实分并排名、\texttt{v\_\allowbreak{}best\_\allowbreak{}grade} 按课程取最高分、\texttt{v\_\allowbreak{}passed\_\allowbreak{}course} 给出已通过课程集合）；评教两个（\texttt{v\_\allowbreak{}review\_\allowbreak{}indicators} 按题汇总有效样本、\texttt{v\_\allowbreak{}review\_\allowbreak{}course} 在达到样本门槛后按权重与样本量算课程得分）；另有 \texttt{v\_\allowbreak{}current\_\allowbreak{}assignment} 供教师查当前承担的教学班。行级范围一律落在视图的 \texttt{WHERE} 里：每行调用一次判定函数，函数读会话身份（角色、登录号、学院代码）返回这一行是否可见，同一套判定覆盖全部视图，身份没有声明时返回 0 行。列级遮蔽只有一处业务判断------\texttt{v\_\allowbreak{}student\_\allowbreak{}transcript} 对评教准入的遮蔽，因为那条判定依据（评教完成状态）与成绩在同一行结果上，放到服务层会多一次查询且容易漏判。
+全库共 19 个视图，表 6-4 只列主要的七个，其余按角色与业务补出：另两张课表视图（\texttt{v\_\allowbreak{}student\_\allowbreak{}schedule}、\texttt{v\_\allowbreak{}teacher\_\allowbreak{}schedule}）与表内的班级课表同源，都沿修读、授课与合班关系从上课安排等来源表连接得到；考务侧四个（\texttt{v\_\allowbreak{}exam\_\allowbreak{}roster} 只返回当前发布的考表、\texttt{v\_\allowbreak{}exam\_\allowbreak{}students} 供授课教师查本班名单、\texttt{v\_\allowbreak{}exam\_\allowbreak{}candidates} 供库内算应考名单、\texttt{v\_\allowbreak{}invigilation} 查监考）；成绩侧三个（\texttt{v\_\allowbreak{}ranked\_\allowbreak{}grade} 取每条修读的最高有效实分并排名、\texttt{v\_\allowbreak{}best\_\allowbreak{}grade} 按课程取最高分、\texttt{v\_\allowbreak{}passed\_\allowbreak{}course} 给出已通过课程集合）；评教两个（\texttt{v\_\allowbreak{}review\_\allowbreak{}indicators} 按题汇总有效样本、\texttt{v\_\allowbreak{}review\_\allowbreak{}course} 在达到样本门槛后按权重与样本量算课程得分）；另有 \texttt{v\_\allowbreak{}current\_\allowbreak{}assignment} 供教师查当前承担的教学班。行级范围一律落在视图的 \texttt{WHERE} 里：每行调用一次判定函数，函数读会话身份（角色、登录号、学院代码）返回这一行是否可见，同一套判定覆盖全部视图，身份没有声明时返回 0 行。列级遮蔽只有一处业务判断------\texttt{v\_\allowbreak{}student\_\allowbreak{}transcript} 对评教准入的遮蔽，因为那条判定依据（评教完成状态）与成绩在同一行结果上，放到服务层会多一次查询且容易漏判。
 
 \subsection*{6.1.6　存储过程与触发器}
 
@@ -767,19 +769,19 @@ C18 的落地值得单独说明，因为它是全库唯一需要''条件唯一''
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\texttt{sp\_\allowbreak{}enroll} & 过程 & 选课：判资格与冲突、判容量、写已选人数、写选课记录与占用 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class}、\texttt{timeslot\_\allowbreak{}occupancy} \\
-\texttt{sp\_\allowbreak{}withdraw} & 过程 & 退选：作废占用、已选人数减一、记录退选时间 & 同上 \\
-\texttt{sp\_\allowbreak{}occupy} & 过程 & 登记或作废时间片占用：排课、排考、借用、调课的唯一入口，写前做加锁的区间相交判定 & \texttt{timeslot\_\allowbreak{}occupancy}、\texttt{teaching\_\allowbreak{}class} \\
-\texttt{sp\_\allowbreak{}precheck\_\allowbreak{}slot} & 过程 & 申请阶段的预检：只判能否提交，不写占用也不加锁 & \texttt{timeslot\_\allowbreak{}occupancy} \\
+\texttt{sp\_\allowbreak{}enroll} & 过程 & 选课：判资格、按上课与考试来源判冲突、判容量、写已选人数与选课记录 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class}、\texttt{class\_\allowbreak{}session}、\texttt{exam\_\allowbreak{}assignment} \\
+\texttt{sp\_\allowbreak{}withdraw} & 过程 & 退选：置选课记录为已退选、已选人数减一、记录退选时间 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class} \\
+\texttt{sp\_\allowbreak{}check\_\allowbreak{}slot\_\allowbreak{}conflict} & 过程 & 时间冲突判定的公共过程：按教室、教师、班级、学生分别查有效上课安排、已发布考试与已通过借用，对候选来源行加共享锁 & \texttt{class\_\allowbreak{}session}、\texttt{teaching\_\allowbreak{}class}、\texttt{class\_\allowbreak{}group}、\texttt{enrollment}、\texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}invigilator}、\texttt{exam\_\allowbreak{}assignment}、\texttt{exam\_\allowbreak{}deferral}、\texttt{room\_\allowbreak{}booking}、\texttt{approval} \\
+\texttt{sp\_\allowbreak{}precheck\_\allowbreak{}slot} & 过程 & 申请阶段的只读预检：按资源类型与标识调用冲突判定，不写数据也不加锁 & 上课安排、考试安排、考场、监考、应考分配、教室借用单 \\
 \texttt{sp\_\allowbreak{}submit\_\allowbreak{}grades} & 过程 & 整表校验、整班提交、建待审审批单 & \texttt{grade\_\allowbreak{}record}、\texttt{grade\_\allowbreak{}item\_\allowbreak{}score}、\texttt{approval} \\
 \texttt{sp\_\allowbreak{}publish\_\allowbreak{}grades} & 过程 & 整班发布：一次写完本班成绩记录的发布时间 & \texttt{grade\_\allowbreak{}record} \\
 \texttt{sp\_\allowbreak{}apply\_\allowbreak{}change}、\texttt{sp\_\allowbreak{}apply\_\allowbreak{}item\_\allowbreak{}change} & 过程 & 单项总评或指定项目更正：锁成绩、核验教师与在办申请，写改分申请与待审审批单，不动当前成绩 & \texttt{grade\_\allowbreak{}change}、\texttt{grade\_\allowbreak{}record}、\texttt{grade\_\allowbreak{}item\_\allowbreak{}score}、\texttt{approval} \\
 \texttt{sp\_\allowbreak{}apply\_\allowbreak{}session\_\allowbreak{}change}、\texttt{sp\_\allowbreak{}apply\_\allowbreak{}schedule} & 过程 & 指定原课次与变更周段，唯一课次整体调动或整班停课；预检目标时段后写调课单与待审审批单 & \texttt{class\_\allowbreak{}session}、\texttt{schedule\_\allowbreak{}change}、\texttt{approval} \\
-\texttt{sp\_\allowbreak{}apply\_\allowbreak{}booking}、\texttt{sp\_\allowbreak{}book\_\allowbreak{}approved} & 过程 & 借用申请按借用单上的人数与时段预检；终审由 \texttt{sp\_\allowbreak{}book\_\allowbreak{}approved} 按单复验后写占用 & \texttt{room\_\allowbreak{}booking}、\texttt{approval}、\texttt{timeslot\_\allowbreak{}occupancy} \\
+\texttt{sp\_\allowbreak{}apply\_\allowbreak{}booking}、\texttt{sp\_\allowbreak{}book\_\allowbreak{}approved} & 过程 & 借用申请按借用单上的人数与时段预检；终审由 \texttt{sp\_\allowbreak{}book\_\allowbreak{}approved} 按单复验后置为通过 & \texttt{room\_\allowbreak{}booking}、\texttt{approval} \\
 \texttt{sp\_\allowbreak{}publish\_\allowbreak{}exam} & 过程 & 核对覆盖名单、各室人数与主副监考，按考场序号与学号统一发布分室安排 & \texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}assignment}、\texttt{exam\_\allowbreak{}invigilator} \\
 \texttt{sp\_\allowbreak{}submit\_\allowbreak{}exam\_\allowbreak{}score} & 过程 & 按实际应考分配逐人提交补考、缓考实分，独立发布对应考次 & \texttt{exam\_\allowbreak{}assignment}、\texttt{grade\_\allowbreak{}record}、\texttt{approval} \\
 \texttt{sp\_\allowbreak{}submit\_\allowbreak{}review} & 过程 & 核验批次、授课教师与必答题集合，按教师逐行写入评教结果（逐题答案存 JSON），统一更新完成状态 & \texttt{review\_\allowbreak{}result}、\texttt{enrollment} \\
-\texttt{sp\_\allowbreak{}approve} & 过程 & 审批推进：写审批记录、推进当前环节；终审通过时联动业务单------改分写成绩记录的总评、学籍异动迁移学籍状态、借用写占用、缓考写获准标记 & \texttt{approval}、\texttt{approval\_\allowbreak{}step}、\texttt{grade\_\allowbreak{}change}、\texttt{grade\_\allowbreak{}record}、\texttt{status\_\allowbreak{}change}、\texttt{student\_\allowbreak{}status}、\texttt{exam\_\allowbreak{}deferral} \\
+\texttt{sp\_\allowbreak{}approve} & 过程 & 审批推进：写审批记录、推进当前环节；终审通过时联动业务单------改分写成绩记录的总评、学籍异动迁移学籍状态、借用复验后生效、缓考写获准标记 & \texttt{approval}、\texttt{approval\_\allowbreak{}step}、\texttt{grade\_\allowbreak{}change}、\texttt{grade\_\allowbreak{}record}、\texttt{status\_\allowbreak{}change}、\texttt{student\_\allowbreak{}status}、\texttt{exam\_\allowbreak{}deferral} \\
 \texttt{sp\_\allowbreak{}confirm\_\allowbreak{}topic} & 过程 & 复核在读学籍、届别、导师与剩余容量，确认时建立任务并结束本届其他待处理申请 & \texttt{thesis\_\allowbreak{}topic}、\texttt{thesis\_\allowbreak{}topic\_\allowbreak{}apply}、\texttt{thesis\_\allowbreak{}project} \\
 \texttt{sp\_\allowbreak{}effect\_\allowbreak{}status} & 过程 & 已获准异动到期后比对原值快照，按规则迁移学籍；不一致时登记冲突 & \texttt{status\_\allowbreak{}change}、\texttt{student\_\allowbreak{}status}、\texttt{change\_\allowbreak{}rule} \\
 \texttt{sp\_\allowbreak{}grad\_\allowbreak{}audit} & 过程 & 毕业资格批次核算：普通课程与独立毕设按方案逐项去重，写结论与待核清单 & \texttt{program\_\allowbreak{}item}、\texttt{v\_\allowbreak{}passed\_\allowbreak{}course}、\texttt{thesis\_\allowbreak{}project}、\texttt{grad\_\allowbreak{}audit} \\
@@ -790,7 +792,7 @@ C18 的落地值得单独说明，因为它是全库唯一需要''条件唯一''
 \endgroup
 }
 
-排课、调课、排考三个封装过程（\texttt{sp\_\allowbreak{}schedule\_\allowbreak{}class}、\texttt{sp\_\allowbreak{}reschedule}、\texttt{sp\_\allowbreak{}exam\_\allowbreak{}arrange}）在 \texttt{sp\_\allowbreak{}occupy} 之上组合，不构成新的写入口：\texttt{sp\_\allowbreak{}schedule\_\allowbreak{}class} 按教学班排出教室、教师与班级三类占用，并按每一段授课落上课安排；\texttt{sp\_\allowbreak{}reschedule} 在审批通过后按调课单作废原占用、保留未调周段并登记目标占用，停课单只作废；\texttt{sp\_\allowbreak{}exam\_\allowbreak{}arrange} 按考试占用教室与监考教师。占用登记仍只有一处实现。
+排课、调课、排考三个封装过程（\texttt{sp\_\allowbreak{}schedule\_\allowbreak{}class}、\texttt{sp\_\allowbreak{}reschedule}、\texttt{sp\_\allowbreak{}exam\_\allowbreak{}arrange}）在 \texttt{sp\_\allowbreak{}check\_\allowbreak{}slot\_\allowbreak{}conflict} 之上组合，不构成新的写入口：\texttt{sp\_\allowbreak{}schedule\_\allowbreak{}class} 按教学班排出教室、教师与班级，并按每一段授课落一条上课安排；\texttt{sp\_\allowbreak{}reschedule} 在审批通过后按调课单停用原周段的安排、保留未调周段并登记新安排，停课单只停用全部有效安排；\texttt{sp\_\allowbreak{}exam\_\allowbreak{}arrange} 发布考试时落考场、监考与应考分配。冲突判定仍只有一处实现。
 
 全库共 28 个过程、10 个函数与 17 个触发器。函数分两类：三个只做纯计算（\texttt{f\_\allowbreak{}week\_\allowbreak{}overlap} 算共同周、\texttt{f\_\allowbreak{}week\_\allowbreak{}count} 数周次、\texttt{f\_\allowbreak{}weighted\_\allowbreak{}score} 按权重算总评），七个做视图的行级判定（\texttt{f\_\allowbreak{}role\_\allowbreak{}allowed} 判角色、\texttt{f\_\allowbreak{}scope\_\allowbreak{}self}、\texttt{f\_\allowbreak{}scope\_\allowbreak{}college} 判数据范围，\texttt{f\_\allowbreak{}open\_\allowbreak{}visible}、\texttt{f\_\allowbreak{}class\_\allowbreak{}visible}、\texttt{f\_\allowbreak{}exam\_\allowbreak{}visible}、\texttt{f\_\allowbreak{}approval\_\allowbreak{}visible} 分别判教学班、班级、考试与审批单这一行是否可见）。触发器管三类事------审批记录与已发布成绩不可改写、查卷与缓考的依据校验、教学班冗余列与开课计划一致。\texttt{sp\_\allowbreak{}check\_\allowbreak{}classroom}、\texttt{sp\_\allowbreak{}validate\_\allowbreak{}period} 属校验辅助，\texttt{sp\_\allowbreak{}install\_\allowbreak{}session} 装会话身份，\texttt{sp\_\allowbreak{}require\_\allowbreak{}transaction} 要求调用方已开事务，四者都只服务于入口，不单独对外。
 
@@ -806,10 +808,10 @@ C18 的落地值得单独说明，因为它是全库唯一需要''条件唯一''
 \end{center}\nopagebreak[4]
 
 \begin{quote}
-\textbf{图 6-1　逻辑数据模型图（LDM）}：PowerDesigner 逻辑模型（\texttt{教务系统逻辑模型.ldm}）的全局视图，共 65 张表------58 个实体按九个域分块排布，另有七张多对多关系表。九块面板的编号与格位与图 7-1 的概念全局图逐格相同（②课程与选课在正中、①组织与人员在其右侧、③成绩在左上，其余按域号对应），标题取域名，图 7-1 的同格位写作「③ 成绩管理」这类；框内列出实体的全部属性，属性右侧的 \texttt{\textless{}pi\textgreater{}} 是主标识记号、\texttt{\textless{}fi\textgreater{}} 是外来标识符记号------只有依赖（识别）联系的子实体才继承父实体的标识，因而只有它们的列带 \texttt{\textless{}fi\textgreater{}}（如学籍、教室、成绩明细、毕设阶段提交）；独立实体的外键列只由连线表达、不另加记号，这类外键在图 6-2 与附录 B 的物理模型里以 \texttt{\textless{}fk1\textgreater{}}、\texttt{\textless{}fk2\textgreater{}} 标注。连线两端标基数（圆圈为可选、鸦脚为多），由识别联系继承主键的实体用实线区分。
+\textbf{图 6-1　逻辑数据模型图（LDM）}：PowerDesigner 逻辑模型（\texttt{教务系统逻辑模型.ldm}）的全局视图，共 64 张表------57 个实体按九个域分块排布，另有七张多对多关系表。九块面板的编号与格位与图 7-1 的概念全局图逐格相同（②课程与选课在正中、①组织与人员在其右侧、③成绩在左上，其余按域号对应），标题取域名，图 7-1 的同格位写作「③ 成绩管理」这类；框内列出实体的全部属性，属性右侧的 \texttt{\textless{}pi\textgreater{}} 是主标识记号、\texttt{\textless{}fi\textgreater{}} 是外来标识符记号------只有依赖（识别）联系的子实体才继承父实体的标识，因而只有它们的列带 \texttt{\textless{}fi\textgreater{}}（如学籍、教室、成绩明细、毕设阶段提交）；独立实体的外键列只由连线表达、不另加记号，这类外键在图 6-2 与附录 B 的物理模型里以 \texttt{\textless{}fk1\textgreater{}}、\texttt{\textless{}fk2\textgreater{}} 标注。连线两端标基数（圆圈为可选、鸦脚为多），由识别联系继承主键的实体用实线区分。
 \end{quote}
 
-LDM 与概念模型有四处可见差别，都是转化规则带来的：M:N 联系变成了独立的中间框（方案适用专业、课程先修、教学班授课、教学班合班、教学班限选专业、考试覆盖教学班、监考安排）；1:1 的学生与学籍合并成同键的两张表并画成一对一，计分方案与试卷分析各以开课编号为主键并入教学班侧；多态引用不再有连线（时间片占用到教室、审批单到申请人、日志到被审对象）；教学班上多了 \texttt{course\_\allowbreak{}no} 与 \texttt{term\_\allowbreak{}code} 两个冗余列。
+LDM 与概念模型有四处可见差别，都是转化规则带来的：M:N 联系变成了独立的中间框（方案适用专业、课程先修、教学班授课、教学班合班、教学班限选专业、考试覆盖教学班、监考安排）；1:1 的学生与学籍合并成同键的两张表并画成一对一，计分方案与试卷分析各以开课编号为主键并入教学班侧；多态引用不再有连线（审批单到申请人、日志到被审对象）；教学班上多了 \texttt{course\_\allowbreak{}no} 与 \texttt{term\_\allowbreak{}code} 两个冗余列。
 
 \section*{6.2　物理结构设计}
 
@@ -883,7 +885,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \textbf{图 6-2　物理数据模型图（PDM）}：PowerDesigner 物理模型（\texttt{教务系统物理模型.pdm}，目标 DBMS 为 MySQL）的全局视图。全库表按九个域分块，块的编号与格位同图 6-1、图 7-1 的 ①～⑨；框内列出全部列名、类型与主键／外键标记（\texttt{\textless{}pk\textgreater{}}、\texttt{\textless{}fk1\textgreater{}}），外键连线绕开表框走线。整图一页放不下，正文只放全局图，九张分域图见图 B-1～B-9；表空间与页大小一类的存储细节见 6.2.1 与 6.2.6。
 \end{quote}
 
-生成过程中有三处需要按 6.1.1 的口径调整：时间片占用上由''占用---教室''联系迁入的列并入 \texttt{resource\_\allowbreak{}id}，因为资源已用类型加标识多态表达；缓考申请由两条 n:1 联系迁入 \texttt{enroll\_\allowbreak{}no} 与 \texttt{exam\_no} 两列，分别指向选课记录与考试安排；各表由联系迁入的外键列一律改名为被引用表的主键名（\texttt{college\_\allowbreak{}code}、\texttt{open\_no}、\texttt{approval\_\allowbreak{}no}），只有调课单的目标教室两列为了与现状区分写成 \texttt{target\_\allowbreak{}building\_\allowbreak{}code} 与 \texttt{target\_\allowbreak{}room\_\allowbreak{}no}。
+生成过程中有两处需要按 6.1.1 的口径调整：缓考申请由两条 n:1 联系迁入 \texttt{enroll\_\allowbreak{}no} 与 \texttt{exam\_no} 两列，分别指向选课记录与考试安排；各表由联系迁入的外键列一律改名为被引用表的主键名（\texttt{college\_\allowbreak{}code}、\texttt{open\_no}、\texttt{approval\_\allowbreak{}no}），只有调课单的目标教室两列为了与现状区分写成 \texttt{target\_\allowbreak{}building\_\allowbreak{}code} 与 \texttt{target\_\allowbreak{}room\_\allowbreak{}no}。
 
 \subsection*{6.2.3　表结构清单}
 
@@ -893,7 +895,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 { % do not increment counter
 \begingroup\small
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.218\linewidth}>{\raggedright\arraybackslash}p{0.145\linewidth}>{\raggedright\arraybackslash}p{0.278\linewidth}>{\raggedright\arraybackslash}p{0.278\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.199\linewidth}>{\raggedright\arraybackslash}p{0.149\linewidth}>{\raggedright\arraybackslash}p{0.286\linewidth}>{\raggedright\arraybackslash}p{0.286\linewidth}@{}}
 \multicolumn{4}{@{}l@{}}{\sffamily\bfseries 表 6-7　关键表概览}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -925,7 +927,6 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \texttt{student}、\texttt{student\_\allowbreak{}status} & 学生身份与当前学籍 & 学号、学籍状态、当前归属 & 身份与状态分表，一人一条当前学籍 \\
 \texttt{teaching\_\allowbreak{}class} & 一门课在一学期的开课单元 & 开课编号、容量、已选人数、状态 & 已选人数是名额计数的唯一落点 \\
 \texttt{enrollment} & 学生的一次修读 & 学号、开课编号、状态、有效标志、评教状态 & 生成列加唯一约束保证一人一课一条有效修读；评教完成标记记在修读行上 \\
-\texttt{timeslot\_\allowbreak{}occupancy} & 各类时间资源的占用 & 资源类型与标识、学期、周次区间、单双周、星期、节次、状态 & 区间相交判定冲突，主键覆盖整段区间，作废不删除 \\
 \texttt{class\_\allowbreak{}session}、\texttt{schedule\_\allowbreak{}change} & 课次与调课申请单 & 课次号、原安排号、调整周段、目标教师、教室、周型与节次、审批单号 & 调课按原安排定位、只替换指定周段，未调周次与其余安排保留 \\
 \texttt{approval}、\texttt{approval\_\allowbreak{}step} & 十类业务共用的审批载体 & 单据号、业务类型、环节、状态、审批人、结果 & 审批状态只此一处，记录只追加 \\
 \texttt{grade\_\allowbreak{}record}、\texttt{grade\_\allowbreak{}item\_\allowbreak{}score} & 成绩的当前值与明细 & 成绩记录号、选课记录号、成绩标记、总评、登分状态、发布时间 & 一条修读可有多条成绩记录，发布时间是可见性切换点；明细按成绩记录与成绩项定位 \\
@@ -943,7 +944,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 { % do not increment counter
 \begingroup\footnotesize
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.157\linewidth}>{\raggedright\arraybackslash}p{0.146\linewidth}>{\raggedright\arraybackslash}p{0.173\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.173\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.159\linewidth}>{\raggedright\arraybackslash}p{0.137\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.176\linewidth}@{}}
 \multicolumn{6}{@{}l@{}}{\sffamily\bfseries 表 6-8　索引设计}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
@@ -980,23 +981,29 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & 冲突复验（\texttt{sp\_\allowbreak{}occupy}） & \texttt{timeslot\_\allowbreak{}occupancy} & (\texttt{resource\_\allowbreak{}type},\allowbreak{}\texttt{resource\_\allowbreak{}id},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{weekday},\allowbreak{}\texttt{start\_\allowbreak{}period},\allowbreak{}\texttt{status}) & 普通 & 加锁复验按这四列的字面顺序取等值、节次取范围，锁住同资源同星期的一小段，再在过程内判周次与节次区间相交；同区间是否有行另由主键定位（C15） \\
-2 & 学生课表（\texttt{v\_\allowbreak{}class\_\allowbreak{}schedule}） & \texttt{timeslot\_\allowbreak{}occupancy} & (\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{resource\_\allowbreak{}type},\allowbreak{}\texttt{resource\_\allowbreak{}id},\allowbreak{}\texttt{weekday}) & 普通 & 按学期与资源取整周网格，覆盖一次课表的全部行 \\
-3 & 选课名单（\texttt{v\_\allowbreak{}teacher\_\allowbreak{}roster}） & \texttt{enrollment} & (\texttt{open\_no},\allowbreak{}\texttt{status}) & 普通 & 按教学班取有效记录，退选行不进名单 \\
-4 & 一人一课校验（\texttt{sp\_\allowbreak{}enroll}） & \texttt{enrollment} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{active\_\allowbreak{}flag}) & 唯一 & 既做 C18 的约束，也做''选课前查重''的访问路径 \\
-5 & 登分待办 & \texttt{grade\_\allowbreak{}record} & (\texttt{entry\_\allowbreak{}status},\allowbreak{}\texttt{pub\_\allowbreak{}time}) & 普通 & 按登分状态取未提交与待发布记录，发布时间为空即未发布 \\
-6 & 待办审批（\texttt{v\_\allowbreak{}pending\_\allowbreak{}approval}） & \texttt{approval} & (\texttt{current\_\allowbreak{}step},\allowbreak{}\texttt{status},\allowbreak{}\texttt{apply\_\allowbreak{}time}) & 普通 & 按岗位环节与状态取待办，按申请时间排序 \\
-7 & 成绩项查重 & \texttt{grading\_\allowbreak{}item} & (\texttt{open\_no},\allowbreak{}\texttt{item\_\allowbreak{}code}) & 唯一 & 一个教学班内成绩项编号唯一，兼作约束 \\
-8 & 缓考待安排 & \texttt{exam\_\allowbreak{}deferral} & (\texttt{exam\_no},\allowbreak{}\texttt{enroll\_\allowbreak{}no}) & 普通 & 按考试与修读定位缓考，判断同一场次同一修读是否已有有效申请 \\
-9 & 学籍卡片 & \texttt{status\_\allowbreak{}change} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{apply\_\allowbreak{}time}) & 普通 & 按学生取异动历史，按时间倒序 \\
-10 & 评教准入（\texttt{v\_\allowbreak{}student\_\allowbreak{}transcript}） & \texttt{enrollment} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{open\_no},\allowbreak{}\texttt{review\_\allowbreak{}flag}) & 普通 & 按学生与教学班取评教完成标记（C29） \\
-11 & 待审材料 & \texttt{thesis\_\allowbreak{}material} & (\texttt{audit\_\allowbreak{}result},\allowbreak{}\texttt{submit\_\allowbreak{}time}) & 普通 & 按审核结论取待审与退回的阶段提交，按提交时间排序 \\
-12 & 资源占用统计 & \texttt{timeslot\_\allowbreak{}occupancy} & (\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{source\_\allowbreak{}type}) & 普通 & 教室使用统计按来源类型分组，走覆盖索引 \\
-13 & 审计检索 & \texttt{audit\_\allowbreak{}log} & (\texttt{obj\_\allowbreak{}type},\allowbreak{}\texttt{obj\_id},\allowbreak{}\texttt{oper\_\allowbreak{}time}) & 普通 & 按对象查操作历史；日志表写多读少，不建第二索引 \\
-14 & 评教结果归档 & \texttt{review\_\allowbreak{}result} & (\texttt{batch\_\allowbreak{}no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & 普通 & 按批次与教师取评教结果，汇总与归档都走这条路径 \\
+1 & 教学班排课与选课状态 & \texttt{class\_\allowbreak{}session} & (\texttt{open\_no},\allowbreak{}\texttt{status}) & 普通 & 按教学班取全部有效上课安排，课表视图与停课、调课都走这条路 \\
+2 & 教室冲突复验与教室课表 & \texttt{class\_\allowbreak{}session} & (\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no},\allowbreak{}\texttt{weekday},\allowbreak{}\texttt{start\_\allowbreak{}period},\allowbreak{}\texttt{status}) & 普通 & 按教室与星期取节次范围的候选安排，覆盖有效课表行（C15） \\
+3 & 教师冲突复验与教师课表 & \texttt{class\_\allowbreak{}session} & (\texttt{teacher\_\allowbreak{}no},\allowbreak{}\texttt{weekday},\allowbreak{}\texttt{start\_\allowbreak{}period},\allowbreak{}\texttt{status}) & 普通 & 按教师与星期取候选安排，判断同一时段是否已有课（C15） \\
+4 & 一人一课校验（\texttt{sp\_\allowbreak{}enroll}） & \texttt{enrollment} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{active\_\allowbreak{}flag}) & 唯一 & 由候选键生成唯一键，既做 C18 的约束，也做``选课前查重''的访问路径 \\
+5 & 已发布考试与考表查询 & \texttt{exam\_\allowbreak{}schedule} & (\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{status},\allowbreak{}\texttt{exam\_\allowbreak{}date}) & 普通 & 按学期取已发布考试，按日期给考表排序 \\
+6 & 考场教室冲突复验 & \texttt{exam\_\allowbreak{}room} & (\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no},\allowbreak{}\texttt{exam\_no}) & 普通 & 按教室定位考场，关联考试安排判断时段冲突（C15） \\
+7 & 成绩项查重 & \texttt{grading\_\allowbreak{}item} & (\texttt{open\_no},\allowbreak{}\texttt{item\_\allowbreak{}code}) & 唯一 & 由候选键生成唯一键，一个教学班内成绩项编号唯一，兼作约束 \\
+8 & 监考教师冲突复验 & \texttt{exam\_\allowbreak{}invigilator} & (\texttt{teacher\_\allowbreak{}no},\allowbreak{}\texttt{exam\_no}) & 普通 & 按教师定位监考，关联考试安排判断时段冲突（C15） \\
+9 & 教室借用冲突复验 & \texttt{room\_\allowbreak{}booking} & (\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{weekday},\allowbreak{}\texttt{start\_\allowbreak{}period}) & 普通 & 按教室与星期取借用候选，关联审批状态判断是否生效（C15） \\
+10 & 选课名单（\texttt{v\_\allowbreak{}teacher\_\allowbreak{}roster}） & \texttt{enrollment} & (\texttt{open\_no},\allowbreak{}\texttt{status}) & 普通 & 按教学班取有效记录，退选行不进名单 \\
+11 & 登分待办 & \texttt{grade\_\allowbreak{}record} & (\texttt{entry\_\allowbreak{}status},\allowbreak{}\texttt{pub\_\allowbreak{}time}) & 普通 & 按登分状态取未提交与待发布记录，发布时间为空即未发布 \\
+12 & 待办审批（\texttt{v\_\allowbreak{}pending\_\allowbreak{}approval}） & \texttt{approval} & (\texttt{current\_\allowbreak{}step},\allowbreak{}\texttt{status},\allowbreak{}\texttt{apply\_\allowbreak{}time}) & 普通 & 按岗位环节与状态取待办，按申请时间排序 \\
+13 & 缓考待安排 & \texttt{exam\_\allowbreak{}deferral} & (\texttt{exam\_no},\allowbreak{}\texttt{enroll\_\allowbreak{}no}) & 普通 & 按考试与修读定位缓考，判断同一场次同一修读是否已有有效申请 \\
+14 & 学籍卡片 & \texttt{status\_\allowbreak{}change} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{apply\_\allowbreak{}time}) & 普通 & 按学生取异动历史，按时间倒序 \\
+15 & 评教准入（\texttt{v\_\allowbreak{}student\_\allowbreak{}transcript}） & \texttt{enrollment} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{open\_no},\allowbreak{}\texttt{review\_\allowbreak{}flag}) & 普通 & 按学生与教学班取评教完成标记（C29） \\
+16 & 待审材料 & \texttt{thesis\_\allowbreak{}material} & (\texttt{audit\_\allowbreak{}result},\allowbreak{}\texttt{submit\_\allowbreak{}time}) & 普通 & 按审核结论取待审与退回的阶段提交，按提交时间排序 \\
+17 & 审计检索 & \texttt{audit\_\allowbreak{}log} & (\texttt{obj\_\allowbreak{}type},\allowbreak{}\texttt{obj\_id},\allowbreak{}\texttt{oper\_\allowbreak{}time}) & 普通 & 按对象查操作历史；日志表写多读少，不建第二索引 \\
+18 & 评教结果归档 & \texttt{review\_\allowbreak{}result} & (\texttt{batch\_\allowbreak{}no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & 普通 & 按批次与教师取评教结果，汇总与归档都走这条路径 \\
 \end{longtable}
 \endgroup
 }
+
+全库共 18 条设计索引，其中第 4、7 条由候选键生成唯一键，随建表脚本建立；其余 16 条在 \texttt{02\_\allowbreak{}index.sql} 中单独创建。
 
 两处刻意不建索引：成绩明细与评教结果是写多读少的追加表，除主键与外键必需的索引外不加冗余索引。
 
@@ -1008,7 +1015,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 { % do not increment counter
 \begingroup\footnotesize
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.185\linewidth}>{\raggedright\arraybackslash}p{0.130\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.224\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.174\linewidth}>{\raggedright\arraybackslash}p{0.133\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.231\linewidth}@{}}
 \multicolumn{6}{@{}l@{}}{\sffamily\bfseries 表 6-9　容量估算（预测）}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -1046,7 +1053,6 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{enrollment} & 40 万／学期 & 120 B & 80 万 & 400 万 & 主库保留近三年，更早归档 \\
-\texttt{timeslot\_\allowbreak{}occupancy} & 100 万／学期 & 200 B & 200 万 & 1 000 万 & 学生上课约 56 万、应考约 30 万，场地、教师、班级及调课调整预留 14 万；作废行不删，按学期归档 \\
 \texttt{grade\_\allowbreak{}record} & 44 万／学期 & 120 B & 88 万 & 440 万 & 一条选课记录平均 1.1 条成绩记录，补考与缓考各占一行 \\
 \texttt{grade\_\allowbreak{}item\_\allowbreak{}score} & 132 万／学期 & 60 B & 264 万 & 1 320 万 & 成绩记录×成绩项数，按每生每课平均 3 项计；按学期分区候选 \\
 \texttt{exam\_\allowbreak{}assignment} & 30 万／学期 & 100 B & 60 万 & 300 万 & 按实际应考修读逐人分室 \\
@@ -1054,12 +1060,12 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \texttt{approval} 与 \texttt{approval\_\allowbreak{}step} & 1 万／学期、2 万／学期 & 300 B、200 B & 6 万 & 30 万 & 以每学期 8 000 个教学班的成绩审批及其他业务估算，每单至多两步 \\
 \texttt{audit\_\allowbreak{}log} & 60 万／年 & 200 B & 60 万 & 300 万 & 按年归档，不参与业务查询 \\
 其余表 & 合计 30 万级 & --- & 10 万 & 80 万 & 码表、主数据与单据 \\
-\textbf{合计} & --- & --- & --- & \textbf{约 22 GB} & 行数据约 10.6 GB，索引、行开销与余量按行数据等量预留 \\
+\textbf{合计} & --- & --- & --- & \textbf{约 20 GB} & 行数据约 9.6 GB，索引、行开销与余量按行数据等量预留 \\
 \end{longtable}
 \endgroup
 }
 
-预测的意义不在于精确到 GB，而在两点判断：第一，热点表是修读、时间片占用、成绩明细、评教结果四张，它们决定归档与分区策略；第二，主库只保留近三年数据，按预测五年累积约 22 GB、在库约 10 GB，缓冲池可以覆盖全部热点索引，这也是不做分库分表的直接依据。100 GB 是需求侧的控制上限，这里的数字是本设计按当前规模做出的预测，两者不是同一口径。
+预测的意义不在于精确到 GB，而在两点判断：第一，热点表是修读、成绩记录、成绩明细、评教结果四张，它们决定归档与分区策略；第二，主库只保留近三年数据，按预测五年累积约 20 GB、在库约 9 GB，缓冲池可以覆盖全部热点索引，这也是不做分库分表的直接依据。100 GB 是需求侧的控制上限，这里的数字是本设计按当前规模做出的预测，两者不是同一口径。
 
 \subsection*{6.2.6　物理存储架构与归档}
 
@@ -1071,7 +1077,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \end{center}\nopagebreak[4]
 
 \begin{quote}
-\textbf{图 6-3　存储与归档架构图}：上层为主库（读写），右侧一台只读从库（报表、导出与备份读），下方为历史库（学期卷、批次卷、年度卷）与对象存储（附件、材料）。主库到历史库的箭头写按学期、按批次归档，归档表结构与主表一致，两侧数据经左侧的合并视图按学期键并集后只读；主库到对象存储的箭头标''只存位置''，文件不入库。主库内标出年增行数最多的三张表（成绩明细、评教结果、时间片占用）及其归档去向。
+\textbf{图 6-3　存储与归档架构图}：上层为主库（读写），右侧一台只读从库（报表、导出与备份读），下方为历史库（学期卷、批次卷、年度卷）与对象存储（附件、材料）。主库到历史库的箭头写按学期、按批次归档，归档表结构与主表一致，两侧数据经左侧的合并视图按学期键并集后只读；主库到对象存储的箭头标''只存位置''，文件不入库。主库内标出年增行数最多的三张表（成绩明细、评教结果、成绩记录）及其归档去向。
 \end{quote}
 
 存储架构的四条判断：\textbf{主从分离}用于读写分工，写与强一致读走主库，统计与导出走从库，从库延迟超过阈值时降级为主库快照并标注统计时点；\textbf{按学期归档}用于增长快的表，归档后主库只留在办与近三年数据，历史查询经视图合并；\textbf{分区只在必要时用}，InnoDB 的分区表要求分区键出现在每个唯一键中，这与本库大量以业务码为主键的设计冲突，因此只有行数过千万且查询天然按学期裁剪的表（成绩明细、评教结果）才考虑分区，且分区键并入主键；\textbf{大字段外置}，附件与毕设材料只存受控定位，文件放对象存储，避免大字段把行撑大、拖慢全表扫描。
@@ -1082,7 +1088,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 { % do not increment counter
 \begingroup\small
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.287\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.129\linewidth}>{\raggedright\arraybackslash}p{0.257\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.269\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.134\linewidth}>{\raggedright\arraybackslash}p{0.269\linewidth}@{}}
 \multicolumn{5}{@{}l@{}}{\sffamily\bfseries 表 6-10　存储与归档结论}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -1119,7 +1125,6 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \texttt{review\_\allowbreak{}result} & 是（按批次） & 候选 & 主库→历史库 & 只在汇总期集中读，之后只做留档 \\
 \texttt{enrollment} & 是（三年外） & 否 & 主库→历史库 & 选课与成绩查询只关心在办与近期 \\
 \texttt{grade\_\allowbreak{}record} & 是（按学期） & 否 & 主库→历史库 & 与修读同步归档 \\
-\texttt{timeslot\_\allowbreak{}occupancy} & 是（按学期） & 否 & 主库→历史库 & 冲突判定只查当前与下一学期 \\
 \texttt{audit\_\allowbreak{}log} & 是（按年） & 否 & 主库→历史库 & 审计抽查以近期为主，历史可查归档 \\
 \texttt{attachment}、\texttt{thesis\_\allowbreak{}material} & 否 & 否 & 主库 + 对象存储 & 主库存元数据，文件外置 \\
 其余表 & 否 & 否 & 主库 & 主数据与码表，量级稳定 \\
@@ -1131,7 +1136,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 备份分三层：每日全量、binlog 持续归档、按学期做一次归档库快照。恢复目标是单库时间点恢复，恢复边界按学期划分------任一学期的数据可以独立恢复到该学期末的状态，不影响其他学期。
 
-恢复演练每学期一次，指标是恢复点目标 5 分钟（binlog 归档间隔决定）与恢复时间目标 4 小时（含全量恢复与 binlog 重放）。主库故障时以最近一次复制点为恢复边界，可能丢失最近一个 binlog 归档间隔内已提交的事务；binlog 重放按原事务顺序重做，不会重复写入。业务侧重试则分两类：修读与占用有唯一约束兜着，重试撞键即被拒绝；审批单与改分申请这类单据在写入时生成单据号，重试会多开一张，因此由服务层在调用前用请求号去重（6.4）。批处理任务按批次号可重跑，重跑覆盖同一批次而不追加新批次。
+恢复演练每学期一次，指标是恢复点目标 5 分钟（binlog 归档间隔决定）与恢复时间目标 4 小时（含全量恢复与 binlog 重放）。主库故障时以最近一次复制点为恢复边界，可能丢失最近一个 binlog 归档间隔内已提交的事务；binlog 重放按原事务顺序重做，不会重复写入。业务侧重试则分两类：修读有唯一约束兜着，重试撞键即被拒绝；审批单与改分申请这类单据在写入时生成单据号，重试会多开一张，因此由服务层在调用前用请求号去重（6.4）。批处理任务按批次号可重跑，重跑覆盖同一批次而不追加新批次。
 
 \section*{6.3　安全性设计}
 
@@ -1158,9 +1163,9 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 \section*{6.4　并发与事务设计}
 
-\textbf{事务边界}按业务操作划，一次操作一个事务，写全成功或全失败。典型三例：选课事务覆盖''已选人数加一、写选课记录、写学生时间片占用''三步；成绩发布事务覆盖''一次写完整班发布时间''；审批生效事务覆盖''写审批记录、推进当前环节、联动业务单状态与占用''。过程中不开事务也不提交，边界落在调用方，服务层的每次业务调用因此必须把整串过程调用包在一个事务里------排课、选课这类多步写入中途失败时，已写的占用与计数要靠这个事务整笔回滚。跨外部系统的调用一律放在事务之外，接口失败不影响已提交的业务结果。
+\textbf{事务边界}按业务操作划，一次操作一个事务，写全成功或全失败。典型三例：选课事务覆盖''锁教学班与学生、复验时间冲突、已选人数加一、写选课记录''三步；成绩发布事务覆盖''一次写完整班发布时间''；审批生效事务覆盖''写审批记录、推进当前环节、联动业务单状态与安排''。过程中不开事务也不提交，边界落在调用方，服务层的每次业务调用因此必须把整串过程调用包在一个事务里------排课、选课这类多步写入中途失败时，已写的安排与计数要靠这个事务整笔回滚。跨外部系统的调用一律放在事务之外，接口失败不影响已提交的业务结果。
 
-\textbf{加锁顺序}全库统一：先锁业务根（教学班、考试、成绩记录、单据），再锁共享资源行，资源行按资源类型升序取，同一资源内按 \texttt{(term\_\allowbreak{}code,\allowbreak{}\ resource\_\allowbreak{}type,\allowbreak{}\ resource\_\allowbreak{}id)} 的规范键升序。排课依次取教室、教师、班级三类，排考取教室、监考教师，选课在锁住教学班行之后写本生的学生占用。统一顺序是避免交叉等待的唯一办法；锁等待超时与死锁只重试整条幂等命令，不做部分重试。
+\textbf{加锁顺序}全库统一：先锁业务根（教学班、考试、成绩记录、审批单），再按教室、教师、班级、学生的固定顺序锁共享主数据行，同一类内按主键升序取；冲突判定查询候选安排时再加共享锁。排课依次锁教室、教师、班级，排考锁教室与监考教师，选课在锁住教学班行之后锁学生行。统一顺序是避免交叉等待的唯一办法；锁等待超时与死锁只重试整条幂等命令，不做部分重试。
 
 并发请求获取锁的顺序如图 6-5 所示。
 
@@ -1170,10 +1175,10 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \end{center}\nopagebreak[4]
 
 \begin{quote}
-\textbf{图 6-5　并发加锁顺序时序图}：三个并发请求（两名学生选同一教学班、一名教师在排考）在同一张图上交错。纵轴为请求，横轴为时间。两个学生争的是同一个教学班行，各自写自己那一条学生占用行；学生 B 在第一个请求提交后才拿到教学班行锁，等待发生在业务根上。教师的排考先锁考试行，再按规范键升序取教室占用行与监考教师占用行。行下括线是各请求的事务边界，时间轴是示意刻度，只表示先后。
+\textbf{图 6-5　并发加锁顺序时序图}：三个并发请求（两名学生选同一教学班、一名教务管理员在排考）在同一张图上交错。纵轴为请求，横轴为时间。两个学生争的是同一个教学班行，各自锁住自己的学生行并写自己的修读记录；学生 B 在第一个请求提交后才拿到教学班行锁，等待发生在业务根上。教务排考先锁考试安排，再依次锁教室、监考教师与考生主数据行，并以共享锁读取上课安排、已发布考试与已通过借用复验。行下括线是各请求的事务边界，时间轴是示意刻度，只表示先后。
 \end{quote}
 
-\textbf{兜底与幂等}分两段看：结构能兜住的，靠唯一约束------名额计数由 4.3 的生成列唯一约束保证一人一学期一门课只留一条有效修读，时间片由占用表主键保证同一区间只留一条记录，重复登记同区间因此在写入前就被判定拦下；结构兜不住的，靠业务键与批次号------毕业核算以批次号为唯一键，同一批次重跑覆盖本次结论而不追加新批次。审批单与改分申请这类一次一单的单据不做幂等：单据号在写入时生成，重试会开出第二张单，去重由服务层的请求号在调用前完成，库内只保证不出现半份数据。
+\textbf{兜底与幂等}分两段看：结构能兜住的，靠唯一约束------名额计数由 4.3 的生成列唯一约束保证一人一学期一门课只留一条有效修读，同一考试同一考生由应考分配复合主键只落一室；结构兜不住的，靠业务键与批次号------毕业核算以批次号为唯一键，同一批次重跑覆盖本次结论而不追加新批次。审批单与改分申请这类一次一单的单据不做幂等：单据号在写入时生成，重试会开出第二张单，去重由服务层的请求号在调用前完成，库内只保证不出现半份数据。
 
 \textbf{三处热点}的处理方式各不相同，共同点是都不靠延长锁时间来换正确性。
 
@@ -1181,7 +1186,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 
 { % do not increment counter
 \begingroup\small
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.377\linewidth}>{\raggedright\arraybackslash}p{0.232\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.376\linewidth}>{\raggedright\arraybackslash}p{0.232\linewidth}@{}}
 \multicolumn{4}{@{}l@{}}{\sffamily\bfseries 表 6-11　三处热点的并发处理}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -1210,14 +1215,14 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-选课名额 & 同一教学班的已选人数 & 锁教学班行，事务内完成''判容量---加计数---写记录与占用''；退选只释放，不判冲突 & 名额已满，本次不产生任何记录 \\
-时间片占用 & 同一资源的同一时段 & 写入前做加锁的区间相交判定：先按规范键锁住该资源在该学期的候选占用行，再判区间与单双周；同一区间命中有效行就拒绝、命中作废行就复用，相交但不相同的区间由这次判定挡下 & 时间冲突，请另选时段 \\
+选课名额 & 同一教学班的已选人数 & 锁教学班行与学生行，事务内完成''判时间冲突---判容量---加计数---写记录''；退选只释放，不判冲突 & 名额已满，本次不产生任何记录 \\
+时间资源 & 同一资源的同一时段 & 写入前先按资源类型顺序锁住教室、教师、班级、学生主数据行，再查有效上课安排、已发布考试与已通过借用的候选行并加共享锁，比较节次、周次与单双周 & 时间冲突，请另选时段 \\
 成绩发布 & 同一教学班的整班发布时间 & 锁教学班行与整班成绩记录，一次事务为整班写入发布时间；读侧只认发布时间非空的当前成绩 & 整班停在已提交，可重试发布 \\
 \end{longtable}
 \endgroup
 }
 
-占用登记的加锁读落在两处：一处是按二级索引取候选行------资源类型、资源标识、学期、星期取等值，节次取范围，锁住同一资源的同一星期这一小段，不同资源、不同星期互不阻塞；另一处是按主键再读一次同区间的行，判断它上面是有效行还是已作废的旧行。两个区间相交但不完全相同的登记因此能串行判定：先到的一方写入后，后到的一方在锁内重新读到对方已提交的行，判定失败；两次登记的区间完全相同时，后到的一方在主键上被明确拒绝或复用旧行。
+冲突串行化落在主数据行的排他锁上：每次写入先锁住涉及的教室、教师、班级或学生主数据行，其他事务对同一资源的判定必须等前一个提交后才能取得该锁；取得锁后的冲突查询按资源来源索引取候选安排并加共享锁，读到的总是最新已提交数据。不同资源之间互不阻塞，同一资源的两次并发安排只有一个能通过。
 
 \textbf{隔离级别}取 \texttt{REPEATABLE\ READ}，与 InnoDB 默认一致。强一致读使用当前读（加锁读）以保证判定基于最新已提交数据；统计与报表在只读从库取快照并标注统计时点；不用脏读换性能，也不为报表放宽隔离级别。批量核算（毕业资格）按批次号一次写入，同一批次重跑以批次号为唯一键覆盖本次结论，不产生重复批次。
 
@@ -1265,7 +1270,7 @@ BL & \texttt{TINYINT(1)} & 布尔标志，取 0/1 \\
 \bottomrule\noalign{}
 \endlastfoot
 1 & 主键用代理键还是业务码 & 用业务码，概念、逻辑、物理三层标识一致 & 业务码一旦分配不可改，改号须人工核准并在日志中留痕 \\
-2 & 时间资源分开建表还是一张表 & 一张 \texttt{timeslot\_\allowbreak{}occupancy} 加资源类型 & 资源标识变成多态列，失去外键约束，靠过程保证 \\
+2 & 时间资源分开建表还是一张表 & 时间留在各自业务表（上课安排、考试安排与考场、借用单、修读），通过关系推导课表 & 时间冲突判定需跨多张来源表查询，统一收在公共判定过程并要求写前锁住资源主数据行 \\
 3 & 名额用扣减字段还是计数 & 用已选人数计数，剩余名额派生 & 每次选课都要更新同一行，热点集中 \\
 4 & 审批状态放业务单还是公共单 & 只放 \texttt{approval}，业务单不存审核字段 & 查一张业务单要连接审批单，多一次连接 \\
 5 & 成绩存当前值还是逐版留存 & 一条成绩记录放当前值，原值留在改分申请 & 成绩表不再保留历史值，查原值要回改分申请 \\
@@ -1348,9 +1353,9 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-图 A-1 & 排课与调课审批 & 写占用前复验、两级审批流转、原占用作废与新占用登记 \\
-图 A-2 & 排考与缓考 & 按实际考生核对容量与时段，缓考批准后释放个人占用 \\
-图 A-3 & 教室借用审批 & 申请时预检与终审复验两次校验、终审才写占用 \\
+图 A-1 & 排课与调课审批 & 写上课安排前复验、两级审批流转、原安排停用与新安排登记 \\
+图 A-2 & 排考与缓考 & 按实际考生核对容量与时段，缓考批准后本人退出原场次 \\
+图 A-3 & 教室借用审批 & 申请时预检与终审复验两次校验、终审通过才生效 \\
 图 A-4 & 学籍异动 & 审批生效与状态迁移、原值快照比对、终态不再受理 \\
 \end{longtable}
 \endgroup
@@ -1371,7 +1376,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 \end{center}\nopagebreak[4]
 
 \begin{quote}
-\textbf{图 A-2　排考与缓考}　教务处选择场次后核对覆盖班级、有效修读、缓考决定与容量。发布事务先按考场序号和学号分室，再按统一时段核对教室、监考和考生，任何一项冲突即撤销本次登记。缓考终审确认原考尚未开始，释放获准学生的原场占用，保留申请和原安排供后续编排。
+\textbf{图 A-2　排考与缓考}　教务处选择场次后核对覆盖班级、有效修读、缓考决定与容量。发布事务先按考场序号和学号分室，再按统一时段核对教室、监考和考生，任何一项冲突即撤销本次登记。缓考终审确认原考尚未开始，将获准学生从原场次当前名单排除，保留申请和原安排供后续编排。
 \end{quote}
 
 \begin{center}
@@ -1380,7 +1385,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 \end{center}\nopagebreak[4]
 
 \begin{quote}
-\textbf{图 A-3　教室借用审批}　泳道为教师、业务服务层、教务管理员、数据访问层。申请时预检只答能否提交、不写占用；院系岗初审、教务处岗终审，退回则单据置为退回。只有终审通过后才进入''借用生效事务''：按借用单复验，锁教室、读最新占用，通过才写占用；复验冲突则整笔回滚，终审结论不生效。
+\textbf{图 A-3　教室借用审批}　泳道为教师、业务服务层、教务管理员、数据访问层。申请时预检只答能否提交、不写安排；院系岗初审、教务处岗终审，退回则单据置为退回。只有终审通过后才进入''借用生效事务''：按借用单复验，锁教室、查最新上课与考试安排及已通过借用，通过才把审批单置为通过；复验冲突则整笔回滚，终审结论不生效。
 \end{quote}
 
 \begin{center}
@@ -1428,7 +1433,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 图 B-3 & ③ 成绩 & 9 张，计分方案与成绩项、成绩记录与明细，外挂改分与查卷两张申请单、试卷分析、绩点规则与档位 \\
 图 B-4 & ④ 考试 & 6 张，按考试覆盖班级，按修读确定考场，按申请关联缓考 \\
 图 B-5 & ⑤ 学籍 & 6 张，学籍与 \texttt{student} 一对一，异动按事件追加；异动类别与异动类别规则分两级判定，含家庭成员与毕业资格审核 \\
-图 B-6 & ⑥ 教室与时间资源 & 6 张，教学楼、教室（弱实体）、教室类型，教室借用单、节次基准与时间片占用 \\
+图 B-6 & ⑥ 教室与时间资源 & 5 张，教学楼、教室（弱实体）、教室类型，教室借用单与节次基准 \\
 图 B-7 & ⑦ 毕业设计 & 6 张，课题、选题申请、任务、阶段要求、阶段提交与变更申请 \\
 图 B-8 & ⑧ 评教 & 3 张，评价批次、问卷指标和评教结果 \\
 图 B-9 & ⑨ 审批与审计 & 3 张，审批单与审批记录、操作日志，十类业务共用的单据与留痕 \\
@@ -1502,7 +1507,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 
 { % do not increment counter
 \begingroup\footnotesize
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.131\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.140\linewidth}>{\raggedright\arraybackslash}p{0.144\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.134\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.134\linewidth}>{\raggedright\arraybackslash}p{0.143\linewidth}>{\raggedright\arraybackslash}p{0.148\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}@{}}
 \multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-1　关系模式清单}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
@@ -1551,70 +1556,69 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 6 & \texttt{admin} & 教务管理员 & \texttt{staff\_\allowbreak{}no} & --- & \texttt{college\_\allowbreak{}code} → \texttt{college}（人员归属） & 组织与人员 \\
 7 & \texttt{term} & 学期 & \texttt{term\_\allowbreak{}code} & --- & --- & 课程与选课 \\
 8 & \texttt{timeslot} & 节次基准 & (\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{period\_\allowbreak{}no}) & --- & \texttt{term\_\allowbreak{}code} → \texttt{term} & 教室与时间资源 \\
-9 & \texttt{timeslot\_\allowbreak{}occupancy} & 时间片占用 & (\texttt{resource\_\allowbreak{}type},\allowbreak{}\texttt{resource\_\allowbreak{}id},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{weekday},\allowbreak{}\texttt{start\_\allowbreak{}period},\allowbreak{}\texttt{start\_\allowbreak{}week},\allowbreak{}\texttt{end\_\allowbreak{}week},\allowbreak{}\texttt{week\_\allowbreak{}parity}) & --- & \texttt{term\_\allowbreak{}code} → \texttt{term}；资源为逻辑引用；\texttt{session\_\allowbreak{}no} → \texttt{class\_\allowbreak{}session}（可空） & 教室与时间资源 \\
-10 & \texttt{approval} & 审批单 & \texttt{approval\_\allowbreak{}no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}（可空）；\texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}（可空）；申请人为逻辑引用 & 审批与审计 \\
-11 & \texttt{approval\_\allowbreak{}step} & 审批记录 & \texttt{step\_id} & (\texttt{approval\_\allowbreak{}no},\allowbreak{}\texttt{step\_\allowbreak{}ord}) & \texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{admin\_\allowbreak{}no} → \texttt{admin} & 审批与审计 \\
-12 & \texttt{audit\_\allowbreak{}log} & 操作日志 & \texttt{log\_no} & --- & ---（被审对象为逻辑引用） & 审批与审计 \\
-13 & \texttt{attachment} & 附件 & \texttt{attachment\_\allowbreak{}no} & --- & \texttt{approval\_\allowbreak{}no} → \texttt{approval}（可空） & 课程与选课 \\
-14 & \texttt{course} & 课程 & \texttt{course\_\allowbreak{}no} & --- & \texttt{college\_\allowbreak{}code} → \texttt{college}（归口） & 课程与选课 \\
-15 & \texttt{program} & 培养方案 & \texttt{program\_\allowbreak{}no} & (\texttt{name},\allowbreak{}\texttt{grade\_\allowbreak{}year},\allowbreak{}\texttt{version\_\allowbreak{}no}) & --- & 课程与选课 \\
-16 & \texttt{program\_\allowbreak{}major} & 方案适用专业 & (\texttt{program\_\allowbreak{}no},\allowbreak{}\texttt{major\_\allowbreak{}code}) & --- & \texttt{program\_\allowbreak{}no} → \texttt{program}；\texttt{major\_\allowbreak{}code} → \texttt{major} & 课程与选课 \\
-17 & \texttt{program\_\allowbreak{}item} & 培养方案条目 & \texttt{item\_no} & (\texttt{program\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no}) & \texttt{program\_\allowbreak{}no} → \texttt{program}；\texttt{course\_\allowbreak{}no} → \texttt{course}；\texttt{requirement\_\allowbreak{}no} → \texttt{study\_\allowbreak{}requirement}；\texttt{assessment\_\allowbreak{}no} → \texttt{assessment\_\allowbreak{}type} & 课程与选课 \\
-18 & \texttt{study\_\allowbreak{}requirement} & 修读要求 & \texttt{requirement\_\allowbreak{}no} & \texttt{name} & --- & 课程与选课 \\
-19 & \texttt{assessment\_\allowbreak{}type} & 考核方式 & \texttt{assessment\_\allowbreak{}no} & \texttt{name} & --- & 课程与选课 \\
-20 & \texttt{course\_\allowbreak{}prerequisite} & 课程先修 & (\texttt{course\_\allowbreak{}no},\allowbreak{}\texttt{prereq\_\allowbreak{}course\_\allowbreak{}no}) & --- & 两列均 → \texttt{course} & 课程与选课 \\
-21 & \texttt{plan} & 开课计划 & \texttt{plan\_no} & --- & \texttt{course\_\allowbreak{}no} → \texttt{course}；\texttt{term\_\allowbreak{}code} → \texttt{term}；\texttt{college\_\allowbreak{}code} → \texttt{college}；\texttt{assessment\_\allowbreak{}no} → \texttt{assessment\_\allowbreak{}type}；\texttt{staff\_\allowbreak{}no} → \texttt{admin}（编制人） & 课程与选课 \\
-22 & \texttt{teaching\_\allowbreak{}class} & 教学班 & \texttt{open\_no} & --- & \texttt{plan\_no} → \texttt{plan} & 课程与选课 \\
-23 & \texttt{teaching\_\allowbreak{}assignment} & 教学班授课 & (\texttt{open\_no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 课程与选课 \\
-24 & \texttt{class\_\allowbreak{}group} & 教学班合班 & (\texttt{open\_no},\allowbreak{}\texttt{class\_\allowbreak{}no}) & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{class\_\allowbreak{}no} → \texttt{class} & 课程与选课 \\
-25 & \texttt{enrollment\_\allowbreak{}window} & 选课阶段 & \texttt{window\_\allowbreak{}no} & --- & \texttt{term\_\allowbreak{}code} → \texttt{term} & 课程与选课 \\
-26 & \texttt{enrollment} & 选课记录 & \texttt{enroll\_\allowbreak{}no} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{active\_\allowbreak{}flag}) & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{window\_\allowbreak{}no} → \texttt{enrollment\_\allowbreak{}window} & 课程与选课 \\
-27 & \texttt{schedule\_\allowbreak{}change} & 调课单 & \texttt{change\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{approval\_\allowbreak{}no} → \texttt{approval}（一单一审批）；(\texttt{target\_\allowbreak{}building\_\allowbreak{}code},\allowbreak{}\texttt{target\_\allowbreak{}room\_\allowbreak{}no}) → \texttt{room}（目标教室，可空）；\texttt{session\_\allowbreak{}no} → \texttt{class\_\allowbreak{}session}（可空）；\texttt{target\_\allowbreak{}teacher\_\allowbreak{}no} → \texttt{teacher}（可空） & 课程与选课 \\
-28 & \texttt{grade\_\allowbreak{}record} & 成绩记录 & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} & (\texttt{enroll\_\allowbreak{}no},\allowbreak{}\texttt{grade\_\allowbreak{}mark}) & \texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}（可空） & 成绩 \\
-29 & \texttt{grade\_\allowbreak{}item\_\allowbreak{}score} & 成绩明细 & (\texttt{grade\_\allowbreak{}record\_\allowbreak{}no},\allowbreak{}\texttt{item\_no}) & --- & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}record}；\texttt{item\_no} → \texttt{grading\_\allowbreak{}item} & 成绩 \\
-30 & \texttt{grading\_\allowbreak{}scheme} & 计分方案 & \texttt{open\_no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；(\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no}) → \texttt{gpa\_\allowbreak{}rule}（可空） & 成绩 \\
-31 & \texttt{grading\_\allowbreak{}item} & 成绩项 & \texttt{item\_no} & (\texttt{open\_no},\allowbreak{}\texttt{item\_\allowbreak{}code}) & \texttt{open\_no} → \texttt{grading\_\allowbreak{}scheme} & 成绩 \\
-32 & \texttt{grade\_\allowbreak{}change} & 改分申请 & \texttt{grade\_\allowbreak{}change\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}record}；\texttt{item\_no} → \texttt{grading\_\allowbreak{}item}（可空）；\texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{prev\_\allowbreak{}change\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}change}（可空）；\texttt{grade\_\allowbreak{}check\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}check}（可空） & 成绩 \\
-33 & \texttt{grade\_\allowbreak{}check} & 查卷申请 & \texttt{grade\_\allowbreak{}check\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}record}；\texttt{item\_no} → \texttt{grading\_\allowbreak{}item}（可空）；\texttt{approval\_\allowbreak{}no} → \texttt{approval} & 成绩 \\
-34 & \texttt{paper\_\allowbreak{}analysis} & 试卷分析 & \texttt{open\_no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 成绩 \\
-35 & \texttt{gpa\_\allowbreak{}rule} & 绩点规则 & (\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no}) & --- & --- & 成绩 \\
-36 & \texttt{gpa\_\allowbreak{}rule\_\allowbreak{}band} & 绩点档位 & (\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no},\allowbreak{}\texttt{band\_no}) & --- & (\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no}) → \texttt{gpa\_\allowbreak{}rule} & 成绩 \\
-37 & \texttt{exam\_\allowbreak{}schedule} & 考试安排 & \texttt{exam\_no} & --- & \texttt{term\_\allowbreak{}code} → \texttt{term}；\texttt{prev\_\allowbreak{}exam\_\allowbreak{}no} → \texttt{exam\_\allowbreak{}schedule}（可空） & 考试 \\
-38 & \texttt{exam\_\allowbreak{}class} & 考试覆盖教学班 & (\texttt{exam\_no},\allowbreak{}\texttt{open\_no}) & --- & \texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}；\texttt{open\_no} → \texttt{teaching\_\allowbreak{}class} & 考试 \\
-39 & \texttt{exam\_\allowbreak{}room} & 考场分配 & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no}) & --- & \texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}；(\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) → \texttt{room} & 考试 \\
-40 & \texttt{exam\_\allowbreak{}invigilator} & 监考安排 & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & --- & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no}) → \texttt{exam\_\allowbreak{}room}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 考试 \\
-41 & \texttt{exam\_\allowbreak{}deferral} & 缓考申请 & \texttt{deferral\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}；\texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{prev\_\allowbreak{}deferral\_\allowbreak{}no} → \texttt{exam\_\allowbreak{}deferral}（可空） & 考试 \\
-42 & \texttt{student\_\allowbreak{}status} & 学籍 & \texttt{student\_\allowbreak{}no} & --- & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{college\_\allowbreak{}code} → \texttt{college}；\texttt{major\_\allowbreak{}code} → \texttt{major}；\texttt{class\_\allowbreak{}no} → \texttt{class} & 学籍 \\
-43 & \texttt{status\_\allowbreak{}change} & 学籍异动 & \texttt{change\_\allowbreak{}no} & --- & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{type\_\allowbreak{}code} → \texttt{change\_\allowbreak{}type}；\texttt{approval\_\allowbreak{}no} → \texttt{approval} & 学籍 \\
-44 & \texttt{change\_\allowbreak{}type} & 异动类别 & \texttt{type\_\allowbreak{}code} & \texttt{name} & --- & 学籍 \\
-45 & \texttt{change\_\allowbreak{}rule} & 异动类别规则 & (\texttt{type\_\allowbreak{}code},\allowbreak{}\texttt{from\_\allowbreak{}status}) & --- & \texttt{type\_\allowbreak{}code} → \texttt{change\_\allowbreak{}type} & 学籍 \\
-46 & \texttt{family} & 家庭成员 & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{name},\allowbreak{}\texttt{relation}) & --- & \texttt{student\_\allowbreak{}no} → \texttt{student} & 学籍 \\
-47 & \texttt{grad\_\allowbreak{}audit} & 毕业资格审核 & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{batch\_\allowbreak{}no}) & --- & \texttt{student\_\allowbreak{}no} → \texttt{student} & 学籍 \\
-48 & \texttt{building} & 教学楼 & \texttt{building\_\allowbreak{}code} & --- & --- & 教室与时间资源 \\
-49 & \texttt{room\_\allowbreak{}type} & 教室类型 & \texttt{room\_\allowbreak{}type\_\allowbreak{}no} & \texttt{name} & --- & 教室与时间资源 \\
-50 & \texttt{room} & 教室 & (\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) & --- & \texttt{building\_\allowbreak{}code} → \texttt{building}；\texttt{room\_\allowbreak{}type\_\allowbreak{}no} → \texttt{room\_\allowbreak{}type} & 教室与时间资源 \\
-51 & \texttt{title\_\allowbreak{}change} & 职称变更 & (\texttt{teacher\_\allowbreak{}no},\allowbreak{}\texttt{effect\_\allowbreak{}date}) & --- & \texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 组织与人员 \\
-52 & \texttt{teaching\_\allowbreak{}qualification} & 授课资格 & (\texttt{teacher\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no}) & --- & \texttt{teacher\_\allowbreak{}no} → \texttt{teacher}；\texttt{course\_\allowbreak{}no} → \texttt{course} & 组织与人员 \\
-53 & \texttt{review\_\allowbreak{}batch} & 评价批次 & \texttt{batch\_\allowbreak{}no} & --- & \texttt{term\_\allowbreak{}code} → \texttt{term} & 评教 \\
-54 & \texttt{review\_\allowbreak{}item} & 问卷指标 & \texttt{item\_\allowbreak{}code} & --- & \texttt{batch\_\allowbreak{}no} → \texttt{review\_\allowbreak{}batch} & 评教 \\
-55 & \texttt{review\_\allowbreak{}result} & 评教结果 & (\texttt{enroll\_\allowbreak{}no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & --- & \texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher}；\texttt{batch\_\allowbreak{}no} → \texttt{review\_\allowbreak{}batch} & 评教 \\
-56 & \texttt{thesis\_\allowbreak{}topic} & 毕设课题 & \texttt{topic\_\allowbreak{}no} & --- & \texttt{tutor\_\allowbreak{}no} → \texttt{teacher}；\texttt{tutor\_\allowbreak{}no2} → \texttt{teacher}（可空）；\texttt{approval\_\allowbreak{}no} → \texttt{approval}（可空） & 毕业设计 \\
-57 & \texttt{thesis\_\allowbreak{}topic\_\allowbreak{}apply} & 选题申请 & \texttt{apply\_\allowbreak{}no} & --- & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{topic\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}topic} & 毕业设计 \\
-58 & \texttt{thesis\_\allowbreak{}project} & 毕设任务 & \texttt{project\_\allowbreak{}no} & \texttt{apply\_\allowbreak{}no} & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{topic\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}topic}；\texttt{apply\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}topic\_\allowbreak{}apply} & 毕业设计 \\
-59 & \texttt{thesis\_\allowbreak{}stage\_\allowbreak{}req} & 毕设阶段要求 & \texttt{req\_no} & (\texttt{grad\_\allowbreak{}year},\allowbreak{}\texttt{stage}) & ---（届别为值，不建外键） & 毕业设计 \\
-60 & \texttt{thesis\_\allowbreak{}material} & 毕设阶段提交 & (\texttt{task\_no},\allowbreak{}\texttt{req\_no}) & --- & \texttt{task\_no} → \texttt{thesis\_\allowbreak{}project}；\texttt{req\_no} → \texttt{thesis\_\allowbreak{}stage\_\allowbreak{}req}；\texttt{approval\_\allowbreak{}no} → \texttt{approval}（可空） & 毕业设计 \\
-61 & \texttt{thesis\_\allowbreak{}change} & 毕设变更申请 & \texttt{change\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{project\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}project}；\texttt{approval\_\allowbreak{}no} → \texttt{approval} & 毕业设计 \\
-62 & \texttt{exam\_\allowbreak{}assignment} & 应考分配 & (\texttt{exam\_no},\allowbreak{}\texttt{enroll\_\allowbreak{}no}) & \texttt{deferral\_\allowbreak{}no} & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no}) → \texttt{exam\_\allowbreak{}room}；\texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{deferral\_\allowbreak{}no} → \texttt{exam\_\allowbreak{}deferral}（可空） & 考试 \\
-63 & \texttt{class\_\allowbreak{}session} & 上课安排 & \texttt{session\_\allowbreak{}no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher}；(\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) → \texttt{room} & 课程与选课 \\
-64 & \texttt{room\_\allowbreak{}booking} & 教室借用单 & \texttt{approval\_\allowbreak{}no} & --- & \texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{term\_\allowbreak{}code} → \texttt{term}；(\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) → \texttt{room} & 教室与时间资源 \\
-65 & \texttt{class\_\allowbreak{}major} & 教学班限选专业 & (\texttt{open\_no},\allowbreak{}\texttt{major\_\allowbreak{}code}) & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{major\_\allowbreak{}code} → \texttt{major} & 课程与选课 \\
+9 & \texttt{approval} & 审批单 & \texttt{approval\_\allowbreak{}no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}（可空）；\texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}（可空）；申请人为逻辑引用 & 审批与审计 \\
+10 & \texttt{approval\_\allowbreak{}step} & 审批记录 & \texttt{step\_id} & (\texttt{approval\_\allowbreak{}no},\allowbreak{}\texttt{step\_\allowbreak{}ord}) & \texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{admin\_\allowbreak{}no} → \texttt{admin} & 审批与审计 \\
+11 & \texttt{audit\_\allowbreak{}log} & 操作日志 & \texttt{log\_no} & --- & ---（被审对象为逻辑引用） & 审批与审计 \\
+12 & \texttt{attachment} & 附件 & \texttt{attachment\_\allowbreak{}no} & --- & \texttt{approval\_\allowbreak{}no} → \texttt{approval}（可空） & 课程与选课 \\
+13 & \texttt{course} & 课程 & \texttt{course\_\allowbreak{}no} & --- & \texttt{college\_\allowbreak{}code} → \texttt{college}（归口） & 课程与选课 \\
+14 & \texttt{program} & 培养方案 & \texttt{program\_\allowbreak{}no} & (\texttt{name},\allowbreak{}\texttt{grade\_\allowbreak{}year},\allowbreak{}\texttt{version\_\allowbreak{}no}) & --- & 课程与选课 \\
+15 & \texttt{program\_\allowbreak{}major} & 方案适用专业 & (\texttt{program\_\allowbreak{}no},\allowbreak{}\texttt{major\_\allowbreak{}code}) & --- & \texttt{program\_\allowbreak{}no} → \texttt{program}；\texttt{major\_\allowbreak{}code} → \texttt{major} & 课程与选课 \\
+16 & \texttt{program\_\allowbreak{}item} & 培养方案条目 & \texttt{item\_no} & (\texttt{program\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no}) & \texttt{program\_\allowbreak{}no} → \texttt{program}；\texttt{course\_\allowbreak{}no} → \texttt{course}；\texttt{requirement\_\allowbreak{}no} → \texttt{study\_\allowbreak{}requirement}；\texttt{assessment\_\allowbreak{}no} → \texttt{assessment\_\allowbreak{}type} & 课程与选课 \\
+17 & \texttt{study\_\allowbreak{}requirement} & 修读要求 & \texttt{requirement\_\allowbreak{}no} & \texttt{name} & --- & 课程与选课 \\
+18 & \texttt{assessment\_\allowbreak{}type} & 考核方式 & \texttt{assessment\_\allowbreak{}no} & \texttt{name} & --- & 课程与选课 \\
+19 & \texttt{course\_\allowbreak{}prerequisite} & 课程先修 & (\texttt{course\_\allowbreak{}no},\allowbreak{}\texttt{prereq\_\allowbreak{}course\_\allowbreak{}no}) & --- & 两列均 → \texttt{course} & 课程与选课 \\
+20 & \texttt{plan} & 开课计划 & \texttt{plan\_no} & --- & \texttt{course\_\allowbreak{}no} → \texttt{course}；\texttt{term\_\allowbreak{}code} → \texttt{term}；\texttt{college\_\allowbreak{}code} → \texttt{college}；\texttt{assessment\_\allowbreak{}no} → \texttt{assessment\_\allowbreak{}type}；\texttt{staff\_\allowbreak{}no} → \texttt{admin}（编制人） & 课程与选课 \\
+21 & \texttt{teaching\_\allowbreak{}class} & 教学班 & \texttt{open\_no} & --- & \texttt{plan\_no} → \texttt{plan} & 课程与选课 \\
+22 & \texttt{teaching\_\allowbreak{}assignment} & 教学班授课 & (\texttt{open\_no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 课程与选课 \\
+23 & \texttt{class\_\allowbreak{}group} & 教学班合班 & (\texttt{open\_no},\allowbreak{}\texttt{class\_\allowbreak{}no}) & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{class\_\allowbreak{}no} → \texttt{class} & 课程与选课 \\
+24 & \texttt{enrollment\_\allowbreak{}window} & 选课阶段 & \texttt{window\_\allowbreak{}no} & --- & \texttt{term\_\allowbreak{}code} → \texttt{term} & 课程与选课 \\
+25 & \texttt{enrollment} & 选课记录 & \texttt{enroll\_\allowbreak{}no} & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no},\allowbreak{}\texttt{term\_\allowbreak{}code},\allowbreak{}\texttt{active\_\allowbreak{}flag}) & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{window\_\allowbreak{}no} → \texttt{enrollment\_\allowbreak{}window} & 课程与选课 \\
+26 & \texttt{schedule\_\allowbreak{}change} & 调课单 & \texttt{change\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{approval\_\allowbreak{}no} → \texttt{approval}（一单一审批）；(\texttt{target\_\allowbreak{}building\_\allowbreak{}code},\allowbreak{}\texttt{target\_\allowbreak{}room\_\allowbreak{}no}) → \texttt{room}（目标教室，可空）；\texttt{session\_\allowbreak{}no} → \texttt{class\_\allowbreak{}session}（可空）；\texttt{target\_\allowbreak{}teacher\_\allowbreak{}no} → \texttt{teacher}（可空） & 课程与选课 \\
+27 & \texttt{grade\_\allowbreak{}record} & 成绩记录 & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} & (\texttt{enroll\_\allowbreak{}no},\allowbreak{}\texttt{grade\_\allowbreak{}mark}) & \texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}（可空） & 成绩 \\
+28 & \texttt{grade\_\allowbreak{}item\_\allowbreak{}score} & 成绩明细 & (\texttt{grade\_\allowbreak{}record\_\allowbreak{}no},\allowbreak{}\texttt{item\_no}) & --- & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}record}；\texttt{item\_no} → \texttt{grading\_\allowbreak{}item} & 成绩 \\
+29 & \texttt{grading\_\allowbreak{}scheme} & 计分方案 & \texttt{open\_no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；(\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no}) → \texttt{gpa\_\allowbreak{}rule}（可空） & 成绩 \\
+30 & \texttt{grading\_\allowbreak{}item} & 成绩项 & \texttt{item\_no} & (\texttt{open\_no},\allowbreak{}\texttt{item\_\allowbreak{}code}) & \texttt{open\_no} → \texttt{grading\_\allowbreak{}scheme} & 成绩 \\
+31 & \texttt{grade\_\allowbreak{}change} & 改分申请 & \texttt{grade\_\allowbreak{}change\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}record}；\texttt{item\_no} → \texttt{grading\_\allowbreak{}item}（可空）；\texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{prev\_\allowbreak{}change\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}change}（可空）；\texttt{grade\_\allowbreak{}check\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}check}（可空） & 成绩 \\
+32 & \texttt{grade\_\allowbreak{}check} & 查卷申请 & \texttt{grade\_\allowbreak{}check\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{grade\_\allowbreak{}record\_\allowbreak{}no} → \texttt{grade\_\allowbreak{}record}；\texttt{item\_no} → \texttt{grading\_\allowbreak{}item}（可空）；\texttt{approval\_\allowbreak{}no} → \texttt{approval} & 成绩 \\
+33 & \texttt{paper\_\allowbreak{}analysis} & 试卷分析 & \texttt{open\_no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 成绩 \\
+34 & \texttt{gpa\_\allowbreak{}rule} & 绩点规则 & (\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no}) & --- & --- & 成绩 \\
+35 & \texttt{gpa\_\allowbreak{}rule\_\allowbreak{}band} & 绩点档位 & (\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no},\allowbreak{}\texttt{band\_no}) & --- & (\texttt{gpa\_\allowbreak{}rule\_\allowbreak{}no},\allowbreak{}\texttt{gpa\_\allowbreak{}ver\_\allowbreak{}no}) → \texttt{gpa\_\allowbreak{}rule} & 成绩 \\
+36 & \texttt{exam\_\allowbreak{}schedule} & 考试安排 & \texttt{exam\_no} & --- & \texttt{term\_\allowbreak{}code} → \texttt{term}；\texttt{prev\_\allowbreak{}exam\_\allowbreak{}no} → \texttt{exam\_\allowbreak{}schedule}（可空） & 考试 \\
+37 & \texttt{exam\_\allowbreak{}class} & 考试覆盖教学班 & (\texttt{exam\_no},\allowbreak{}\texttt{open\_no}) & --- & \texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}；\texttt{open\_no} → \texttt{teaching\_\allowbreak{}class} & 考试 \\
+38 & \texttt{exam\_\allowbreak{}room} & 考场分配 & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no}) & --- & \texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}；(\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) → \texttt{room} & 考试 \\
+39 & \texttt{exam\_\allowbreak{}invigilator} & 监考安排 & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & --- & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no}) → \texttt{exam\_\allowbreak{}room}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 考试 \\
+40 & \texttt{exam\_\allowbreak{}deferral} & 缓考申请 & \texttt{deferral\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{exam\_no} → \texttt{exam\_\allowbreak{}schedule}；\texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{prev\_\allowbreak{}deferral\_\allowbreak{}no} → \texttt{exam\_\allowbreak{}deferral}（可空） & 考试 \\
+41 & \texttt{student\_\allowbreak{}status} & 学籍 & \texttt{student\_\allowbreak{}no} & --- & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{college\_\allowbreak{}code} → \texttt{college}；\texttt{major\_\allowbreak{}code} → \texttt{major}；\texttt{class\_\allowbreak{}no} → \texttt{class} & 学籍 \\
+42 & \texttt{status\_\allowbreak{}change} & 学籍异动 & \texttt{change\_\allowbreak{}no} & --- & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{type\_\allowbreak{}code} → \texttt{change\_\allowbreak{}type}；\texttt{approval\_\allowbreak{}no} → \texttt{approval} & 学籍 \\
+43 & \texttt{change\_\allowbreak{}type} & 异动类别 & \texttt{type\_\allowbreak{}code} & \texttt{name} & --- & 学籍 \\
+44 & \texttt{change\_\allowbreak{}rule} & 异动类别规则 & (\texttt{type\_\allowbreak{}code},\allowbreak{}\texttt{from\_\allowbreak{}status}) & --- & \texttt{type\_\allowbreak{}code} → \texttt{change\_\allowbreak{}type} & 学籍 \\
+45 & \texttt{family} & 家庭成员 & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{name},\allowbreak{}\texttt{relation}) & --- & \texttt{student\_\allowbreak{}no} → \texttt{student} & 学籍 \\
+46 & \texttt{grad\_\allowbreak{}audit} & 毕业资格审核 & (\texttt{student\_\allowbreak{}no},\allowbreak{}\texttt{batch\_\allowbreak{}no}) & --- & \texttt{student\_\allowbreak{}no} → \texttt{student} & 学籍 \\
+47 & \texttt{building} & 教学楼 & \texttt{building\_\allowbreak{}code} & --- & --- & 教室与时间资源 \\
+48 & \texttt{room\_\allowbreak{}type} & 教室类型 & \texttt{room\_\allowbreak{}type\_\allowbreak{}no} & \texttt{name} & --- & 教室与时间资源 \\
+49 & \texttt{room} & 教室 & (\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) & --- & \texttt{building\_\allowbreak{}code} → \texttt{building}；\texttt{room\_\allowbreak{}type\_\allowbreak{}no} → \texttt{room\_\allowbreak{}type} & 教室与时间资源 \\
+50 & \texttt{title\_\allowbreak{}change} & 职称变更 & (\texttt{teacher\_\allowbreak{}no},\allowbreak{}\texttt{effect\_\allowbreak{}date}) & --- & \texttt{teacher\_\allowbreak{}no} → \texttt{teacher} & 组织与人员 \\
+51 & \texttt{teaching\_\allowbreak{}qualification} & 授课资格 & (\texttt{teacher\_\allowbreak{}no},\allowbreak{}\texttt{course\_\allowbreak{}no}) & --- & \texttt{teacher\_\allowbreak{}no} → \texttt{teacher}；\texttt{course\_\allowbreak{}no} → \texttt{course} & 组织与人员 \\
+52 & \texttt{review\_\allowbreak{}batch} & 评价批次 & \texttt{batch\_\allowbreak{}no} & --- & \texttt{term\_\allowbreak{}code} → \texttt{term} & 评教 \\
+53 & \texttt{review\_\allowbreak{}item} & 问卷指标 & \texttt{item\_\allowbreak{}code} & --- & \texttt{batch\_\allowbreak{}no} → \texttt{review\_\allowbreak{}batch} & 评教 \\
+54 & \texttt{review\_\allowbreak{}result} & 评教结果 & (\texttt{enroll\_\allowbreak{}no},\allowbreak{}\texttt{teacher\_\allowbreak{}no}) & --- & \texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher}；\texttt{batch\_\allowbreak{}no} → \texttt{review\_\allowbreak{}batch} & 评教 \\
+55 & \texttt{thesis\_\allowbreak{}topic} & 毕设课题 & \texttt{topic\_\allowbreak{}no} & --- & \texttt{tutor\_\allowbreak{}no} → \texttt{teacher}；\texttt{tutor\_\allowbreak{}no2} → \texttt{teacher}（可空）；\texttt{approval\_\allowbreak{}no} → \texttt{approval}（可空） & 毕业设计 \\
+56 & \texttt{thesis\_\allowbreak{}topic\_\allowbreak{}apply} & 选题申请 & \texttt{apply\_\allowbreak{}no} & --- & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{topic\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}topic} & 毕业设计 \\
+57 & \texttt{thesis\_\allowbreak{}project} & 毕设任务 & \texttt{project\_\allowbreak{}no} & \texttt{apply\_\allowbreak{}no} & \texttt{student\_\allowbreak{}no} → \texttt{student}；\texttt{topic\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}topic}；\texttt{apply\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}topic\_\allowbreak{}apply} & 毕业设计 \\
+58 & \texttt{thesis\_\allowbreak{}stage\_\allowbreak{}req} & 毕设阶段要求 & \texttt{req\_no} & (\texttt{grad\_\allowbreak{}year},\allowbreak{}\texttt{stage}) & ---（届别为值，不建外键） & 毕业设计 \\
+59 & \texttt{thesis\_\allowbreak{}material} & 毕设阶段提交 & (\texttt{task\_no},\allowbreak{}\texttt{req\_no}) & --- & \texttt{task\_no} → \texttt{thesis\_\allowbreak{}project}；\texttt{req\_no} → \texttt{thesis\_\allowbreak{}stage\_\allowbreak{}req}；\texttt{approval\_\allowbreak{}no} → \texttt{approval}（可空） & 毕业设计 \\
+60 & \texttt{thesis\_\allowbreak{}change} & 毕设变更申请 & \texttt{change\_\allowbreak{}no} & \texttt{approval\_\allowbreak{}no} & \texttt{project\_\allowbreak{}no} → \texttt{thesis\_\allowbreak{}project}；\texttt{approval\_\allowbreak{}no} → \texttt{approval} & 毕业设计 \\
+61 & \texttt{exam\_\allowbreak{}assignment} & 应考分配 & (\texttt{exam\_no},\allowbreak{}\texttt{enroll\_\allowbreak{}no}) & \texttt{deferral\_\allowbreak{}no} & (\texttt{exam\_no},\allowbreak{}\texttt{room\_\allowbreak{}seq\_\allowbreak{}no}) → \texttt{exam\_\allowbreak{}room}；\texttt{enroll\_\allowbreak{}no} → \texttt{enrollment}；\texttt{deferral\_\allowbreak{}no} → \texttt{exam\_\allowbreak{}deferral}（可空） & 考试 \\
+62 & \texttt{class\_\allowbreak{}session} & 上课安排 & \texttt{session\_\allowbreak{}no} & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{teacher\_\allowbreak{}no} → \texttt{teacher}；(\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) → \texttt{room} & 课程与选课 \\
+63 & \texttt{room\_\allowbreak{}booking} & 教室借用单 & \texttt{approval\_\allowbreak{}no} & --- & \texttt{approval\_\allowbreak{}no} → \texttt{approval}；\texttt{term\_\allowbreak{}code} → \texttt{term}；(\texttt{building\_\allowbreak{}code},\allowbreak{}\texttt{room\_no}) → \texttt{room} & 教室与时间资源 \\
+64 & \texttt{class\_\allowbreak{}major} & 教学班限选专业 & (\texttt{open\_no},\allowbreak{}\texttt{major\_\allowbreak{}code}) & --- & \texttt{open\_no} → \texttt{teaching\_\allowbreak{}class}；\texttt{major\_\allowbreak{}code} → \texttt{major} & 课程与选课 \\
 \end{longtable}
 \endgroup
 }
 
 \section*{C.2　核心表字段结构}
 
-本节收 21 张核心表的字段结构，按业务域先后排列。后补的四张业务表------应考分配、上课安排、教室借用单、教学班限选专业------另收在 C.5，编号接在本节之后，便于看出它们是后加的；两节合计 25 张，覆盖全部逐字段登记的表。
+本节收 20 张核心表的字段结构，按业务域先后排列。后补的四张业务表------应考分配、上课安排、教室借用单、教学班限选专业------另收在 C.5，编号接在本节之后，便于看出它们是后加的；两节合计 24 张，覆盖全部逐字段登记的表。
 
 
 
@@ -1928,70 +1932,8 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 
 { % do not increment counter
 \begingroup\footnotesize
-\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.147\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-7　时间片占用表 \texttt{timeslot\_\allowbreak{}occupancy}}\\[1.5pt]
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\centering
-序号
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-字段名称
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-字段代码
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-字段类型
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-可否为空
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-键
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-备注
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\multicolumn{7}{@{}l@{}}{\small（续）}\\[1.5pt]
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\centering
-序号
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-字段名称
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-字段代码
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-字段类型
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-可否为空
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-键
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-备注
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-1 & 资源类型 & \texttt{resource\_\allowbreak{}type} & CHAR(1) & 否 & PK & 1 教室 / 2 教师 / 3 班级 / 4 考场 / 5 学生 \\
-2 & 资源标识 & \texttt{resource\_\allowbreak{}id} & VARCHAR(60) & 否 & PK & 教室取''楼-教室号''，其余取业务码 \\
-3 & 学年学期码 & \texttt{term\_\allowbreak{}code} & VARCHAR(12) & 否 & PK/FK & \texttt{term} \\
-4 & 星期 & \texttt{weekday} & TINYINT & 否 & PK & 1--7 \\
-5 & 起始节 & \texttt{start\_\allowbreak{}period} & TINYINT & 否 & PK & 1--14 \\
-6 & 结束节 & \texttt{end\_\allowbreak{}period} & TINYINT & 否 & & 大于等于起始节 \\
-7 & 起始周 & \texttt{start\_\allowbreak{}week} & TINYINT & 否 & PK & 1--26，与结束周、单双周一起构成占用的生效区间 \\
-8 & 结束周 & \texttt{end\_\allowbreak{}week} & TINYINT & 否 & PK & 1--26 \\
-9 & 单双周 & \texttt{week\_\allowbreak{}parity} & CHAR(1) & 否 & PK & 0 全周 / 1 单周 / 2 双周 \\
-10 & 来源类型 & \texttt{source\_\allowbreak{}type} & CHAR(1) & 否 & & 1 排课 / 2 排考 / 3 借用 / 4 调课 / 5 停课 \\
-11 & 来源单据号 & \texttt{source\_\allowbreak{}doc\_\allowbreak{}no} & VARCHAR(30) & 是 & & 排课取开课编号，借用取审批单号 \\
-12 & 状态 & \texttt{status} & CHAR(1) & 否 & & 1 有效 / 0 已作废，只作废不删除 \\
-13 & 上课安排号 & \texttt{session\_\allowbreak{}no} & INT & 是 & FK & 按安排定位排课、调课和选课占用 \\
-\end{longtable}
-\endgroup
-}
-
-
-
-{ % do not increment counter
-\begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.096\linewidth}>{\raggedright\arraybackslash}p{0.147\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.198\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-8　审批单表 \texttt{approval}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-7　审批单表 \texttt{approval}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2053,7 +1995,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.160\linewidth}>{\raggedright\arraybackslash}p{0.120\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.185\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-9　审批记录表 \texttt{approval\_\allowbreak{}step}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-8　审批记录表 \texttt{approval\_\allowbreak{}step}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2110,7 +2052,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.153\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.194\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-10　成绩记录表 \texttt{grade\_\allowbreak{}record}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-9　成绩记录表 \texttt{grade\_\allowbreak{}record}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2168,7 +2110,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.170\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.177\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-11　成绩明细表 \texttt{grade\_\allowbreak{}item\_\allowbreak{}score}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-10　成绩明细表 \texttt{grade\_\allowbreak{}item\_\allowbreak{}score}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2221,7 +2163,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.181\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.166\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-12　改分申请表 \texttt{grade\_\allowbreak{}change}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-11　改分申请表 \texttt{grade\_\allowbreak{}change}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2283,7 +2225,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.182\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.165\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-13　查卷申请表 \texttt{grade\_\allowbreak{}check}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-12　查卷申请表 \texttt{grade\_\allowbreak{}check}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2340,7 +2282,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.166\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.181\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-14　计分方案表 \texttt{grading\_\allowbreak{}scheme}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-13　计分方案表 \texttt{grading\_\allowbreak{}scheme}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2396,7 +2338,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.174\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.173\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-15　绩点规则表 \texttt{gpa\_\allowbreak{}rule}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-14　绩点规则表 \texttt{gpa\_\allowbreak{}rule}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2449,7 +2391,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.179\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.168\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-16　绩点档位表 \texttt{gpa\_\allowbreak{}rule\_\allowbreak{}band}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-15　绩点档位表 \texttt{gpa\_\allowbreak{}rule\_\allowbreak{}band}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2506,7 +2448,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.154\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.193\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-17　考试安排表 \texttt{exam\_\allowbreak{}schedule}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-16　考试安排表 \texttt{exam\_\allowbreak{}schedule}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2567,7 +2509,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.163\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.183\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-18　教室表 \texttt{room}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-17　教室表 \texttt{room}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2623,7 +2565,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.132\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.213\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-19　评价批次表 \texttt{review\_\allowbreak{}batch}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-18　评价批次表 \texttt{review\_\allowbreak{}batch}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2681,7 +2623,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.131\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.216\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-20　评教结果表 \texttt{review\_\allowbreak{}result}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-19　评教结果表 \texttt{review\_\allowbreak{}result}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2738,7 +2680,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.150\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.197\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-21　毕设任务表 \texttt{thesis\_\allowbreak{}project}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-20　毕设任务表 \texttt{thesis\_\allowbreak{}project}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2798,7 +2740,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.175\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.172\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-22　调课单表 \texttt{schedule\_\allowbreak{}change}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-21　调课单表 \texttt{schedule\_\allowbreak{}change}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2869,7 +2811,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.154\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.154\linewidth}>{\raggedright\arraybackslash}p{0.170\linewidth}>{\raggedright\arraybackslash}p{0.170\linewidth}@{}}
-\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-23　① 组织与人员其余表}\\[1.5pt]
+\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-22　① 组织与人员其余表}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2921,7 +2863,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.149\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.155\linewidth}>{\raggedright\arraybackslash}p{0.172\linewidth}>{\raggedright\arraybackslash}p{0.172\linewidth}@{}}
-\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-24　② 课程与选课其余表}\\[1.5pt]
+\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-23　② 课程与选课其余表}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -2979,7 +2921,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.136\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.159\linewidth}>{\raggedright\arraybackslash}p{0.177\linewidth}>{\raggedright\arraybackslash}p{0.177\linewidth}@{}}
-\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-25　③ 成绩、④ 考试其余表}\\[1.5pt]
+\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-24　③ 成绩、④ 考试其余表}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3030,7 +2972,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.145\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.156\linewidth}>{\raggedright\arraybackslash}p{0.173\linewidth}>{\raggedright\arraybackslash}p{0.173\linewidth}@{}}
-\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-26　⑤ 学籍、⑥ 教室与时间资源、⑦ 毕业设计其余表}\\[1.5pt]
+\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-25　⑤ 学籍、⑥ 教室与时间资源、⑦ 毕业设计其余表}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3087,7 +3029,7 @@ D & 用例---模块---表---过程追溯 & 7.1 \\
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.131\linewidth}>{\raggedright\arraybackslash}p{0.110\linewidth}>{\raggedright\arraybackslash}p{0.115\linewidth}>{\raggedright\arraybackslash}p{0.229\linewidth}>{\raggedright\arraybackslash}p{0.172\linewidth}@{}}
-\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-27　⑧ 评教、⑨ 审批与审计其余表}\\[1.5pt]
+\multicolumn{6}{@{}l@{}}{\sffamily\bfseries 附表 C-26　⑧ 评教、⑨ 审批与审计其余表}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3138,7 +3080,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 { % do not increment counter
 \begingroup\small
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.298\linewidth}>{\raggedright\arraybackslash}p{0.265\linewidth}>{\raggedright\arraybackslash}p{0.381\linewidth}@{}}
-\multicolumn{3}{@{}l@{}}{\sffamily\bfseries 附表 C-28　编码列与结论列的取值口径}\\[1.5pt]
+\multicolumn{3}{@{}l@{}}{\sffamily\bfseries 附表 C-27　编码列与结论列的取值口径}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 表
@@ -3194,7 +3136,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.163\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.175\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-29　应考分配表 \texttt{exam\_\allowbreak{}assignment}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-28　应考分配表 \texttt{exam\_\allowbreak{}assignment}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3248,7 +3190,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.168\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.179\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-30　上课安排表 \texttt{class\_\allowbreak{}session}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-29　上课安排表 \texttt{class\_\allowbreak{}session}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3309,7 +3251,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.173\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.174\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-31　教室借用单表 \texttt{room\_\allowbreak{}booking}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-30　教室借用单表 \texttt{room\_\allowbreak{}booking}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3369,7 +3311,7 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 { % do not increment counter
 \begingroup\footnotesize
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.164\linewidth}>{\raggedright\arraybackslash}p{0.119\linewidth}>{\raggedright\arraybackslash}p{0.094\linewidth}>{\raggedright\arraybackslash}p{0.098\linewidth}>{\raggedright\arraybackslash}p{0.179\linewidth}@{}}
-\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-32　教学班限选专业表 \texttt{class\_\allowbreak{}major}}\\[1.5pt]
+\multicolumn{7}{@{}l@{}}{\sffamily\bfseries 附表 C-31　教学班限选专业表 \texttt{class\_\allowbreak{}major}}\\[1.5pt]
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\centering
 序号
@@ -3451,20 +3393,20 @@ C.2 和 C.5 列出核心表的字段类型、空值和取值要求。其余表�
 \bottomrule\noalign{}
 \endlastfoot
 UC-00-01 身份校验与角色鉴权 & S1 & \texttt{student}、\texttt{teacher}、\texttt{admin} & 无（服务层入口 + 视图授权） \\
-UC-00-02 时间片占用与冲突校验 & S2 & \texttt{timeslot\_\allowbreak{}occupancy}、\texttt{timeslot} & \texttt{sp\_\allowbreak{}precheck\_\allowbreak{}slot}、\texttt{sp\_\allowbreak{}occupy} \\
+UC-00-02 时间资源与冲突校验 & S2 & \texttt{timeslot}、\texttt{class\_\allowbreak{}session}、\texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}invigilator}、\texttt{room\_\allowbreak{}booking}、\texttt{exam\_\allowbreak{}assignment} & \texttt{sp\_\allowbreak{}precheck\_\allowbreak{}slot}、\texttt{sp\_\allowbreak{}check\_\allowbreak{}slot\_\allowbreak{}conflict} \\
 UC-00-03 名额占用 & S3 & \texttt{teaching\_\allowbreak{}class}、\texttt{enrollment} & \texttt{sp\_\allowbreak{}enroll} \\
-UC-00-04 名额释放 & S3 & \texttt{teaching\_\allowbreak{}class}、\texttt{enrollment}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}withdraw} \\
+UC-00-04 名额释放 & S3 & \texttt{teaching\_\allowbreak{}class}、\texttt{enrollment} & \texttt{sp\_\allowbreak{}withdraw} \\
 UC-00-05 两级审批流转 & S4 & \texttt{approval}、\texttt{approval\_\allowbreak{}step} & \texttt{sp\_\allowbreak{}approve}、\texttt{trg\_\allowbreak{}*\_\allowbreak{}immutable} \\
 UC-01-01 开课计划维护 & M1 & \texttt{plan}、\texttt{program}、\texttt{program\_\allowbreak{}item} & 服务层直写 \\
 UC-01-02 教学班维护 & M1 & \texttt{teaching\_\allowbreak{}class}、\texttt{teaching\_\allowbreak{}assignment}、\texttt{class\_\allowbreak{}group}、\texttt{class\_\allowbreak{}major} & 服务层直写 \\
-UC-01-03 自动／手动排课 & M1 & \texttt{teaching\_\allowbreak{}class}、\texttt{class\_\allowbreak{}session}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}schedule\_\allowbreak{}class} \\
-UC-01-04 学生选课 & M1 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}enroll} \\
-UC-01-05 学生退选 & M1 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}withdraw} \\
+UC-01-03 自动／手动排课 & M1 & \texttt{teaching\_\allowbreak{}class}、\texttt{class\_\allowbreak{}session}、\texttt{room}、\texttt{teacher}、\texttt{class\_\allowbreak{}group} & \texttt{sp\_\allowbreak{}schedule\_\allowbreak{}class} \\
+UC-01-04 学生选课 & M1 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class}、\texttt{class\_\allowbreak{}session}、\texttt{exam\_\allowbreak{}assignment} & \texttt{sp\_\allowbreak{}enroll} \\
+UC-01-05 学生退选 & M1 & \texttt{enrollment}、\texttt{teaching\_\allowbreak{}class} & \texttt{sp\_\allowbreak{}withdraw} \\
 UC-01-06 调课申请 & M1 & \texttt{class\_\allowbreak{}session}、\texttt{schedule\_\allowbreak{}change}、\texttt{approval} & \texttt{sp\_\allowbreak{}apply\_\allowbreak{}session\_\allowbreak{}change}、\texttt{sp\_\allowbreak{}apply\_\allowbreak{}schedule} \\
-UC-01-07 调课审批 & M1 & \texttt{class\_\allowbreak{}session}、\texttt{schedule\_\allowbreak{}change}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}approve}、\texttt{sp\_\allowbreak{}reschedule} \\
+UC-01-07 调课审批 & M1 & \texttt{class\_\allowbreak{}session}、\texttt{schedule\_\allowbreak{}change}、\texttt{room}、\texttt{teacher} & \texttt{sp\_\allowbreak{}approve}、\texttt{sp\_\allowbreak{}reschedule} \\
 UC-01-08 免听申请 & M1 & \texttt{approval}、\texttt{enrollment} & \texttt{sp\_\allowbreak{}approve} \\
 UC-01-09 免听审批 & M1 & \texttt{approval}、\texttt{approval\_\allowbreak{}step}、\texttt{enrollment} & \texttt{sp\_\allowbreak{}approve} \\
-UC-02-01 考试安排 & M2 & \texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}assignment}、\texttt{exam\_\allowbreak{}class}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}publish\_\allowbreak{}exam}、\texttt{sp\_\allowbreak{}exam\_\allowbreak{}arrange} \\
+UC-02-01 考试安排 & M2 & \texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}invigilator}、\texttt{exam\_\allowbreak{}assignment}、\texttt{exam\_\allowbreak{}class} & \texttt{sp\_\allowbreak{}publish\_\allowbreak{}exam}、\texttt{sp\_\allowbreak{}exam\_\allowbreak{}arrange} \\
 UC-02-02 考表发布与查询 & M2 & \texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{exam\_\allowbreak{}assignment}、\texttt{exam\_\allowbreak{}class} & \texttt{v\_\allowbreak{}exam\_\allowbreak{}roster}、\texttt{v\_\allowbreak{}exam\_\allowbreak{}students}、\texttt{v\_\allowbreak{}invigilation} \\
 UC-02-03 缓考申请 & M2 & \texttt{exam\_\allowbreak{}deferral}、\texttt{approval}、\texttt{enrollment} & 申请登记事务 \\
 UC-02-04 缓考审批 & M2 & \texttt{exam\_\allowbreak{}deferral}、\texttt{approval}、\texttt{approval\_\allowbreak{}step} & \texttt{sp\_\allowbreak{}approve} \\
@@ -3482,8 +3424,8 @@ UC-04-05 毕业资格审核 & M4 & \texttt{grad\_\allowbreak{}audit}、\texttt{p
 UC-04-06 学籍查询 & M4 & \texttt{student\_\allowbreak{}status}、\texttt{family}、\texttt{status\_\allowbreak{}change} & 视图 \\
 UC-05-01 教室资源维护 & M5 & \texttt{building}、\texttt{room\_\allowbreak{}type}、\texttt{room} & 服务层直写 \\
 UC-05-02 教室借用申请 & M5 & \texttt{room\_\allowbreak{}booking}、\texttt{approval} & \texttt{sp\_\allowbreak{}apply\_\allowbreak{}booking} \\
-UC-05-03 借用审批 & M5 & \texttt{approval}、\texttt{approval\_\allowbreak{}step}、\texttt{timeslot\_\allowbreak{}occupancy} & \texttt{sp\_\allowbreak{}approve}、\texttt{sp\_\allowbreak{}book\_\allowbreak{}approved} \\
-UC-05-04 教室使用统计 & M5 & \texttt{timeslot\_\allowbreak{}occupancy}、\texttt{room} & 视图 \texttt{v\_\allowbreak{}room\_\allowbreak{}schedule} \\
+UC-05-03 借用审批 & M5 & \texttt{approval}、\texttt{approval\_\allowbreak{}step}、\texttt{room\_\allowbreak{}booking} & \texttt{sp\_\allowbreak{}approve}、\texttt{sp\_\allowbreak{}book\_\allowbreak{}approved} \\
+UC-05-04 教室使用统计 & M5 & \texttt{exam\_\allowbreak{}schedule}、\texttt{exam\_\allowbreak{}room}、\texttt{class\_\allowbreak{}session}、\texttt{room\_\allowbreak{}booking}、\texttt{room} & 视图 \texttt{v\_\allowbreak{}room\_\allowbreak{}schedule} \\
 UC-06-01 维护教师基本信息 & M6 & \texttt{teacher} & 服务层直写 \\
 UC-06-02 维护职称与授课资格 & M6 & \texttt{title\_\allowbreak{}change}、\texttt{teaching\_\allowbreak{}qualification} & 服务层直写 \\
 UC-06-03 教师信息查询与统计 & M6 & \texttt{teacher}、\texttt{title\_\allowbreak{}change} & 视图 \\

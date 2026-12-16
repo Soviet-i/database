@@ -1,12 +1,13 @@
 -- 高校教务管理系统 建库脚本
 -- 由 build/gen_ddl.py 从物理模型（教务系统物理模型.pdm）与补充定义生成，请勿手工修改
--- 共 65 张表、533 个模型列，另加 created_at 与 updated_at
+-- 共 64 张表、520 个模型列，另加 created_at 与 updated_at
 -- 目标 MySQL 8.0，utf8mb4 / utf8mb4_0900_ai_ci，全部 InnoDB
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `timeslot_occupancy`;
 DROP TABLE IF EXISTS `class_major`;
 DROP TABLE IF EXISTS `room_booking`;
 DROP TABLE IF EXISTS `class_session`;
@@ -63,7 +64,6 @@ DROP TABLE IF EXISTS `attachment`;
 DROP TABLE IF EXISTS `audit_log`;
 DROP TABLE IF EXISTS `approval_step`;
 DROP TABLE IF EXISTS `approval`;
-DROP TABLE IF EXISTS `timeslot_occupancy`;
 DROP TABLE IF EXISTS `timeslot`;
 DROP TABLE IF EXISTS `term`;
 DROP TABLE IF EXISTS `admin`;
@@ -73,7 +73,7 @@ DROP TABLE IF EXISTS `class`;
 DROP TABLE IF EXISTS `major`;
 DROP TABLE IF EXISTS `college`;
 
--- 建表：按九个域分块，共 65 张
+-- 建表：按九个域分块，共 64 张
 
 -- ============================================================================
 -- ① 组织与人员（8 张）
@@ -835,7 +835,7 @@ CREATE TABLE `grad_audit` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕业资格审核';
 
 -- ============================================================================
--- ⑥ 教室与时间资源（6 张）
+-- ⑥ 教室与时间资源（5 张）
 -- ============================================================================
 
 CREATE TABLE `building` (
@@ -887,34 +887,6 @@ CREATE TABLE `timeslot` (
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_TIMESLOT` PRIMARY KEY (`term_code`, `period_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='节次基准';
-
-CREATE TABLE `timeslot_occupancy` (
-  `resource_type` char(1) NOT NULL COMMENT '资源类型',
-  `resource_id` varchar(60) NOT NULL COMMENT '资源标识',
-  `term_code` varchar(12) NOT NULL COMMENT '学年学期码',
-  `weekday` tinyint NOT NULL COMMENT '星期',
-  `start_period` tinyint NOT NULL COMMENT '起始节',
-  `start_week` tinyint NOT NULL COMMENT '起始周',
-  `end_week` tinyint NOT NULL COMMENT '结束周',
-  `week_parity` char(1) NOT NULL DEFAULT '0' COMMENT '单双周',
-  `end_period` tinyint NOT NULL COMMENT '结束节',
-  `source_type` char(1) NOT NULL COMMENT '来源类型',
-  `source_doc_no` varchar(30) COMMENT '来源单据号',
-  `status` char(1) NOT NULL DEFAULT '1' COMMENT '状态',
-  `session_no` int COMMENT '上课安排号',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_TIMESLOT_OCCUPANCY` PRIMARY KEY (`resource_type`, `resource_id`, `term_code`, `weekday`, `start_period`, `start_week`, `end_week`, `week_parity`)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_RESOURCE_TYPE` CHECK (`resource_type` IN ('1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_WEEK_PARITY` CHECK (`week_parity` IN ('0', '1', '2'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_SOURCE_TYPE` CHECK (`source_type` IN ('1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_STATUS` CHECK (`status` IN ('1', '0'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_WEEKDAY` CHECK (`weekday` BETWEEN 1 AND 7)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_START_PERIOD` CHECK (`start_period` BETWEEN 1 AND 14)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_END_PERIOD` CHECK (`end_period` BETWEEN 1 AND 14 AND `end_period` >= `start_period`)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_START_WEEK` CHECK (`start_week` BETWEEN 1 AND 26)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_END_WEEK` CHECK (`end_week` BETWEEN 1 AND 26 AND `end_week` >= `start_week`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='时间片占用';
 
 CREATE TABLE `room_booking` (
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
@@ -1161,7 +1133,7 @@ CREATE TABLE `audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志';
 
 -- ============================================================================
--- 外键约束（116 条引用）
+-- 外键约束（114 条引用）
 -- ============================================================================
 
 ALTER TABLE `major` ADD CONSTRAINT `FK_MAJOR_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1171,8 +1143,6 @@ ALTER TABLE `teacher` ADD CONSTRAINT `FK_TEACHER_COLLEGE` FOREIGN KEY (`college_
 ALTER TABLE `teacher` ADD CONSTRAINT `FK_TEACHER_COLLEGE_2` FOREIGN KEY (`teaching_college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `admin` ADD CONSTRAINT `FK_ADMIN_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `timeslot` ADD CONSTRAINT `FK_TIMESLOT_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `timeslot_occupancy` ADD CONSTRAINT `FK_TIMESLOT_OCCUPANCY_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `timeslot_occupancy` ADD CONSTRAINT `FK_TIMESLOT_OCCUPANCY_CLASS_SESSION` FOREIGN KEY (`session_no`) REFERENCES `class_session` (`session_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `approval` ADD CONSTRAINT `FK_APPROVAL_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `approval` ADD CONSTRAINT `FK_APPROVAL_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `approval_step` ADD CONSTRAINT `FK_APPROVAL_STEP_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;

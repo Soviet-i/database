@@ -28,14 +28,16 @@ CALL t_case('YH-01','综合验收','C16','考试-安排考试','少配一个名�
 CALL p_assert_error('YH-01',1644,'分室人数合计',
     'CALL sp_publish_exam(''R2-EX'',JSON_SET(@rooms,''$[1].count'',59))','按实际应考集核对总数');
 CALL sp_publish_exam('R2-EX',@rooms);
-CALL t_case('YH-02','综合验收','C16','考试-安排考试','两班 120 人按学号分两室','各 60 人，120 个不同学号，125 条占用');
+CALL t_case('YH-02','综合验收','C16','考试-安排考试','两班 120 人按学号分两室','各 60 人，120 个不同学号，考场、监考与分配共 125 条');
 CALL p_assert_eq('YH-02',(SELECT CONCAT(COUNT(DISTINCT student_no),'/',SUM(room_seq_no=1),'/',SUM(room_seq_no=2),
-    '/', (SELECT COUNT(*) FROM timeslot_occupancy WHERE source_doc_no='R2-EX' AND status='1'))
-    FROM v_exam_students WHERE exam_no='R2-EX'),'120/60/60/125','核对考生集合与三类资源');
+    '/', (SELECT (SELECT COUNT(*) FROM exam_room WHERE exam_no='R2-EX')
+                + (SELECT COUNT(*) FROM exam_invigilator WHERE exam_no='R2-EX')
+                + (SELECT COUNT(*) FROM exam_assignment WHERE exam_no='R2-EX')))
+    FROM v_exam_students WHERE exam_no='R2-EX'),'120/60/60/125','核对考生集合与三类考务记录');
 SET @app_role='teacher',@app_login_no='T004';
 CALL t_case('YH-23','综合验收','C15','考试-安排考试','合场考试第一室安排副监考','副监考仅查到本人负责的第一室');
 CALL p_assert_eq('YH-23',(SELECT GROUP_CONCAT(CONCAT(room_seq_no,'/',invigilator_role)) FROM v_invigilation
-    WHERE exam_no='R2-EX'),'1/2','副监考参与占用，工号与考场对应');
+    WHERE exam_no='R2-EX'),'1/2','副监考参与监考分配，工号与考场对应');
 SET @app_role='student',@app_login_no='TEST061';
 CALL t_case('YH-03','综合验收','','考试-学生考表','第二室首位考生查本人考场','只返回 A103');
 CALL p_assert_eq('YH-03',(SELECT GROUP_CONCAT(CONCAT(building_code,room_no)) FROM v_exam_roster WHERE exam_no='R2-EX'),
@@ -146,8 +148,8 @@ CALL p_assert_eq('YH-14',(SELECT GROUP_CONCAT(CONCAT(start_week,'-',end_week,':'
     '1-7:3:101:T006,8-8:6:103:T001,9-16:3:101:T006','原时段与目标时段均按批准范围保存');
 CALL t_case('YH-15','综合验收','C15','课程-教师调课','课表同步','五名学生新时段有效，原时段只有当周释放');
 CALL p_assert_eq('YH-15',(SELECT CONCAT(COUNT(*),'/',SUM(weekday=6),'/',
-    SUM(weekday=3 AND start_week<=8 AND end_week>=8)) FROM timeslot_occupancy
-    WHERE resource_type='5' AND status='1' AND source_doc_no='OP2610001'),'15/5/0','学生三段占用');
+    SUM(weekday=3 AND start_week<=8 AND end_week>=8)) FROM v_student_schedule
+    WHERE open_no='OP2610001' AND term_code='2026-2027-1'),'15/5/0','学生三段课表');
 CALL t_case('YH-16','综合验收','C12','课程-教师调课','重复办理原单','禁止重复生效');
 CALL p_assert_error('YH-16',1644,'未生效','CALL sp_reschedule(@ap)','已处理单据保持原结果');
 ROLLBACK TO adjust;
@@ -170,12 +172,14 @@ ROLLBACK TO parity;
 SAVEPOINT borrowing;
 CALL sp_apply_booking('T001','2026-2027-1','A','103',60,6,1,2,10,10,'0','社团活动',@ap);
 CALL sp_approve(@ap,'A001','1','初审');
-CALL sp_occupy('1','A-103','2026-2027-1',6,1,2,10,10,'0','3','OTHER','A');
-CALL t_case('YH-18','综合验收','C15','教室-借用','申请后房间被占','终审复验发现冲突');
-CALL p_assert_error('YH-18',1644,'SP_OCCUPY','CALL sp_approve(@ap,''A002'',''1'',''终审'')','终审失败回滚');
+CALL sp_apply_booking('T002','2026-2027-1','A','103',60,6,1,2,10,10,'0','另一活动',@ap2);
+CALL sp_approve(@ap2,'A001','1','同意');
+CALL sp_approve(@ap2,'A002','1','同意');
+CALL t_case('YH-18','综合验收','C15','教室-借用','另一借用获批后房间被占','终审复验发现冲突');
+CALL p_assert_error('YH-18',1644,'SP_BOOK','CALL sp_approve(@ap,''A002'',''1'',''终审'')','终审失败回滚');
 CALL t_case('YH-19','综合验收','C12','教室-借用','冲突后审批与时段','单据留在终审，仅一条初审轨迹');
 CALL p_assert_eq('YH-19',(SELECT CONCAT(a.status,'/',COUNT(*)) FROM approval a JOIN approval_step s USING(approval_no)
-    WHERE a.approval_no=@ap GROUP BY a.status),'2/1','审批和占用同成同败');
+    WHERE a.approval_no=@ap GROUP BY a.status),'2/1','审批和教室安排同成同败');
 ROLLBACK TO borrowing;
 
 SET timestamp=UNIX_TIMESTAMP('2026-12-15 12:00:00');

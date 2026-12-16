@@ -213,18 +213,8 @@ def routes_for(rects, panels, shape, model, seed, turncost=29, crosscost=28):
     def rank(es,weights,reverse=False):
         return sorted(es,key=lambda e:(-1 if reverse else 1)*e[1]+rng.integers(-weights,weights+1))
     hard=0
-    def rel_index(a, b, name):
-        for i, r in enumerate(rs):
-            if {r.a, r.b} == {a, b} and r.name == name:
-                return i
-        raise KeyError((a, b, name))
-
-    # 占用表横跨三个域，凡与它相连的联系都要穿过 ZY 面板间的走线带；
-    # 其中排课占用与教室占用画成一条水平直线，端口取三框重叠的中间高度。
-    route_ids = tuple(i for i, r in enumerate(rs)
-                      if 'TIMESLOT_OCCUPANCY' in (r.a, r.b))
-    straight_ids = (rel_index('CLASS_SESSION', 'TIMESLOT_OCCUPANCY', '排课占用'),
-                    rel_index('TIMESLOT_OCCUPANCY', 'ROOM', '占用'))
+    route_ids = ()
+    straight_ids = ()
     wall=blocked.copy()
     if False:
         for yy in range(panels['ZY'][1]-2,panels['ZY'][3]+3):
@@ -242,7 +232,6 @@ def routes_for(rects, panels, shape, model, seed, turncost=29, crosscost=28):
         else:
             limits=(3,9,width-3,height-3)
         rst=[]
-        # 排课占用与教室占用两条线要求是一根直线（没有拐角），不需要出框钩子。
         for stub in ((2,) if idx in straight_ids else (5,4,3,2)):
             sr,er=expand_port(start,stub),expand_port(end,stub)
             xa,ya=sr[-1]; xb,yb=er[-1]
@@ -263,8 +252,7 @@ def routes_for(rects, panels, shape, model, seed, turncost=29, crosscost=28):
         pts=sr[:-1]+[tuple(map(int,x)) for x in rst]+list(reversed(er[:-1]))
         add_route(used,hdeg,vdeg,pts)
         paths[idx]=simplify(pts)
-    if panels:
-        # 排课占用与教室占用两条线在版面里共用一根水平线（不留拐角）：端口取三框重叠的中间高度。
+    if panels and straight_ids:
         straight=straight_ids
         boxes=[rects[rs[i].a] for i in straight]+[rects[rs[i].b] for i in straight]
         ylo=max(min(b[1],b[3]) for b in boxes)

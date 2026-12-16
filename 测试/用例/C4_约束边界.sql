@@ -123,46 +123,50 @@ CALL p_assert_error('YS-13', 1644, '获准的缓考',
     '没有获准的缓考申请，缓考标记被触发器拒绝');
 
 CALL t_case('YS-14', '约束边界', 'C15', '',
-    '时间片占用的节次取 0、15 与边界值 1、14',
+    '上课安排的节次取 0、15 与边界值 1、14',
     '0 与 15 被 CHECK 拒绝，1 与 14 可以入库');
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND'', ''2026-2027-1'', 6, 0, 1, 1, 16, ''0'', ''1'', ''1'')', @y14a);
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND'', ''2026-2027-1'', 6, 15, 15, 1, 16, ''0'', ''1'', ''1'')', @y14b);
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND'', ''2026-2027-1'', 6, 1, 1, 1, 16, ''0'', ''1'', ''1''), '
-    '       (''5'', ''BND'', ''2026-2027-1'', 6, 14, 14, 1, 16, ''0'', ''1'', ''1'')', @y14c);
+SAVEPOINT sp_bnd1;
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 0, 1, 1, 16, ''0'', ''1'')', @y14a);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 15, 15, 1, 16, ''0'', ''1'')', @y14b);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 1, 1, 1, 16, ''0'', ''1''), '
+    '       (''OP2610006'', ''T001'', ''A'', ''103'', 6, 14, 14, 1, 16, ''0'', ''1'')', @y14c);
 CALL p_assert_eq('YS-14', CONCAT(@y14a, @y14b, '/', @y14c), '11/0',
     '起始节 0 与 15 越界被拒绝，边界 1 与 14 均可入库');
+ROLLBACK TO SAVEPOINT sp_bnd1;
 
 CALL t_case('YS-15', '约束边界', 'C15', '',
-    '时间片占用的周次取 0、27 与边界值 1、26',
+    '上课安排的周次取 0、27 与边界值 1、26',
     '0 与 27 被 CHECK 拒绝，1 与 26 可以入库');
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND2'', ''2026-2027-1'', 6, 1, 2, 0, 16, ''0'', ''1'', ''1'')', @y15a);
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND2'', ''2026-2027-1'', 6, 1, 2, 1, 27, ''0'', ''1'', ''1'')', @y15b);
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND2'', ''2026-2027-1'', 6, 1, 2, 1, 26, ''0'', ''1'', ''1'')', @y15c);
+SAVEPOINT sp_bnd2;
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 1, 2, 0, 16, ''0'', ''1'')', @y15a);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 1, 2, 1, 27, ''0'', ''1'')', @y15b);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 1, 2, 1, 26, ''0'', ''1'')', @y15c);
 CALL p_assert_eq('YS-15', CONCAT(@y15a, @y15b, '/', @y15c), '11/0',
     '周次 0 与 27 越界被拒绝，1 到 26 是合法边界区间');
+ROLLBACK TO SAVEPOINT sp_bnd2;
 
 CALL t_case('YS-16', '约束边界', 'C15', '',
     '节次区间：相邻不算冲突、部分重叠算冲突、先校验区间合法性',
     '1-2 与 3-4 可以共存，2-3 与 1-2 冲突，结束节小于起始节被 CHECK 拒绝');
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND3'', ''2026-2027-1'', 6, 5, 4, 1, 16, ''0'', ''1'', ''1'')', @y16a);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 6, 5, 4, 1, 16, ''0'', ''1'')', @y16a);
 SAVEPOINT sp_bnd3;
-CALL p_try('CALL sp_occupy(''5'', ''BND3'', ''2026-2027-1'', 6, 1, 2, 1, 16, ''0'', ''1'', ''DOC1'', ''A'')', @y16b);
-CALL p_try('CALL sp_occupy(''5'', ''BND3'', ''2026-2027-1'', 6, 3, 4, 1, 16, ''0'', ''1'', ''DOC2'', ''A'')', @y16c);
-CALL p_try('CALL sp_occupy(''5'', ''BND3'', ''2026-2027-1'', 6, 2, 3, 1, 16, ''0'', ''1'', ''DOC3'', ''A'')', @y16d);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 1, 2, 1, 16, ''0'', ''T001'')', @y16b);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 3, 4, 1, 16, ''0'', ''T001'')', @y16c);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 2, 3, 1, 16, ''0'', ''T001'')', @y16d);
 CALL p_assert_eq('YS-16', CONCAT(@y16a, @y16b, @y16c, @y16d), '1001',
     '结束节小于起始节被拒绝，相邻 3-4 可入库，2-3 与 1-2 相交被拒');
 ROLLBACK TO SAVEPOINT sp_bnd3;
@@ -170,30 +174,32 @@ ROLLBACK TO SAVEPOINT sp_bnd3;
 CALL t_case('YS-17', '约束边界', 'C15', '',
     '星期取 0、8 与边界值 1、7',
     '0 与 8 被 CHECK 拒绝，1 与 7 可以入库');
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND4'', ''2026-2027-1'', 0, 1, 2, 1, 16, ''0'', ''1'', ''1'')', @y17a);
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND4'', ''2026-2027-1'', 8, 1, 2, 1, 16, ''0'', ''1'', ''1'')', @y17b);
-CALL p_try('INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, '
-    'end_period, start_week, end_week, week_parity, source_type, status) '
-    'VALUES (''5'', ''BND4'', ''2026-2027-1'', 1, 1, 2, 1, 16, ''0'', ''1'', ''1''), '
-    '       (''5'', ''BND4'', ''2026-2027-1'', 7, 1, 2, 1, 16, ''0'', ''1'', ''1'')', @y17c);
+SAVEPOINT sp_bnd4;
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 0, 1, 2, 1, 16, ''0'', ''1'')', @y17a);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 8, 1, 2, 1, 16, ''0'', ''1'')', @y17b);
+CALL p_try('INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday, '
+    'start_period, end_period, start_week, end_week, week_parity, status) '
+    'VALUES (''OP2610006'', ''T001'', ''A'', ''103'', 1, 1, 2, 1, 16, ''0'', ''1''), '
+    '       (''OP2610006'', ''T001'', ''A'', ''103'', 7, 1, 2, 1, 16, ''0'', ''1'')', @y17c);
 CALL p_assert_eq('YS-17', CONCAT(@y17a, @y17b, '/', @y17c), '11/0',
     '星期 0 与 8 越界被拒绝，边界 1 与 7 均可入库');
+ROLLBACK TO SAVEPOINT sp_bnd4;
 
 CALL t_case('YS-18', '约束边界', 'C15', '',
-    '单双周：单周与双周相交可共存，全周与单双周相交都冲突；周次不相交的两次登记可以并存',
-    '节次区间相交时，单双周互斥的两次占用允许并存，周型为全周的第三次被挡住；周次区间不相交的登记各有各的主键，可以并存；与已有行完全同区间的重复登记被拒绝');
+    '单双周：单周与双周相交可共存，全周与单双周相交都冲突；周次不相交的两次安排可以并存',
+    '节次区间相交时，单双周互斥的两次安排允许并存，周型为全周的第三次被挡住；周次区间不相交的安排可以并存；与已有安排完全同区间的重复排课被拒绝');
 SAVEPOINT sp_parity;
-CALL p_try('CALL sp_occupy(''5'', ''BND5'', ''2026-2027-1'', 6, 1, 2, 1, 16, ''1'', ''1'', ''DOC4'', ''A'')', @y18a);
-CALL p_try('CALL sp_occupy(''5'', ''BND5'', ''2026-2027-1'', 6, 2, 3, 1, 16, ''2'', ''1'', ''DOC6'', ''A'')', @y18b);
-CALL p_try('CALL sp_occupy(''5'', ''BND5'', ''2026-2027-1'', 6, 3, 4, 1, 16, ''0'', ''1'', ''DOC5'', ''A'')', @y18c);
-CALL p_try('CALL sp_occupy(''5'', ''BND5'', ''2026-2027-1'', 6, 1, 2, 17, 18, ''0'', ''1'', ''DOC7'', ''A'')', @y18d);
-CALL p_try('CALL sp_occupy(''5'', ''BND5'', ''2026-2027-1'', 6, 1, 2, 1, 16, ''0'', ''1'', ''DOC8'', ''A'')', @y18e);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 1, 2, 1, 16, ''1'', ''T001'')', @y18a);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 2, 3, 1, 16, ''2'', ''T001'')', @y18b);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 3, 4, 1, 16, ''0'', ''T001'')', @y18c);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 1, 2, 17, 18, ''0'', ''T001'')', @y18d);
+CALL p_try('CALL sp_schedule_class(''OP2610006'', ''A'', ''103'', 6, 1, 2, 1, 16, ''0'', ''T001'')', @y18e);
 CALL p_assert_eq('YS-18', CONCAT(@y18a, @y18b, @y18c, @y18d, @y18e), '00101',
-    '单周 1-2 入库、双周 2-3 与它节次相交仍可入库、全周 3-4 与双周那行相交被拒；周次 17-18 与 1-16 不相交，可以并存；同为 1-16 全周 1-2 的重复登记被拒');
+    '单周 1-2 成功、双周 2-3 与它节次相交仍可成功、全周 3-4 与双周那行相交被拒；周次 17-18 与 1-16 不相交，可以并存；同为 1-16 全周 1-2 的重复排课被拒');
 ROLLBACK TO SAVEPOINT sp_parity;
 
 ROLLBACK;

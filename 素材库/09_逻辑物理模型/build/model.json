@@ -1252,234 +1252,6 @@
    "unique": []
   },
   {
-   "code": "timeslot_occupancy",
-   "name": "时间片占用",
-   "domain": "教室与时间资源",
-   "pk": [
-    "resource_type",
-    "resource_id",
-    "term_code",
-    "weekday",
-    "start_period",
-    "start_week",
-    "end_week",
-    "week_parity"
-   ],
-   "columns": [
-    {
-     "code": "resource_type",
-     "name": "资源类型",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1 教室 / 2 教师 / 3 班级 / 4 考场 / 5 学生",
-     "base": "CHAR",
-     "length": 1,
-     "scale": null,
-     "logical": "A1",
-     "type": "CHAR(1)"
-    },
-    {
-     "code": "resource_id",
-     "name": "资源标识",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "教室取\"楼-教室号\"，其余取业务码",
-     "base": "VARCHAR",
-     "length": 60,
-     "scale": null,
-     "logical": "VA60",
-     "type": "VARCHAR(60)"
-    },
-    {
-     "code": "term_code",
-     "name": "学年学期码",
-     "pk": true,
-     "fk": true,
-     "uk": false,
-     "nullable": false,
-     "note": "`term`",
-     "base": "VARCHAR",
-     "length": 12,
-     "scale": null,
-     "logical": "VA12",
-     "type": "VARCHAR(12)"
-    },
-    {
-     "code": "weekday",
-     "name": "星期",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1–7",
-     "base": "TINYINT",
-     "length": null,
-     "scale": null,
-     "logical": "TI",
-     "type": "TINYINT"
-    },
-    {
-     "code": "start_period",
-     "name": "起始节",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1–14",
-     "base": "TINYINT",
-     "length": null,
-     "scale": null,
-     "logical": "TI",
-     "type": "TINYINT"
-    },
-    {
-     "code": "start_week",
-     "name": "起始周",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1–26，与结束周、单双周一起构成占用的生效区间",
-     "base": "TINYINT",
-     "length": null,
-     "scale": null,
-     "logical": "TI",
-     "type": "TINYINT"
-    },
-    {
-     "code": "end_week",
-     "name": "结束周",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1–26",
-     "base": "TINYINT",
-     "length": null,
-     "scale": null,
-     "logical": "TI",
-     "type": "TINYINT"
-    },
-    {
-     "code": "week_parity",
-     "name": "单双周",
-     "pk": true,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "0 全周 / 1 单周 / 2 双周",
-     "base": "CHAR",
-     "length": 1,
-     "scale": null,
-     "logical": "A1",
-     "type": "CHAR(1)"
-    },
-    {
-     "code": "end_period",
-     "name": "结束节",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "大于等于起始节",
-     "base": "TINYINT",
-     "length": null,
-     "scale": null,
-     "logical": "TI",
-     "type": "TINYINT"
-    },
-    {
-     "code": "source_type",
-     "name": "来源类型",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1 排课 / 2 排考 / 3 借用 / 4 调课 / 5 停课",
-     "base": "CHAR",
-     "length": 1,
-     "scale": null,
-     "logical": "A1",
-     "type": "CHAR(1)"
-    },
-    {
-     "code": "source_doc_no",
-     "name": "来源单据号",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": true,
-     "note": "排课取开课编号，借用取审批单号",
-     "base": "VARCHAR",
-     "length": 30,
-     "scale": null,
-     "logical": "VA30",
-     "type": "VARCHAR(30)"
-    },
-    {
-     "code": "status",
-     "name": "状态",
-     "pk": false,
-     "fk": false,
-     "uk": false,
-     "nullable": false,
-     "note": "1 有效 / 0 已作废，只作废不删除",
-     "base": "CHAR",
-     "length": 1,
-     "scale": null,
-     "logical": "A1",
-     "type": "CHAR(1)"
-    },
-    {
-     "code": "session_no",
-     "name": "上课安排号",
-     "pk": false,
-     "fk": true,
-     "uk": false,
-     "nullable": true,
-     "note": "按安排定位排课、调课和选课占用",
-     "base": "INT",
-     "length": null,
-     "scale": null,
-     "logical": "I",
-     "type": "INT"
-    }
-   ],
-   "references": [
-    {
-     "cols": [
-      "term_code"
-     ],
-     "ref": "term",
-     "nullable": false,
-     "joins": [
-      [
-       "term_code",
-       "term_code"
-      ]
-     ]
-    },
-    {
-     "cols": [
-      "session_no"
-     ],
-     "ref": "class_session",
-     "nullable": true,
-     "joins": [
-      [
-       "session_no",
-       "session_no"
-      ]
-     ]
-    }
-   ],
-   "unique": []
-  },
-  {
    "code": "approval",
    "name": "审批单",
    "domain": "审批与审计",
@@ -9966,45 +9738,56 @@
   }
  ],
  "indexes": {
-  "timeslot_occupancy": [
+  "class_session": [
    {
-    "source": "冲突复验（`sp_occupy`）",
-    "table": "timeslot_occupancy",
+    "source": "教学班排课与选课状态",
+    "table": "class_session",
     "cols": [
-     "resource_type",
-     "resource_id",
-     "term_code",
+     "open_no",
+     "status"
+    ],
+    "kind": "普通",
+    "reason": "按教学班取全部有效上课安排，课表视图与停课、调课都走这条路"
+   },
+   {
+    "source": "教室冲突复验与教室课表",
+    "table": "class_session",
+    "cols": [
+     "building_code",
+     "room_no",
      "weekday",
      "start_period",
      "status"
     ],
     "kind": "普通",
-    "reason": "加锁复验按这四列的字面顺序取等值、节次取范围，锁住同资源同星期的一小段，再在过程内判周次与节次区间相交；同区间是否有行另由主键定位（C15）"
+    "reason": "按教室与星期取节次范围的候选安排，覆盖有效课表行（C15）"
    },
    {
-    "source": "学生课表（`v_class_schedule`）",
-    "table": "timeslot_occupancy",
+    "source": "教师冲突复验与教师课表",
+    "table": "class_session",
     "cols": [
-     "term_code",
-     "resource_type",
-     "resource_id",
-     "weekday"
+     "teacher_no",
+     "weekday",
+     "start_period",
+     "status"
     ],
     "kind": "普通",
-    "reason": "按学期与资源取整周网格，覆盖一次课表的全部行"
-   },
-   {
-    "source": "资源占用统计",
-    "table": "timeslot_occupancy",
-    "cols": [
-     "term_code",
-     "source_type"
-    ],
-    "kind": "普通",
-    "reason": "教室使用统计按来源类型分组，走覆盖索引"
+    "reason": "按教师与星期取候选安排，判断同一时段是否已有课（C15）"
    }
   ],
   "enrollment": [
+   {
+    "source": "一人一课校验（`sp_enroll`）",
+    "table": "enrollment",
+    "cols": [
+     "student_no",
+     "course_no",
+     "term_code",
+     "active_flag"
+    ],
+    "kind": "唯一",
+    "reason": "由候选键生成唯一键，既做 C18 的约束，也做“选课前查重”的访问路径"
+   },
    {
     "source": "选课名单（`v_teacher_roster`）",
     "table": "enrollment",
@@ -10016,18 +9799,6 @@
     "reason": "按教学班取有效记录，退选行不进名单"
    },
    {
-    "source": "一人一课校验（`sp_enroll`）",
-    "table": "enrollment",
-    "cols": [
-     "student_no",
-     "course_no",
-     "term_code",
-     "active_flag"
-    ],
-    "kind": "唯一",
-    "reason": "既做 C18 的约束，也做\"选课前查重\"的访问路径"
-   },
-   {
     "source": "评教准入（`v_student_transcript`）",
     "table": "enrollment",
     "cols": [
@@ -10037,6 +9808,71 @@
     ],
     "kind": "普通",
     "reason": "按学生与教学班取评教完成标记（C29）"
+   }
+  ],
+  "exam_schedule": [
+   {
+    "source": "已发布考试与考表查询",
+    "table": "exam_schedule",
+    "cols": [
+     "term_code",
+     "status",
+     "exam_date"
+    ],
+    "kind": "普通",
+    "reason": "按学期取已发布考试，按日期给考表排序"
+   }
+  ],
+  "exam_room": [
+   {
+    "source": "考场教室冲突复验",
+    "table": "exam_room",
+    "cols": [
+     "building_code",
+     "room_no",
+     "exam_no"
+    ],
+    "kind": "普通",
+    "reason": "按教室定位考场，关联考试安排判断时段冲突（C15）"
+   }
+  ],
+  "grading_item": [
+   {
+    "source": "成绩项查重",
+    "table": "grading_item",
+    "cols": [
+     "open_no",
+     "item_code"
+    ],
+    "kind": "唯一",
+    "reason": "由候选键生成唯一键，一个教学班内成绩项编号唯一，兼作约束"
+   }
+  ],
+  "exam_invigilator": [
+   {
+    "source": "监考教师冲突复验",
+    "table": "exam_invigilator",
+    "cols": [
+     "teacher_no",
+     "exam_no"
+    ],
+    "kind": "普通",
+    "reason": "按教师定位监考，关联考试安排判断时段冲突（C15）"
+   }
+  ],
+  "room_booking": [
+   {
+    "source": "教室借用冲突复验",
+    "table": "room_booking",
+    "cols": [
+     "building_code",
+     "room_no",
+     "term_code",
+     "weekday",
+     "start_period"
+    ],
+    "kind": "普通",
+    "reason": "按教室与星期取借用候选，关联审批状态判断是否生效（C15）"
    }
   ],
   "grade_record": [
@@ -10062,18 +9898,6 @@
     ],
     "kind": "普通",
     "reason": "按岗位环节与状态取待办，按申请时间排序"
-   }
-  ],
-  "grading_item": [
-   {
-    "source": "成绩项查重",
-    "table": "grading_item",
-    "cols": [
-     "open_no",
-     "item_code"
-    ],
-    "kind": "唯一",
-    "reason": "一个教学班内成绩项编号唯一，兼作约束"
    }
   ],
   "exam_deferral": [

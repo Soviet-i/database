@@ -12,7 +12,7 @@ DOC = ROOT / "设计说明书-附录/附录C_关系模式与表结构明细.md"
 OUT = Path(__file__).resolve().parent / "column_meta.json"
 
 TITLE = re.compile(r"^\*\*附表 C-(\d+)　[^*]*`([a-z_]+)`\*\*")
-FIELD_TABLES = set(range(2, 23)) | set(range(29, 33))
+FIELD_TABLES = set(range(2, 22)) | set(range(28, 32))
 
 
 def main():

@@ -257,37 +257,80 @@ SELECT tc.open_no,
        p.college_code,
        cl.name        AS college_name,
        (SELECT COUNT(*) FROM class_group cg WHERE cg.open_no = tc.open_no) AS class_count,
-       (SELECT COUNT(*) FROM timeslot_occupancy o
-         WHERE o.source_doc_no = tc.open_no AND o.term_code = tc.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1') AS room_slot_count
+       (SELECT COUNT(*) FROM class_session s
+         WHERE s.open_no = tc.open_no AND s.status = '1') AS session_count
 FROM teaching_class tc
 JOIN plan p ON p.plan_no = tc.plan_no
 JOIN course co ON co.course_no = tc.course_no
 JOIN college cl ON cl.college_code = p.college_code
 WHERE f_scope_college(p.college_code) = 1;
 
--- 4. 教室 × 节次的占用网格（教室取"楼-教室号"）
+-- 4. 教室 × 节次的安排网格：由上课安排、已发布考试与获批借用联合得到
 CREATE OR REPLACE VIEW v_room_schedule AS
-SELECT o.term_code,
-       o.resource_id                                   AS room_id,
-       r.name                                          AS room_name,
-       r.capacity,
-       rt.name                                         AS room_type_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.source_type,
-       o.source_doc_no,
-       o.status
-FROM timeslot_occupancy o
-LEFT JOIN room r
-       ON CONCAT(r.building_code, '-', r.room_no) = o.resource_id
-LEFT JOIN room_type rt ON rt.room_type_no = r.room_type_no
-WHERE o.resource_type = '1'
-  AND f_role_allowed('admin,dept,teacher,report') = 1;
+SELECT *
+FROM (
+    SELECT tc.term_code,
+           CONCAT(s.building_code, '-', s.room_no) AS room_id,
+           r.name                                  AS room_name,
+           r.capacity,
+           rt.name                                 AS room_type_name,
+           s.weekday,
+           s.start_period,
+           s.end_period,
+           s.start_week,
+           s.end_week,
+           s.week_parity,
+           '1'                                     AS source_type,
+           s.open_no                               AS source_doc_no,
+           '1'                                     AS status
+    FROM class_session s
+    JOIN teaching_class tc ON tc.open_no = s.open_no
+    JOIN room r ON r.building_code = s.building_code AND r.room_no = s.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE s.status = '1'
+    UNION ALL
+    SELECT x.term_code,
+           CONCAT(er.building_code, '-', er.room_no),
+           r.name,
+           r.capacity,
+           rt.name,
+           WEEKDAY(x.exam_date) + 1,
+           x.start_period,
+           x.end_period,
+           1 + FLOOR(DATEDIFF(x.exam_date, t.start_date) / 7),
+           1 + FLOOR(DATEDIFF(x.exam_date, t.start_date) / 7),
+           '0',
+           '2',
+           x.exam_no,
+           '1'
+    FROM exam_schedule x
+    JOIN term t ON t.term_code = x.term_code
+    JOIN exam_room er ON er.exam_no = x.exam_no
+    JOIN room r ON r.building_code = er.building_code AND r.room_no = er.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE x.status = '2'
+    UNION ALL
+    SELECT rb.term_code,
+           CONCAT(rb.building_code, '-', rb.room_no),
+           r.name,
+           r.capacity,
+           rt.name,
+           rb.weekday,
+           rb.start_period,
+           rb.end_period,
+           rb.start_week,
+           rb.end_week,
+           rb.week_parity,
+           '3',
+           rb.approval_no,
+           '1'
+    FROM room_booking rb
+    JOIN approval a ON a.approval_no = rb.approval_no
+    JOIN room r ON r.building_code = rb.building_code AND r.room_no = rb.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE a.status = '3'
+) AS room_usage
+WHERE f_role_allowed('admin,dept,teacher,report') = 1;
 
 -- 5. 待办审批列表：按岗位与环节过滤
 CREATE OR REPLACE VIEW v_pending_approval AS
@@ -305,38 +348,31 @@ FROM approval a
 WHERE a.status IN ('1', '2')
   AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no) = 1;
 
--- 6. 班级课表：把占用还原成周次 × 星期 × 节次网格
+-- 6. 班级课表：由教学班的上课安排关联出周次 × 星期 × 节次网格
 CREATE OR REPLACE VIEW v_class_schedule AS
-SELECT o.term_code,
-       o.resource_id                                   AS class_no,
+SELECT tc.term_code,
+       cg.class_no,
        k.name                                          AS class_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
        tc.open_no,
        tc.course_no,
        co.name                                         AS course_name,
-       (SELECT GROUP_CONCAT(t.name ORDER BY t.name)
-          FROM timeslot_occupancy o2
-          JOIN teacher t ON t.teacher_no = o2.resource_id
-         WHERE o2.resource_type = '2' AND o2.source_doc_no = tc.open_no
-           AND o2.term_code = o.term_code AND o2.weekday = o.weekday
-           AND o2.start_period = o.start_period AND o2.status = '1' AND o2.session_no <=> o.session_no) AS teacher_names,
-       (SELECT GROUP_CONCAT(r2.name ORDER BY r2.name)
-          FROM timeslot_occupancy o3
-          JOIN room r2 ON CONCAT(r2.building_code, '-', r2.room_no) = o3.resource_id
-         WHERE o3.resource_type = '1' AND o3.source_doc_no = tc.open_no
-           AND o3.term_code = o.term_code AND o3.weekday = o.weekday
-           AND o3.start_period = o.start_period AND o3.status = '1' AND o3.session_no <=> o.session_no) AS room_names
-FROM timeslot_occupancy o
-JOIN teaching_class tc ON tc.open_no=o.source_doc_no AND tc.term_code=o.term_code AND o.source_type IN ('1','4')
+       t.name                                          AS teacher_names,
+       r.name                                          AS room_names
+FROM class_session s
+JOIN teaching_class tc ON tc.open_no = s.open_no
+JOIN class_group cg ON cg.open_no = s.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN class k ON k.class_no = o.resource_id
-WHERE o.resource_type = '3' AND o.status = '1'
-  AND f_class_visible(o.resource_id, tc.open_no) = 1;
+JOIN class k ON k.class_no = cg.class_no
+LEFT JOIN teacher t ON t.teacher_no = s.teacher_no
+LEFT JOIN room r ON r.building_code = s.building_code AND r.room_no = s.room_no
+WHERE s.status = '1'
+  AND f_class_visible(cg.class_no, tc.open_no) = 1;
 
 -- ---------------------------------------------------------------------
 -- 以下 4 个视图按业务清单补充：业务清单要求学生／教师课表、考表与成绩分布
@@ -350,23 +386,22 @@ SELECT e.student_no,
        co.course_no,
        co.name                                         AS course_name,
        co.credits,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.resource_id                                   AS room_id,
-       (SELECT GROUP_CONCAT(t.name ORDER BY t.name)
-          FROM teaching_assignment ta JOIN teacher t ON t.teacher_no = ta.teacher_no
-         WHERE ta.open_no=e.open_no AND (o.session_no IS NULL OR EXISTS (
-               SELECT 1 FROM class_session cs WHERE cs.session_no=o.session_no AND cs.teacher_no=t.teacher_no))) AS teacher_names
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
+       CONCAT(s.building_code, '-', s.room_no)         AS room_id,
+       CASE WHEN s.session_no IS NULL THEN (
+                SELECT GROUP_CONCAT(t.name ORDER BY t.name)
+                  FROM teaching_assignment ta JOIN teacher t ON t.teacher_no = ta.teacher_no
+                 WHERE ta.open_no = e.open_no)
+            ELSE (SELECT t.name FROM teacher t WHERE t.teacher_no = s.teacher_no) END AS teacher_names
 FROM enrollment e
 JOIN teaching_class tc ON tc.open_no = e.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN timeslot_occupancy o
-       ON o.source_doc_no = e.open_no AND o.term_code = e.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1'
+LEFT JOIN class_session s ON s.open_no = e.open_no AND s.status = '1'
 WHERE e.status = '1'
   AND f_scope_self('student', e.student_no) = 1;
 
@@ -377,24 +412,25 @@ SELECT ta.teacher_no,
        tc.open_no,
        co.course_no,
        co.name                                         AS course_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.resource_id                                   AS room_id,
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
+       CONCAT(s.building_code, '-', s.room_no)         AS room_id,
        (SELECT GROUP_CONCAT(k.name ORDER BY k.name)
           FROM class_group cg JOIN class k ON k.class_no = cg.class_no
          WHERE cg.open_no = tc.open_no)               AS class_names
 FROM teaching_assignment ta
 JOIN teaching_class tc ON tc.open_no = ta.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN timeslot_occupancy o
-       ON o.source_doc_no = tc.open_no AND o.term_code = tc.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1'
-WHERE f_scope_self('teacher', ta.teacher_no)=1 AND (o.session_no IS NULL OR EXISTS (
-    SELECT 1 FROM class_session s WHERE s.session_no=o.session_no AND s.teacher_no=ta.teacher_no));
+LEFT JOIN class_session s
+       ON s.open_no = tc.open_no AND s.status = '1' AND s.teacher_no = ta.teacher_no
+WHERE f_scope_self('teacher', ta.teacher_no) = 1
+  AND (s.session_no IS NOT NULL
+       OR NOT EXISTS (SELECT 1 FROM class_session s2
+                       WHERE s2.open_no = tc.open_no AND s2.status = '1'));
 
 -- 常规考试取有效修读。补考仅收本次修读存在已发布不及格成绩且尚未达标的学生。
 -- 缓考由原修读的获准申请定位，已分配的申请不得再次使用。
