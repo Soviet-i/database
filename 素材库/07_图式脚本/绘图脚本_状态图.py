@@ -24,12 +24,12 @@ def fig44():
 
     d.edge("I0", "Empty", "建立成绩记录\n确认名单与计分方案")
     d.edge("Empty", "Saved", "保存或导入成绩明细")
-    d.edge("Saved", "Submitted", "整班提交\n建待初审审批单")
+    d.edge("Saved", "Submitted", "整班提交\n建成绩审核申请")
     d.edge("Submitted", "Published", "两级审批通过\n确认发布并写发布时间")
     d.edge("Submitted", "Saved", "任一级退回\n成绩回到已录",
            a_side="left", b_side="left", chan_dx=12, label_side="left")
     d.note("状态记在成绩记录上，\n"
-           "审批环节由审批单推进；\n"
+           "审批环节由成绩审核申请推进；\n"
            "改分另起单，\n"
            "只改当前值与发布时间，\n不改状态。",
            3, 1, to="Published")
@@ -93,7 +93,7 @@ def fig48b():
     d.edge("CONFLICT", "VOID", "裁决作废")
     d.edge("DONE", "F", "", a_side="bottom", b_side="left")
     d.edge("VOID", "F", "", a_side="bottom", b_side="right")
-    d.note("跨实体守卫：能否「生效」还要求审批单\n（E13）状态＝通过，且 当前学期 ≥ 生效学期。",
+    d.note("跨实体守卫：能否「生效」还要求异动单\n审批状态＝通过，且 当前学期 ≥ 生效学期。",
            1, 2, to="VOID")
     d.note("进入「冲突待裁决」时学籍一点没动，\n必须先人工裁决，禁止自动重试覆盖。", 2, 1,
            to="CONFLICT")
@@ -152,7 +152,7 @@ def fig413():
 
 
 # ---------------------------------------------------------------------------
-# 图 4-14　审批单状态迁移（调课／免听／借用／缓考／改分／异动共用）
+# 图 4-14　业务单审批状态迁移（调课／免听／借用／缓考／改分／异动等共用）
 # ---------------------------------------------------------------------------
 def fig414():
     d = StateDiagram()
@@ -171,14 +171,16 @@ def fig414():
     d.edge("DRAFT", "ABANDON", "放弃申请", a_side="right", b_side="left")
     d.edge("SUBMIT", "REVIEW", "院系岗初审受理", a_side="bottom", b_side="top")
     d.edge("SUBMIT", "RETURN", "初审不通过", a_side="right", b_side="left", label_side="below")
-    d.edge("RETURN", "SUBMIT", "重提", a_side="top", b_side="top", label_side="left", b_dx=17)
     d.edge("REVIEW", "PASS", "教务处岗终审通过", a_side="bottom", b_side="top")
     d.edge("REVIEW", "RETURN", "终审不通过", a_side="right", b_side="bottom", label_side="below")
     d.edge("PASS", "ARCH", "到期归档／系统", a_side="bottom", b_side="top")
     d.edge("ARCH", "F", "")
+    d.state("RF", "", 1, 2, kind="final")
+    d.edge("RETURN", "RF", "退回即止", a_side="right", b_side="left")
     d.note("状态值域只有六个：草稿／待审／审核中／退回／通过／归档，\n"
-           "不得另造「已审核」「已批准」。每个审批环节在「审批记录」\n"
-           "新增一条，审批单只存「当前环节」。", 2, 1, to="REVIEW")
+           "不得另造「已审核」「已批准」。每个审批环节在业务域对应的\n"
+           "审批记录表新增一条，业务单只存当前环节与审批状态；\n"
+           "退回后重提新建业务单并生成新审批单号，不沿本单回流。", 3, 1, to="PASS")
     return d
 
 
@@ -188,7 +190,7 @@ FIGURES = {
     "图5-8b_异动单状态迁移": fig48b,
     "图5-12_教学班状态": fig412,
     "图5-13_选课记录状态": fig413,
-    "图5-14_审批单状态": fig414,
+    "图5-14_业务单审批状态": fig414,
 }
 
 

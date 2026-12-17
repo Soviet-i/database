@@ -174,18 +174,17 @@ def qx07():
 def qx09():
     """写入口是否自动留痕：以教师身份提交一条借用申请，日志里应出现可追溯到人与对象的记录。"""
     reason = "留痕测试" + uuid.uuid4().hex[:8]
-    before = m.scalar("SELECT COUNT(*) FROM approval WHERE reason = '%s'" % reason, db=DB)
+    before = m.scalar("SELECT COUNT(*) FROM room_booking WHERE reason = '%s'" % reason, db=DB)
     ok, text = scoped(
         "START TRANSACTION; "
         f"CALL sp_apply_booking('T002','2026-2027-1','A','104',1,7,11,12,18,18,'0','{reason}',@ap); "
         "COMMIT;", "teacher", "teacher", "T002")
-    apro = m.scalar("SELECT a.approval_no FROM approval a JOIN room_booking rb USING(approval_no) "
-                    "WHERE a.reason = '%s'" % reason, db=DB) or ""
+    apro = m.scalar("SELECT approval_no FROM room_booking WHERE reason = '%s'" % reason, db=DB) or ""
     rows = m.query(f"SELECT event, operator_no FROM audit_log WHERE obj_id = '{apro}'", db=DB)
     if apro:
         m.execute(f"DELETE FROM audit_log WHERE obj_id = '{apro}'", db=DB)
+        m.execute(f"DELETE FROM resource_approval_step WHERE approval_no = '{apro}'", db=DB)
         m.execute(f"DELETE FROM room_booking WHERE approval_no = '{apro}'", db=DB)
-        m.execute(f"DELETE FROM approval WHERE approval_no = '{apro}'", db=DB)
     hit = ok and before == "0" and len(rows) >= 1 and rows[0][1] == "T002"
     return ("PASS" if hit else "FAIL"), \
         (f"教师提交借用申请后日志新增 {len(rows)} 条，事件「{rows[0][0] if rows else '—'}」、"

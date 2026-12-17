@@ -761,84 +761,28 @@
   },
   {
    "id": "o1094",
-   "code": "approval",
-   "label": "审批单",
+   "code": "exemption_apply",
+   "label": "免听申请",
    "comment": "",
    "columns": [
     {
      "id": "o1095",
-     "name": "approval_no",
-     "label": "approval_no",
+     "name": "exempt_no",
+     "label": "exempt_no",
      "type": "char(30)",
      "mandatory": true,
      "comment": ""
     },
     {
      "id": "o1096",
-     "name": "biz_type",
-     "label": "biz_type",
-     "type": "char(2)",
+     "name": "enroll_no",
+     "label": "enroll_no",
+     "type": "int",
      "mandatory": true,
      "comment": ""
     },
     {
      "id": "o1097",
-     "name": "current_step",
-     "label": "current_step",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1098",
-     "name": "status",
-     "label": "status",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1099",
-     "name": "applicant_type",
-     "label": "applicant_type",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1100",
-     "name": "applicant_no",
-     "label": "applicant_no",
-     "type": "char(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1101",
-     "name": "open_no",
-     "label": "open_no",
-     "type": "char(10)",
-     "mandatory": false,
-     "comment": ""
-    },
-    {
-     "id": "o1102",
-     "name": "enroll_no",
-     "label": "enroll_no",
-     "type": "int",
-     "mandatory": false,
-     "comment": ""
-    },
-    {
-     "id": "o1103",
-     "name": "apply_time",
-     "label": "apply_time",
-     "type": "datetime(3)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1104",
      "name": "reason",
      "label": "reason",
      "type": "text",
@@ -846,7 +790,15 @@
      "comment": ""
     },
     {
-     "id": "o1105",
+     "id": "o1098",
+     "name": "apply_time",
+     "label": "apply_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1099",
      "name": "confirm_no",
      "label": "confirm_no",
      "type": "char(20)",
@@ -854,7 +806,7 @@
      "comment": ""
     },
     {
-     "id": "o1106",
+     "id": "o1100",
      "name": "confirm_result",
      "label": "confirm_result",
      "type": "char(1)",
@@ -862,41 +814,15 @@
      "comment": ""
     },
     {
-     "id": "o1107",
+     "id": "o1101",
      "name": "confirm_time",
      "label": "confirm_time",
      "type": "datetime(3)",
      "mandatory": false,
      "comment": ""
-    }
-   ],
-   "keys": [
-    {
-     "id": "o1108",
-     "name": "APPROVAL_PK",
-     "columns": [
-      "o1095"
-     ]
-    }
-   ],
-   "pk": "o1108"
-  },
-  {
-   "id": "o1113",
-   "code": "approval_step",
-   "label": "审批记录",
-   "comment": "",
-   "columns": [
-    {
-     "id": "o1114",
-     "name": "step_id",
-     "label": "step_id",
-     "type": "int",
-     "mandatory": true,
-     "comment": ""
     },
     {
-     "id": "o1115",
+     "id": "o1102",
      "name": "approval_no",
      "label": "approval_no",
      "type": "char(30)",
@@ -904,81 +830,145 @@
      "comment": ""
     },
     {
-     "id": "o1116",
-     "name": "step_ord",
-     "label": "step_ord",
-     "type": "tinyint",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1117",
-     "name": "step_name",
-     "label": "step_name",
-     "type": "varchar(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1118",
-     "name": "admin_no",
-     "label": "admin_no",
-     "type": "char(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1119",
-     "name": "result",
-     "label": "result",
+     "id": "o1103",
+     "name": "current_step",
+     "label": "current_step",
      "type": "char(1)",
      "mandatory": true,
      "comment": ""
     },
     {
-     "id": "o1120",
-     "name": "opinion",
-     "label": "opinion",
-     "type": "text",
-     "mandatory": false,
-     "comment": ""
-    },
-    {
-     "id": "o1121",
-     "name": "approve_time",
-     "label": "approve_time",
-     "type": "datetime(3)",
+     "id": "o1104",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
      "mandatory": true,
      "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1122",
-     "name": "APPROVAL_STEP_PK",
+     "id": "o1105",
+     "name": "EXEMPTION_APPLY_PK",
      "columns": [
-      "o1114"
+      "o1095"
      ]
     },
     {
-     "id": "o1123",
-     "name": "APPROVAL_STEP_UK1",
+     "id": "o1106",
+     "name": "EXEMPTION_APPLY_UK1",
      "columns": [
-      "o1115",
-      "o1116"
+      "o1102"
      ]
     }
    ],
-   "pk": "o1122"
+   "pk": "o1105"
   },
   {
-   "id": "o1124",
+   "id": "o1107",
+   "code": "grade_review",
+   "label": "成绩审核申请",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1108",
+     "name": "review_no",
+     "label": "review_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1109",
+     "name": "open_no",
+     "label": "open_no",
+     "type": "char(10)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1110",
+     "name": "enroll_no",
+     "label": "enroll_no",
+     "type": "int",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1111",
+     "name": "applicant_no",
+     "label": "applicant_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1112",
+     "name": "reason",
+     "label": "reason",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1113",
+     "name": "apply_time",
+     "label": "apply_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1114",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1115",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1116",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1117",
+     "name": "GRADE_REVIEW_PK",
+     "columns": [
+      "o1108"
+     ]
+    },
+    {
+     "id": "o1118",
+     "name": "GRADE_REVIEW_UK1",
+     "columns": [
+      "o1114"
+     ]
+    }
+   ],
+   "pk": "o1117"
+  },
+  {
+   "id": "o1119",
    "code": "audit_log",
    "label": "操作日志",
    "comment": "",
    "columns": [
     {
-     "id": "o1125",
+     "id": "o1120",
      "name": "log_no",
      "label": "log_no",
      "type": "char(30)",
@@ -986,7 +976,7 @@
      "comment": ""
     },
     {
-     "id": "o1126",
+     "id": "o1121",
      "name": "obj_type",
      "label": "obj_type",
      "type": "char(20)",
@@ -994,7 +984,7 @@
      "comment": ""
     },
     {
-     "id": "o1127",
+     "id": "o1122",
      "name": "obj_id",
      "label": "obj_id",
      "type": "char(40)",
@@ -1002,7 +992,7 @@
      "comment": ""
     },
     {
-     "id": "o1128",
+     "id": "o1123",
      "name": "operator_no",
      "label": "operator_no",
      "type": "char(20)",
@@ -1010,7 +1000,7 @@
      "comment": ""
     },
     {
-     "id": "o1129",
+     "id": "o1124",
      "name": "event",
      "label": "event",
      "type": "char(20)",
@@ -1018,7 +1008,7 @@
      "comment": ""
     },
     {
-     "id": "o1130",
+     "id": "o1125",
      "name": "oper_time",
      "label": "oper_time",
      "type": "datetime(3)",
@@ -1026,7 +1016,7 @@
      "comment": ""
     },
     {
-     "id": "o1131",
+     "id": "o1126",
      "name": "source_ip",
      "label": "source_ip",
      "type": "varchar(45)",
@@ -1036,23 +1026,23 @@
    ],
    "keys": [
     {
-     "id": "o1132",
+     "id": "o1127",
      "name": "AUDIT_LOG_PK",
      "columns": [
-      "o1125"
+      "o1120"
      ]
     }
    ],
-   "pk": "o1132"
+   "pk": "o1127"
   },
   {
-   "id": "o1137",
+   "id": "o1132",
    "code": "attachment",
    "label": "附件",
    "comment": "",
    "columns": [
     {
-     "id": "o1138",
+     "id": "o1133",
      "name": "attachment_no",
      "label": "attachment_no",
      "type": "int",
@@ -1060,7 +1050,7 @@
      "comment": ""
     },
     {
-     "id": "o1139",
+     "id": "o1134",
      "name": "doc_type",
      "label": "doc_type",
      "type": "char(2)",
@@ -1068,7 +1058,7 @@
      "comment": ""
     },
     {
-     "id": "o1140",
+     "id": "o1135",
      "name": "material_type",
      "label": "material_type",
      "type": "char(1)",
@@ -1076,7 +1066,7 @@
      "comment": ""
     },
     {
-     "id": "o1141",
+     "id": "o1136",
      "name": "storage_uri",
      "label": "storage_uri",
      "type": "varchar(200)",
@@ -1084,7 +1074,15 @@
      "comment": ""
     },
     {
-     "id": "o1142",
+     "id": "o1137",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1138",
      "name": "uploader_no",
      "label": "uploader_no",
      "type": "char(20)",
@@ -1092,41 +1090,33 @@
      "comment": ""
     },
     {
-     "id": "o1143",
+     "id": "o1139",
      "name": "upload_time",
      "label": "upload_time",
      "type": "datetime(3)",
      "mandatory": true,
      "comment": ""
-    },
-    {
-     "id": "o1144",
-     "name": "approval_no",
-     "label": "approval_no",
-     "type": "char(30)",
-     "mandatory": false,
-     "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1145",
+     "id": "o1140",
      "name": "ATTACHMENT_PK",
      "columns": [
-      "o1138"
+      "o1133"
      ]
     }
    ],
-   "pk": "o1145"
+   "pk": "o1140"
   },
   {
-   "id": "o1146",
+   "id": "o1141",
    "code": "course",
    "label": "课程",
    "comment": "",
    "columns": [
     {
-     "id": "o1147",
+     "id": "o1142",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
@@ -1134,7 +1124,7 @@
      "comment": ""
     },
     {
-     "id": "o1148",
+     "id": "o1143",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -1142,7 +1132,7 @@
      "comment": ""
     },
     {
-     "id": "o1149",
+     "id": "o1144",
      "name": "credits",
      "label": "credits",
      "type": "decimal(3,1)",
@@ -1150,7 +1140,7 @@
      "comment": ""
     },
     {
-     "id": "o1150",
+     "id": "o1145",
      "name": "total_hours",
      "label": "total_hours",
      "type": "int",
@@ -1158,7 +1148,7 @@
      "comment": ""
     },
     {
-     "id": "o1151",
+     "id": "o1146",
      "name": "type",
      "label": "type",
      "type": "char(1)",
@@ -1166,7 +1156,7 @@
      "comment": ""
     },
     {
-     "id": "o1152",
+     "id": "o1147",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -1174,7 +1164,7 @@
      "comment": ""
     },
     {
-     "id": "o1153",
+     "id": "o1148",
      "name": "en_name",
      "label": "en_name",
      "type": "varchar(60)",
@@ -1182,7 +1172,7 @@
      "comment": ""
     },
     {
-     "id": "o1154",
+     "id": "o1149",
      "name": "lecture_hours",
      "label": "lecture_hours",
      "type": "int",
@@ -1190,7 +1180,7 @@
      "comment": ""
     },
     {
-     "id": "o1155",
+     "id": "o1150",
      "name": "practice_hours",
      "label": "practice_hours",
      "type": "int",
@@ -1198,7 +1188,7 @@
      "comment": ""
     },
     {
-     "id": "o1156",
+     "id": "o1151",
      "name": "intro",
      "label": "intro",
      "type": "text",
@@ -1206,7 +1196,7 @@
      "comment": ""
     },
     {
-     "id": "o1157",
+     "id": "o1152",
      "name": "college_code",
      "label": "college_code",
      "type": "char(10)",
@@ -1216,23 +1206,23 @@
    ],
    "keys": [
     {
-     "id": "o1158",
+     "id": "o1153",
      "name": "COURSE_PK",
      "columns": [
-      "o1147"
+      "o1142"
      ]
     }
    ],
-   "pk": "o1158"
+   "pk": "o1153"
   },
   {
-   "id": "o1159",
+   "id": "o1154",
    "code": "program",
    "label": "培养方案",
    "comment": "",
    "columns": [
     {
-     "id": "o1160",
+     "id": "o1155",
      "name": "program_no",
      "label": "program_no",
      "type": "int",
@@ -1240,7 +1230,7 @@
      "comment": ""
     },
     {
-     "id": "o1161",
+     "id": "o1156",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -1248,7 +1238,7 @@
      "comment": ""
     },
     {
-     "id": "o1162",
+     "id": "o1157",
      "name": "grade_year",
      "label": "grade_year",
      "type": "int",
@@ -1256,7 +1246,7 @@
      "comment": ""
     },
     {
-     "id": "o1163",
+     "id": "o1158",
      "name": "version_no",
      "label": "version_no",
      "type": "char(10)",
@@ -1264,7 +1254,7 @@
      "comment": ""
     },
     {
-     "id": "o1164",
+     "id": "o1159",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -1272,7 +1262,7 @@
      "comment": ""
     },
     {
-     "id": "o1165",
+     "id": "o1160",
      "name": "duration_years",
      "label": "duration_years",
      "type": "int",
@@ -1280,7 +1270,7 @@
      "comment": ""
     },
     {
-     "id": "o1166",
+     "id": "o1161",
      "name": "total_credits",
      "label": "total_credits",
      "type": "decimal(5,1)",
@@ -1288,7 +1278,7 @@
      "comment": ""
     },
     {
-     "id": "o1167",
+     "id": "o1162",
      "name": "total_hours",
      "label": "total_hours",
      "type": "int",
@@ -1296,7 +1286,7 @@
      "comment": ""
     },
     {
-     "id": "o1168",
+     "id": "o1163",
      "name": "req_major",
      "label": "req_major",
      "type": "decimal(5,1)",
@@ -1304,7 +1294,7 @@
      "comment": ""
     },
     {
-     "id": "o1169",
+     "id": "o1164",
      "name": "req_limited",
      "label": "req_limited",
      "type": "decimal(5,1)",
@@ -1312,7 +1302,7 @@
      "comment": ""
     },
     {
-     "id": "o1170",
+     "id": "o1165",
      "name": "req_free",
      "label": "req_free",
      "type": "decimal(5,1)",
@@ -1320,7 +1310,7 @@
      "comment": ""
     },
     {
-     "id": "o1171",
+     "id": "o1166",
      "name": "effect_year",
      "label": "effect_year",
      "type": "int",
@@ -1330,32 +1320,32 @@
    ],
    "keys": [
     {
-     "id": "o1172",
+     "id": "o1167",
      "name": "PROGRAM_PK",
      "columns": [
-      "o1160"
+      "o1155"
      ]
     },
     {
-     "id": "o1173",
+     "id": "o1168",
      "name": "PROGRAM_UK1",
      "columns": [
-      "o1161",
-      "o1162",
-      "o1163"
+      "o1156",
+      "o1157",
+      "o1158"
      ]
     }
    ],
-   "pk": "o1172"
+   "pk": "o1167"
   },
   {
-   "id": "o1174",
+   "id": "o1169",
    "code": "program_major",
    "label": "方案适用专业",
    "comment": "",
    "columns": [
     {
-     "id": "o1175",
+     "id": "o1170",
      "name": "program_no",
      "label": "program_no",
      "type": "int",
@@ -1363,7 +1353,7 @@
      "comment": ""
     },
     {
-     "id": "o1176",
+     "id": "o1171",
      "name": "major_code",
      "label": "major_code",
      "type": "char(20)",
@@ -1371,7 +1361,7 @@
      "comment": ""
     },
     {
-     "id": "o1177",
+     "id": "o1172",
      "name": "is_primary",
      "label": "is_primary",
      "type": "tinyint(1)",
@@ -1381,24 +1371,24 @@
    ],
    "keys": [
     {
-     "id": "o1178",
+     "id": "o1173",
      "name": "PROGRAM_MAJOR_PK",
      "columns": [
-      "o1175",
-      "o1176"
+      "o1170",
+      "o1171"
      ]
     }
    ],
-   "pk": "o1178"
+   "pk": "o1173"
   },
   {
-   "id": "o1179",
+   "id": "o1174",
    "code": "program_item",
    "label": "培养方案条目",
    "comment": "",
    "columns": [
     {
-     "id": "o1180",
+     "id": "o1175",
      "name": "item_no",
      "label": "item_no",
      "type": "int",
@@ -1406,7 +1396,7 @@
      "comment": ""
     },
     {
-     "id": "o1181",
+     "id": "o1176",
      "name": "gpa_flag",
      "label": "gpa_flag",
      "type": "tinyint(1)",
@@ -1414,7 +1404,7 @@
      "comment": ""
     },
     {
-     "id": "o1182",
+     "id": "o1177",
      "name": "is_thesis",
      "label": "is_thesis",
      "type": "tinyint(1)",
@@ -1422,7 +1412,7 @@
      "comment": ""
     },
     {
-     "id": "o1183",
+     "id": "o1178",
      "name": "suggest_term",
      "label": "suggest_term",
      "type": "int",
@@ -1430,7 +1420,7 @@
      "comment": ""
     },
     {
-     "id": "o1184",
+     "id": "o1179",
      "name": "credits",
      "label": "credits",
      "type": "decimal(3,1)",
@@ -1438,7 +1428,7 @@
      "comment": ""
     },
     {
-     "id": "o1185",
+     "id": "o1180",
      "name": "total_hours",
      "label": "total_hours",
      "type": "int",
@@ -1446,7 +1436,7 @@
      "comment": ""
     },
     {
-     "id": "o1186",
+     "id": "o1181",
      "name": "lecture_hours",
      "label": "lecture_hours",
      "type": "int",
@@ -1454,7 +1444,7 @@
      "comment": ""
     },
     {
-     "id": "o1187",
+     "id": "o1182",
      "name": "practice_hours",
      "label": "practice_hours",
      "type": "int",
@@ -1462,7 +1452,7 @@
      "comment": ""
     },
     {
-     "id": "o1188",
+     "id": "o1183",
      "name": "program_no",
      "label": "program_no",
      "type": "int",
@@ -1470,13 +1460,55 @@
      "comment": ""
     },
     {
-     "id": "o1189",
+     "id": "o1184",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
      "mandatory": true,
      "comment": ""
     },
+    {
+     "id": "o1185",
+     "name": "requirement_no",
+     "label": "requirement_no",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1186",
+     "name": "assessment_no",
+     "label": "assessment_no",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1187",
+     "name": "PROGRAM_ITEM_PK",
+     "columns": [
+      "o1175"
+     ]
+    },
+    {
+     "id": "o1188",
+     "name": "PROGRAM_ITEM_UK1",
+     "columns": [
+      "o1183",
+      "o1184"
+     ]
+    }
+   ],
+   "pk": "o1187"
+  },
+  {
+   "id": "o1189",
+   "code": "study_requirement",
+   "label": "修读要求",
+   "comment": "",
+   "columns": [
     {
      "id": "o1190",
      "name": "requirement_no",
@@ -1487,48 +1519,6 @@
     },
     {
      "id": "o1191",
-     "name": "assessment_no",
-     "label": "assessment_no",
-     "type": "int",
-     "mandatory": true,
-     "comment": ""
-    }
-   ],
-   "keys": [
-    {
-     "id": "o1192",
-     "name": "PROGRAM_ITEM_PK",
-     "columns": [
-      "o1180"
-     ]
-    },
-    {
-     "id": "o1193",
-     "name": "PROGRAM_ITEM_UK1",
-     "columns": [
-      "o1188",
-      "o1189"
-     ]
-    }
-   ],
-   "pk": "o1192"
-  },
-  {
-   "id": "o1194",
-   "code": "study_requirement",
-   "label": "修读要求",
-   "comment": "",
-   "columns": [
-    {
-     "id": "o1195",
-     "name": "requirement_no",
-     "label": "requirement_no",
-     "type": "int",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1196",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -1536,7 +1526,7 @@
      "comment": ""
     },
     {
-     "id": "o1197",
+     "id": "o1192",
      "name": "major_credit_flag",
      "label": "major_credit_flag",
      "type": "tinyint(1)",
@@ -1544,7 +1534,7 @@
      "comment": ""
     },
     {
-     "id": "o1198",
+     "id": "o1193",
      "name": "sort_no",
      "label": "sort_no",
      "type": "int",
@@ -1554,30 +1544,30 @@
    ],
    "keys": [
     {
-     "id": "o1199",
+     "id": "o1194",
      "name": "STUDY_REQUIREMENT_PK",
      "columns": [
-      "o1195"
+      "o1190"
      ]
     },
     {
-     "id": "o1200",
+     "id": "o1195",
      "name": "STUDY_REQUIREMENT_UK1",
      "columns": [
-      "o1196"
+      "o1191"
      ]
     }
    ],
-   "pk": "o1199"
+   "pk": "o1194"
   },
   {
-   "id": "o1201",
+   "id": "o1196",
    "code": "assessment_type",
    "label": "考核方式",
    "comment": "",
    "columns": [
     {
-     "id": "o1202",
+     "id": "o1197",
      "name": "assessment_no",
      "label": "assessment_no",
      "type": "int",
@@ -1585,7 +1575,7 @@
      "comment": ""
     },
     {
-     "id": "o1203",
+     "id": "o1198",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -1593,7 +1583,7 @@
      "comment": ""
     },
     {
-     "id": "o1204",
+     "id": "o1199",
      "name": "exam_flag",
      "label": "exam_flag",
      "type": "tinyint(1)",
@@ -1601,7 +1591,7 @@
      "comment": ""
     },
     {
-     "id": "o1205",
+     "id": "o1200",
      "name": "compose_desc",
      "label": "compose_desc",
      "type": "varchar(60)",
@@ -1611,30 +1601,30 @@
    ],
    "keys": [
     {
-     "id": "o1206",
+     "id": "o1201",
      "name": "ASSESSMENT_TYPE_PK",
      "columns": [
-      "o1202"
+      "o1197"
      ]
     },
     {
-     "id": "o1207",
+     "id": "o1202",
      "name": "ASSESSMENT_TYPE_UK1",
      "columns": [
-      "o1203"
+      "o1198"
      ]
     }
    ],
-   "pk": "o1206"
+   "pk": "o1201"
   },
   {
-   "id": "o1208",
+   "id": "o1203",
    "code": "course_prerequisite",
    "label": "课程先修",
    "comment": "",
    "columns": [
     {
-     "id": "o1209",
+     "id": "o1204",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
@@ -1642,7 +1632,7 @@
      "comment": ""
     },
     {
-     "id": "o1210",
+     "id": "o1205",
      "name": "prereq_course_no",
      "label": "prereq_course_no",
      "type": "char(8)",
@@ -1650,7 +1640,7 @@
      "comment": ""
     },
     {
-     "id": "o1211",
+     "id": "o1206",
      "name": "prereq_type",
      "label": "prereq_type",
      "type": "char(1)",
@@ -1658,7 +1648,7 @@
      "comment": ""
     },
     {
-     "id": "o1212",
+     "id": "o1207",
      "name": "min_score",
      "label": "min_score",
      "type": "decimal(5,1)",
@@ -1668,24 +1658,24 @@
    ],
    "keys": [
     {
-     "id": "o1213",
+     "id": "o1208",
      "name": "COURSE_PREREQUISITE_PK",
      "columns": [
-      "o1209",
-      "o1210"
+      "o1204",
+      "o1205"
      ]
     }
    ],
-   "pk": "o1213"
+   "pk": "o1208"
   },
   {
-   "id": "o1214",
+   "id": "o1209",
    "code": "plan",
    "label": "开课计划",
    "comment": "",
    "columns": [
     {
-     "id": "o1215",
+     "id": "o1210",
      "name": "plan_no",
      "label": "plan_no",
      "type": "int",
@@ -1693,7 +1683,7 @@
      "comment": ""
     },
     {
-     "id": "o1216",
+     "id": "o1211",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -1701,7 +1691,7 @@
      "comment": ""
     },
     {
-     "id": "o1217",
+     "id": "o1212",
      "name": "mismatch_flag",
      "label": "mismatch_flag",
      "type": "tinyint(1)",
@@ -1709,7 +1699,7 @@
      "comment": ""
     },
     {
-     "id": "o1218",
+     "id": "o1213",
      "name": "credits",
      "label": "credits",
      "type": "decimal(3,1)",
@@ -1717,7 +1707,7 @@
      "comment": ""
     },
     {
-     "id": "o1219",
+     "id": "o1214",
      "name": "total_hours",
      "label": "total_hours",
      "type": "int",
@@ -1725,7 +1715,7 @@
      "comment": ""
     },
     {
-     "id": "o1220",
+     "id": "o1215",
      "name": "lecture_hours",
      "label": "lecture_hours",
      "type": "int",
@@ -1733,7 +1723,7 @@
      "comment": ""
     },
     {
-     "id": "o1221",
+     "id": "o1216",
      "name": "practice_hours",
      "label": "practice_hours",
      "type": "int",
@@ -1741,7 +1731,7 @@
      "comment": ""
     },
     {
-     "id": "o1222",
+     "id": "o1217",
      "name": "planned_class_count",
      "label": "planned_class_count",
      "type": "int",
@@ -1749,7 +1739,7 @@
      "comment": ""
     },
     {
-     "id": "o1223",
+     "id": "o1218",
      "name": "confirm_flag",
      "label": "confirm_flag",
      "type": "tinyint(1)",
@@ -1757,7 +1747,7 @@
      "comment": ""
     },
     {
-     "id": "o1224",
+     "id": "o1219",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
@@ -1765,7 +1755,7 @@
      "comment": ""
     },
     {
-     "id": "o1225",
+     "id": "o1220",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -1773,7 +1763,7 @@
      "comment": ""
     },
     {
-     "id": "o1226",
+     "id": "o1221",
      "name": "college_code",
      "label": "college_code",
      "type": "char(10)",
@@ -1781,7 +1771,7 @@
      "comment": ""
     },
     {
-     "id": "o1227",
+     "id": "o1222",
      "name": "assessment_no",
      "label": "assessment_no",
      "type": "int",
@@ -1789,7 +1779,7 @@
      "comment": ""
     },
     {
-     "id": "o1228",
+     "id": "o1223",
      "name": "staff_no",
      "label": "staff_no",
      "type": "char(20)",
@@ -1799,23 +1789,23 @@
    ],
    "keys": [
     {
-     "id": "o1229",
+     "id": "o1224",
      "name": "PLAN_PK",
      "columns": [
-      "o1215"
+      "o1210"
      ]
     }
    ],
-   "pk": "o1229"
+   "pk": "o1224"
   },
   {
-   "id": "o1230",
+   "id": "o1225",
    "code": "teaching_class",
    "label": "教学班",
    "comment": "",
    "columns": [
     {
-     "id": "o1231",
+     "id": "o1226",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -1823,7 +1813,7 @@
      "comment": ""
     },
     {
-     "id": "o1232",
+     "id": "o1227",
      "name": "plan_no",
      "label": "plan_no",
      "type": "int",
@@ -1831,7 +1821,7 @@
      "comment": ""
     },
     {
-     "id": "o1233",
+     "id": "o1228",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
@@ -1839,7 +1829,7 @@
      "comment": ""
     },
     {
-     "id": "o1234",
+     "id": "o1229",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -1847,7 +1837,7 @@
      "comment": ""
     },
     {
-     "id": "o1235",
+     "id": "o1230",
      "name": "group_name",
      "label": "group_name",
      "type": "varchar(60)",
@@ -1855,7 +1845,7 @@
      "comment": ""
     },
     {
-     "id": "o1236",
+     "id": "o1231",
      "name": "capacity",
      "label": "capacity",
      "type": "int",
@@ -1863,7 +1853,7 @@
      "comment": ""
     },
     {
-     "id": "o1237",
+     "id": "o1232",
      "name": "selected_count",
      "label": "selected_count",
      "type": "int",
@@ -1871,7 +1861,7 @@
      "comment": ""
     },
     {
-     "id": "o1238",
+     "id": "o1233",
      "name": "scheduled_count",
      "label": "scheduled_count",
      "type": "int",
@@ -1879,7 +1869,7 @@
      "comment": ""
     },
     {
-     "id": "o1239",
+     "id": "o1234",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -1887,7 +1877,7 @@
      "comment": ""
     },
     {
-     "id": "o1240",
+     "id": "o1235",
      "name": "teach_mode",
      "label": "teach_mode",
      "type": "char(1)",
@@ -1895,7 +1885,7 @@
      "comment": ""
     },
     {
-     "id": "o1241",
+     "id": "o1236",
      "name": "weekly_hours",
      "label": "weekly_hours",
      "type": "int",
@@ -1903,7 +1893,7 @@
      "comment": ""
     },
     {
-     "id": "o1242",
+     "id": "o1237",
      "name": "weekly_sessions",
      "label": "weekly_sessions",
      "type": "int",
@@ -1911,7 +1901,7 @@
      "comment": ""
     },
     {
-     "id": "o1243",
+     "id": "o1238",
      "name": "periods_per_session",
      "label": "periods_per_session",
      "type": "int",
@@ -1921,23 +1911,23 @@
    ],
    "keys": [
     {
-     "id": "o1244",
+     "id": "o1239",
      "name": "TEACHING_CLASS_PK",
      "columns": [
-      "o1231"
+      "o1226"
      ]
     }
    ],
-   "pk": "o1244"
+   "pk": "o1239"
   },
   {
-   "id": "o1245",
+   "id": "o1240",
    "code": "teaching_assignment",
    "label": "教学班授课",
    "comment": "",
    "columns": [
     {
-     "id": "o1246",
+     "id": "o1241",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -1945,7 +1935,7 @@
      "comment": ""
     },
     {
-     "id": "o1247",
+     "id": "o1242",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -1953,7 +1943,7 @@
      "comment": ""
     },
     {
-     "id": "o1248",
+     "id": "o1243",
      "name": "teach_role",
      "label": "teach_role",
      "type": "char(1)",
@@ -1961,7 +1951,7 @@
      "comment": ""
     },
     {
-     "id": "o1249",
+     "id": "o1244",
      "name": "assigned_hours",
      "label": "assigned_hours",
      "type": "int",
@@ -1971,24 +1961,24 @@
    ],
    "keys": [
     {
-     "id": "o1250",
+     "id": "o1245",
      "name": "TEACHING_ASSIGNMENT_PK",
      "columns": [
-      "o1246",
-      "o1247"
+      "o1241",
+      "o1242"
      ]
     }
    ],
-   "pk": "o1250"
+   "pk": "o1245"
   },
   {
-   "id": "o1251",
+   "id": "o1246",
    "code": "class_group",
    "label": "教学班合班",
    "comment": "",
    "columns": [
     {
-     "id": "o1252",
+     "id": "o1247",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -1996,7 +1986,7 @@
      "comment": ""
     },
     {
-     "id": "o1253",
+     "id": "o1248",
      "name": "class_no",
      "label": "class_no",
      "type": "char(30)",
@@ -2004,7 +1994,7 @@
      "comment": ""
     },
     {
-     "id": "o1254",
+     "id": "o1249",
      "name": "is_primary",
      "label": "is_primary",
      "type": "tinyint(1)",
@@ -2014,24 +2004,24 @@
    ],
    "keys": [
     {
-     "id": "o1255",
+     "id": "o1250",
      "name": "CLASS_GROUP_PK",
      "columns": [
-      "o1252",
-      "o1253"
+      "o1247",
+      "o1248"
      ]
     }
    ],
-   "pk": "o1255"
+   "pk": "o1250"
   },
   {
-   "id": "o1256",
+   "id": "o1251",
    "code": "enrollment_window",
    "label": "选课阶段",
    "comment": "",
    "columns": [
     {
-     "id": "o1257",
+     "id": "o1252",
      "name": "window_no",
      "label": "window_no",
      "type": "int",
@@ -2039,7 +2029,7 @@
      "comment": ""
     },
     {
-     "id": "o1258",
+     "id": "o1253",
      "name": "category",
      "label": "category",
      "type": "char(1)",
@@ -2047,7 +2037,7 @@
      "comment": ""
     },
     {
-     "id": "o1259",
+     "id": "o1254",
      "name": "grade_year",
      "label": "grade_year",
      "type": "int",
@@ -2055,7 +2045,7 @@
      "comment": ""
     },
     {
-     "id": "o1260",
+     "id": "o1255",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -2063,7 +2053,7 @@
      "comment": ""
     },
     {
-     "id": "o1261",
+     "id": "o1256",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -2071,7 +2061,7 @@
      "comment": ""
     },
     {
-     "id": "o1262",
+     "id": "o1257",
      "name": "open_time",
      "label": "open_time",
      "type": "datetime(3)",
@@ -2079,7 +2069,7 @@
      "comment": ""
     },
     {
-     "id": "o1263",
+     "id": "o1258",
      "name": "close_time",
      "label": "close_time",
      "type": "datetime(3)",
@@ -2087,7 +2077,7 @@
      "comment": ""
     },
     {
-     "id": "o1264",
+     "id": "o1259",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -2097,23 +2087,23 @@
    ],
    "keys": [
     {
-     "id": "o1265",
+     "id": "o1260",
      "name": "ENROLLMENT_WINDOW_PK",
      "columns": [
-      "o1257"
+      "o1252"
      ]
     }
    ],
-   "pk": "o1265"
+   "pk": "o1260"
   },
   {
-   "id": "o1266",
+   "id": "o1261",
    "code": "enrollment",
    "label": "选课记录",
    "comment": "",
    "columns": [
     {
-     "id": "o1267",
+     "id": "o1262",
      "name": "enroll_no",
      "label": "enroll_no",
      "type": "int",
@@ -2121,7 +2111,7 @@
      "comment": ""
     },
     {
-     "id": "o1268",
+     "id": "o1263",
      "name": "student_no",
      "label": "student_no",
      "type": "char(20)",
@@ -2129,7 +2119,7 @@
      "comment": ""
     },
     {
-     "id": "o1269",
+     "id": "o1264",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -2137,7 +2127,7 @@
      "comment": ""
     },
     {
-     "id": "o1270",
+     "id": "o1265",
      "name": "window_no",
      "label": "window_no",
      "type": "int",
@@ -2145,7 +2135,7 @@
      "comment": ""
     },
     {
-     "id": "o1271",
+     "id": "o1266",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
@@ -2153,7 +2143,7 @@
      "comment": ""
     },
     {
-     "id": "o1272",
+     "id": "o1267",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -2161,7 +2151,7 @@
      "comment": ""
     },
     {
-     "id": "o1273",
+     "id": "o1268",
      "name": "enroll_time",
      "label": "enroll_time",
      "type": "datetime(3)",
@@ -2169,7 +2159,7 @@
      "comment": ""
     },
     {
-     "id": "o1274",
+     "id": "o1269",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -2177,7 +2167,7 @@
      "comment": ""
     },
     {
-     "id": "o1275",
+     "id": "o1270",
      "name": "study_nature",
      "label": "study_nature",
      "type": "char(1)",
@@ -2185,7 +2175,7 @@
      "comment": ""
     },
     {
-     "id": "o1276",
+     "id": "o1271",
      "name": "exempt_flag",
      "label": "exempt_flag",
      "type": "tinyint(1)",
@@ -2193,7 +2183,7 @@
      "comment": ""
     },
     {
-     "id": "o1277",
+     "id": "o1272",
      "name": "withdraw_time",
      "label": "withdraw_time",
      "type": "datetime(3)",
@@ -2201,7 +2191,7 @@
      "comment": ""
     },
     {
-     "id": "o1278",
+     "id": "o1273",
      "name": "makeup_term",
      "label": "makeup_term",
      "type": "varchar(12)",
@@ -2209,7 +2199,7 @@
      "comment": ""
     },
     {
-     "id": "o1279",
+     "id": "o1274",
      "name": "review_flag",
      "label": "review_flag",
      "type": "char(1)",
@@ -2217,7 +2207,7 @@
      "comment": ""
     },
     {
-     "id": "o1280",
+     "id": "o1275",
      "name": "review_time",
      "label": "review_time",
      "type": "datetime(3)",
@@ -2225,7 +2215,7 @@
      "comment": ""
     },
     {
-     "id": "o1281",
+     "id": "o1276",
      "name": "active_flag",
      "label": "active_flag",
      "type": "tinyint",
@@ -2235,33 +2225,33 @@
    ],
    "keys": [
     {
-     "id": "o1282",
+     "id": "o1277",
      "name": "ENROLLMENT_PK",
      "columns": [
-      "o1267"
+      "o1262"
      ]
     },
     {
-     "id": "o1283",
+     "id": "o1278",
      "name": "ENROLLMENT_UK1",
      "columns": [
-      "o1268",
-      "o1271",
-      "o1272",
-      "o1281"
+      "o1263",
+      "o1266",
+      "o1267",
+      "o1276"
      ]
     }
    ],
-   "pk": "o1282"
+   "pk": "o1277"
   },
   {
-   "id": "o1296",
+   "id": "o1291",
    "code": "schedule_change",
    "label": "调课单",
    "comment": "",
    "columns": [
     {
-     "id": "o1297",
+     "id": "o1292",
      "name": "change_no",
      "label": "change_no",
      "type": "char(30)",
@@ -2269,7 +2259,7 @@
      "comment": ""
     },
     {
-     "id": "o1298",
+     "id": "o1293",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -2277,7 +2267,7 @@
      "comment": ""
     },
     {
-     "id": "o1299",
+     "id": "o1294",
      "name": "change_type",
      "label": "change_type",
      "type": "char(1)",
@@ -2285,7 +2275,7 @@
      "comment": ""
     },
     {
-     "id": "o1300",
+     "id": "o1295",
      "name": "applicant_no",
      "label": "applicant_no",
      "type": "char(20)",
@@ -2293,7 +2283,7 @@
      "comment": ""
     },
     {
-     "id": "o1301",
+     "id": "o1296",
      "name": "apply_time",
      "label": "apply_time",
      "type": "datetime(3)",
@@ -2301,7 +2291,7 @@
      "comment": ""
     },
     {
-     "id": "o1302",
+     "id": "o1297",
      "name": "reason",
      "label": "reason",
      "type": "text",
@@ -2309,7 +2299,7 @@
      "comment": ""
     },
     {
-     "id": "o1303",
+     "id": "o1298",
      "name": "target_building_code",
      "label": "target_building_code",
      "type": "char(8)",
@@ -2317,7 +2307,7 @@
      "comment": ""
     },
     {
-     "id": "o1304",
+     "id": "o1299",
      "name": "target_room_no",
      "label": "target_room_no",
      "type": "char(10)",
@@ -2325,7 +2315,7 @@
      "comment": ""
     },
     {
-     "id": "o1305",
+     "id": "o1300",
      "name": "target_weekday",
      "label": "target_weekday",
      "type": "tinyint",
@@ -2333,7 +2323,7 @@
      "comment": ""
     },
     {
-     "id": "o1306",
+     "id": "o1301",
      "name": "target_start_period",
      "label": "target_start_period",
      "type": "tinyint",
@@ -2341,7 +2331,7 @@
      "comment": ""
     },
     {
-     "id": "o1307",
+     "id": "o1302",
      "name": "target_end_period",
      "label": "target_end_period",
      "type": "tinyint",
@@ -2349,7 +2339,7 @@
      "comment": ""
     },
     {
-     "id": "o1308",
+     "id": "o1303",
      "name": "target_start_week",
      "label": "target_start_week",
      "type": "tinyint",
@@ -2357,7 +2347,7 @@
      "comment": ""
     },
     {
-     "id": "o1309",
+     "id": "o1304",
      "name": "target_end_week",
      "label": "target_end_week",
      "type": "tinyint",
@@ -2365,7 +2355,7 @@
      "comment": ""
     },
     {
-     "id": "o1310",
+     "id": "o1305",
      "name": "target_week_parity",
      "label": "target_week_parity",
      "type": "char(1)",
@@ -2373,7 +2363,7 @@
      "comment": ""
     },
     {
-     "id": "o1311",
+     "id": "o1306",
      "name": "approval_no",
      "label": "approval_no",
      "type": "char(30)",
@@ -2381,7 +2371,7 @@
      "comment": ""
     },
     {
-     "id": "o1312",
+     "id": "o1307",
      "name": "session_no",
      "label": "session_no",
      "type": "int",
@@ -2389,7 +2379,7 @@
      "comment": ""
     },
     {
-     "id": "o1313",
+     "id": "o1308",
      "name": "from_week",
      "label": "from_week",
      "type": "tinyint",
@@ -2397,7 +2387,7 @@
      "comment": ""
     },
     {
-     "id": "o1314",
+     "id": "o1309",
      "name": "through_week",
      "label": "through_week",
      "type": "tinyint",
@@ -2405,7 +2395,7 @@
      "comment": ""
     },
     {
-     "id": "o1315",
+     "id": "o1310",
      "name": "target_teacher_no",
      "label": "target_teacher_no",
      "type": "char(20)",
@@ -2413,40 +2403,56 @@
      "comment": ""
     },
     {
-     "id": "o1316",
+     "id": "o1311",
      "name": "effect_time",
      "label": "effect_time",
      "type": "datetime(3)",
      "mandatory": false,
      "comment": ""
+    },
+    {
+     "id": "o1312",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1313",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1317",
+     "id": "o1314",
      "name": "SCHEDULE_CHANGE_PK",
      "columns": [
-      "o1297"
+      "o1292"
      ]
     },
     {
-     "id": "o1318",
+     "id": "o1315",
      "name": "SCHEDULE_CHANGE_UK1",
      "columns": [
-      "o1311"
+      "o1306"
      ]
     }
    ],
-   "pk": "o1317"
+   "pk": "o1314"
   },
   {
-   "id": "o1319",
+   "id": "o1316",
    "code": "grade_record",
    "label": "成绩记录",
    "comment": "",
    "columns": [
     {
-     "id": "o1320",
+     "id": "o1317",
      "name": "grade_record_no",
      "label": "grade_record_no",
      "type": "char(30)",
@@ -2454,7 +2460,7 @@
      "comment": ""
     },
     {
-     "id": "o1321",
+     "id": "o1318",
      "name": "enroll_no",
      "label": "enroll_no",
      "type": "int",
@@ -2462,7 +2468,7 @@
      "comment": ""
     },
     {
-     "id": "o1322",
+     "id": "o1319",
      "name": "grade_mark",
      "label": "grade_mark",
      "type": "char(1)",
@@ -2470,7 +2476,7 @@
      "comment": ""
     },
     {
-     "id": "o1323",
+     "id": "o1320",
      "name": "mark_reason",
      "label": "mark_reason",
      "type": "text",
@@ -2478,7 +2484,7 @@
      "comment": ""
     },
     {
-     "id": "o1324",
+     "id": "o1321",
      "name": "total_score",
      "label": "total_score",
      "type": "decimal(5,1)",
@@ -2486,7 +2492,7 @@
      "comment": ""
     },
     {
-     "id": "o1325",
+     "id": "o1322",
      "name": "entry_status",
      "label": "entry_status",
      "type": "char(1)",
@@ -2494,7 +2500,7 @@
      "comment": ""
     },
     {
-     "id": "o1326",
+     "id": "o1323",
      "name": "entry_time",
      "label": "entry_time",
      "type": "datetime(3)",
@@ -2502,7 +2508,7 @@
      "comment": ""
     },
     {
-     "id": "o1327",
+     "id": "o1324",
      "name": "pub_time",
      "label": "pub_time",
      "type": "datetime(3)",
@@ -2510,7 +2516,7 @@
      "comment": ""
     },
     {
-     "id": "o1328",
+     "id": "o1325",
      "name": "exam_no",
      "label": "exam_no",
      "type": "char(30)",
@@ -2520,31 +2526,31 @@
    ],
    "keys": [
     {
-     "id": "o1329",
+     "id": "o1326",
      "name": "GRADE_RECORD_PK",
      "columns": [
-      "o1320"
+      "o1317"
      ]
     },
     {
-     "id": "o1330",
+     "id": "o1327",
      "name": "GRADE_RECORD_UK1",
      "columns": [
-      "o1321",
-      "o1322"
+      "o1318",
+      "o1319"
      ]
     }
    ],
-   "pk": "o1329"
+   "pk": "o1326"
   },
   {
-   "id": "o1334",
+   "id": "o1331",
    "code": "grade_item_score",
    "label": "成绩明细",
    "comment": "",
    "columns": [
     {
-     "id": "o1335",
+     "id": "o1332",
      "name": "grade_record_no",
      "label": "grade_record_no",
      "type": "char(30)",
@@ -2552,7 +2558,7 @@
      "comment": ""
     },
     {
-     "id": "o1336",
+     "id": "o1333",
      "name": "item_no",
      "label": "item_no",
      "type": "int",
@@ -2560,7 +2566,7 @@
      "comment": ""
     },
     {
-     "id": "o1337",
+     "id": "o1334",
      "name": "score",
      "label": "score",
      "type": "decimal(5,1)",
@@ -2568,7 +2574,7 @@
      "comment": ""
     },
     {
-     "id": "o1338",
+     "id": "o1335",
      "name": "entry_mode",
      "label": "entry_mode",
      "type": "char(1)",
@@ -2578,24 +2584,24 @@
    ],
    "keys": [
     {
-     "id": "o1339",
+     "id": "o1336",
      "name": "GRADE_ITEM_SCORE_PK",
      "columns": [
-      "o1335",
-      "o1336"
+      "o1332",
+      "o1333"
      ]
     }
    ],
-   "pk": "o1339"
+   "pk": "o1336"
   },
   {
-   "id": "o1340",
+   "id": "o1337",
    "code": "grading_scheme",
    "label": "计分方案",
    "comment": "",
    "columns": [
     {
-     "id": "o1341",
+     "id": "o1338",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -2603,7 +2609,7 @@
      "comment": ""
     },
     {
-     "id": "o1342",
+     "id": "o1339",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -2611,7 +2617,7 @@
      "comment": ""
     },
     {
-     "id": "o1343",
+     "id": "o1340",
      "name": "weight_precision",
      "label": "weight_precision",
      "type": "int",
@@ -2619,7 +2625,7 @@
      "comment": ""
     },
     {
-     "id": "o1344",
+     "id": "o1341",
      "name": "rounding_rule",
      "label": "rounding_rule",
      "type": "char(1)",
@@ -2627,7 +2633,7 @@
      "comment": ""
     },
     {
-     "id": "o1345",
+     "id": "o1342",
      "name": "pass_threshold",
      "label": "pass_threshold",
      "type": "decimal(5,1)",
@@ -2635,7 +2641,7 @@
      "comment": ""
     },
     {
-     "id": "o1346",
+     "id": "o1343",
      "name": "gpa_rule_no",
      "label": "gpa_rule_no",
      "type": "char(20)",
@@ -2643,7 +2649,7 @@
      "comment": ""
     },
     {
-     "id": "o1347",
+     "id": "o1344",
      "name": "gpa_ver_no",
      "label": "gpa_ver_no",
      "type": "int",
@@ -2653,23 +2659,23 @@
    ],
    "keys": [
     {
-     "id": "o1348",
+     "id": "o1345",
      "name": "GRADING_SCHEME_PK",
      "columns": [
-      "o1341"
+      "o1338"
      ]
     }
    ],
-   "pk": "o1348"
+   "pk": "o1345"
   },
   {
-   "id": "o1349",
+   "id": "o1346",
    "code": "grading_item",
    "label": "成绩项",
    "comment": "",
    "columns": [
     {
-     "id": "o1350",
+     "id": "o1347",
      "name": "item_no",
      "label": "item_no",
      "type": "int",
@@ -2677,7 +2683,7 @@
      "comment": ""
     },
     {
-     "id": "o1351",
+     "id": "o1348",
      "name": "item_code",
      "label": "item_code",
      "type": "char(20)",
@@ -2685,7 +2691,7 @@
      "comment": ""
     },
     {
-     "id": "o1352",
+     "id": "o1349",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -2693,7 +2699,7 @@
      "comment": ""
     },
     {
-     "id": "o1353",
+     "id": "o1350",
      "name": "weight_point",
      "label": "weight_point",
      "type": "decimal(5,0)",
@@ -2701,7 +2707,7 @@
      "comment": ""
     },
     {
-     "id": "o1354",
+     "id": "o1351",
      "name": "included",
      "label": "included",
      "type": "tinyint(1)",
@@ -2709,7 +2715,7 @@
      "comment": ""
     },
     {
-     "id": "o1355",
+     "id": "o1352",
      "name": "sort_no",
      "label": "sort_no",
      "type": "int",
@@ -2717,7 +2723,7 @@
      "comment": ""
     },
     {
-     "id": "o1356",
+     "id": "o1353",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -2727,31 +2733,31 @@
    ],
    "keys": [
     {
-     "id": "o1357",
+     "id": "o1354",
      "name": "GRADING_ITEM_PK",
      "columns": [
-      "o1350"
+      "o1347"
      ]
     },
     {
-     "id": "o1358",
+     "id": "o1355",
      "name": "GRADING_ITEM_UK1",
      "columns": [
-      "o1356",
-      "o1351"
+      "o1353",
+      "o1348"
      ]
     }
    ],
-   "pk": "o1357"
+   "pk": "o1354"
   },
   {
-   "id": "o1362",
+   "id": "o1359",
    "code": "grade_change",
    "label": "改分申请",
    "comment": "",
    "columns": [
     {
-     "id": "o1363",
+     "id": "o1360",
      "name": "grade_change_no",
      "label": "grade_change_no",
      "type": "char(30)",
@@ -2759,7 +2765,7 @@
      "comment": ""
     },
     {
-     "id": "o1364",
+     "id": "o1361",
      "name": "grade_record_no",
      "label": "grade_record_no",
      "type": "char(30)",
@@ -2767,7 +2773,7 @@
      "comment": ""
     },
     {
-     "id": "o1365",
+     "id": "o1362",
      "name": "item_no",
      "label": "item_no",
      "type": "int",
@@ -2775,7 +2781,7 @@
      "comment": ""
     },
     {
-     "id": "o1366",
+     "id": "o1363",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -2783,7 +2789,7 @@
      "comment": ""
     },
     {
-     "id": "o1367",
+     "id": "o1364",
      "name": "old_score",
      "label": "old_score",
      "type": "decimal(5,1)",
@@ -2791,7 +2797,7 @@
      "comment": ""
     },
     {
-     "id": "o1368",
+     "id": "o1365",
      "name": "new_score",
      "label": "new_score",
      "type": "decimal(5,1)",
@@ -2799,7 +2805,7 @@
      "comment": ""
     },
     {
-     "id": "o1369",
+     "id": "o1366",
      "name": "reason",
      "label": "reason",
      "type": "text",
@@ -2807,7 +2813,7 @@
      "comment": ""
     },
     {
-     "id": "o1370",
+     "id": "o1367",
      "name": "evidence_ref",
      "label": "evidence_ref",
      "type": "varchar(200)",
@@ -2815,7 +2821,15 @@
      "comment": ""
     },
     {
-     "id": "o1371",
+     "id": "o1368",
+     "name": "applicant_no",
+     "label": "applicant_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1369",
      "name": "apply_time",
      "label": "apply_time",
      "type": "datetime(3)",
@@ -2823,7 +2837,7 @@
      "comment": ""
     },
     {
-     "id": "o1372",
+     "id": "o1370",
      "name": "effect_time",
      "label": "effect_time",
      "type": "datetime(3)",
@@ -2831,10 +2845,26 @@
      "comment": ""
     },
     {
-     "id": "o1373",
+     "id": "o1371",
      "name": "approval_no",
      "label": "approval_no",
      "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1372",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1373",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
      "mandatory": true,
      "comment": ""
     },
@@ -2860,14 +2890,14 @@
      "id": "o1376",
      "name": "GRADE_CHANGE_PK",
      "columns": [
-      "o1363"
+      "o1360"
      ]
     },
     {
      "id": "o1377",
      "name": "GRADE_CHANGE_UK1",
      "columns": [
-      "o1373"
+      "o1371"
      ]
     }
    ],
@@ -2942,34 +2972,50 @@
      "type": "char(30)",
      "mandatory": true,
      "comment": ""
+    },
+    {
+     "id": "o1387",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1388",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1387",
+     "id": "o1389",
      "name": "GRADE_CHECK_PK",
      "columns": [
       "o1379"
      ]
     },
     {
-     "id": "o1388",
+     "id": "o1390",
      "name": "GRADE_CHECK_UK1",
      "columns": [
       "o1386"
      ]
     }
    ],
-   "pk": "o1387"
+   "pk": "o1389"
   },
   {
-   "id": "o1389",
+   "id": "o1391",
    "code": "paper_analysis",
    "label": "试卷分析",
    "comment": "",
    "columns": [
     {
-     "id": "o1390",
+     "id": "o1392",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -2977,7 +3023,7 @@
      "comment": ""
     },
     {
-     "id": "o1391",
+     "id": "o1393",
      "name": "body",
      "label": "body",
      "type": "text",
@@ -2985,7 +3031,7 @@
      "comment": ""
     },
     {
-     "id": "o1392",
+     "id": "o1394",
      "name": "record_time",
      "label": "record_time",
      "type": "datetime(3)",
@@ -2993,7 +3039,7 @@
      "comment": ""
     },
     {
-     "id": "o1393",
+     "id": "o1395",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -3003,23 +3049,23 @@
    ],
    "keys": [
     {
-     "id": "o1394",
+     "id": "o1396",
      "name": "PAPER_ANALYSIS_PK",
      "columns": [
-      "o1390"
+      "o1392"
      ]
     }
    ],
-   "pk": "o1394"
+   "pk": "o1396"
   },
   {
-   "id": "o1395",
+   "id": "o1397",
    "code": "gpa_rule",
    "label": "绩点规则",
    "comment": "",
    "columns": [
     {
-     "id": "o1396",
+     "id": "o1398",
      "name": "gpa_rule_no",
      "label": "gpa_rule_no",
      "type": "char(20)",
@@ -3027,7 +3073,7 @@
      "comment": ""
     },
     {
-     "id": "o1397",
+     "id": "o1399",
      "name": "gpa_ver_no",
      "label": "gpa_ver_no",
      "type": "int",
@@ -3035,7 +3081,7 @@
      "comment": ""
     },
     {
-     "id": "o1398",
+     "id": "o1400",
      "name": "effect_scope",
      "label": "effect_scope",
      "type": "varchar(60)",
@@ -3043,7 +3089,7 @@
      "comment": ""
     },
     {
-     "id": "o1399",
+     "id": "o1401",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -3053,24 +3099,24 @@
    ],
    "keys": [
     {
-     "id": "o1400",
+     "id": "o1402",
      "name": "GPA_RULE_PK",
      "columns": [
-      "o1396",
-      "o1397"
+      "o1398",
+      "o1399"
      ]
     }
    ],
-   "pk": "o1400"
+   "pk": "o1402"
   },
   {
-   "id": "o1401",
+   "id": "o1403",
    "code": "gpa_rule_band",
    "label": "绩点档位",
    "comment": "",
    "columns": [
     {
-     "id": "o1402",
+     "id": "o1404",
      "name": "gpa_rule_no",
      "label": "gpa_rule_no",
      "type": "char(20)",
@@ -3078,7 +3124,7 @@
      "comment": ""
     },
     {
-     "id": "o1403",
+     "id": "o1405",
      "name": "gpa_ver_no",
      "label": "gpa_ver_no",
      "type": "int",
@@ -3086,7 +3132,7 @@
      "comment": ""
     },
     {
-     "id": "o1404",
+     "id": "o1406",
      "name": "band_no",
      "label": "band_no",
      "type": "int",
@@ -3094,7 +3140,7 @@
      "comment": ""
     },
     {
-     "id": "o1405",
+     "id": "o1407",
      "name": "band_name",
      "label": "band_name",
      "type": "varchar(10)",
@@ -3102,7 +3148,7 @@
      "comment": ""
     },
     {
-     "id": "o1406",
+     "id": "o1408",
      "name": "lower_bound",
      "label": "lower_bound",
      "type": "decimal(5,1)",
@@ -3110,7 +3156,7 @@
      "comment": ""
     },
     {
-     "id": "o1407",
+     "id": "o1409",
      "name": "upper_bound",
      "label": "upper_bound",
      "type": "decimal(5,1)",
@@ -3118,7 +3164,7 @@
      "comment": ""
     },
     {
-     "id": "o1408",
+     "id": "o1410",
      "name": "upper_included",
      "label": "upper_included",
      "type": "tinyint(1)",
@@ -3126,7 +3172,7 @@
      "comment": ""
     },
     {
-     "id": "o1409",
+     "id": "o1411",
      "name": "points",
      "label": "points",
      "type": "decimal(3,1)",
@@ -3136,25 +3182,25 @@
    ],
    "keys": [
     {
-     "id": "o1410",
+     "id": "o1412",
      "name": "GPA_RULE_BAND_PK",
      "columns": [
-      "o1402",
-      "o1403",
-      "o1404"
+      "o1404",
+      "o1405",
+      "o1406"
      ]
     }
    ],
-   "pk": "o1410"
+   "pk": "o1412"
   },
   {
-   "id": "o1411",
+   "id": "o1413",
    "code": "exam_schedule",
    "label": "考试安排",
    "comment": "",
    "columns": [
     {
-     "id": "o1412",
+     "id": "o1414",
      "name": "exam_no",
      "label": "exam_no",
      "type": "char(30)",
@@ -3162,7 +3208,7 @@
      "comment": ""
     },
     {
-     "id": "o1413",
+     "id": "o1415",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -3170,7 +3216,7 @@
      "comment": ""
     },
     {
-     "id": "o1414",
+     "id": "o1416",
      "name": "type",
      "label": "type",
      "type": "char(1)",
@@ -3178,7 +3224,7 @@
      "comment": ""
     },
     {
-     "id": "o1415",
+     "id": "o1417",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -3186,7 +3232,7 @@
      "comment": ""
     },
     {
-     "id": "o1416",
+     "id": "o1418",
      "name": "exam_stage",
      "label": "exam_stage",
      "type": "char(1)",
@@ -3194,7 +3240,7 @@
      "comment": ""
     },
     {
-     "id": "o1417",
+     "id": "o1419",
      "name": "exam_date",
      "label": "exam_date",
      "type": "date",
@@ -3202,7 +3248,7 @@
      "comment": ""
     },
     {
-     "id": "o1418",
+     "id": "o1420",
      "name": "start_period",
      "label": "start_period",
      "type": "tinyint",
@@ -3210,7 +3256,7 @@
      "comment": ""
     },
     {
-     "id": "o1419",
+     "id": "o1421",
      "name": "end_period",
      "label": "end_period",
      "type": "tinyint",
@@ -3218,7 +3264,7 @@
      "comment": ""
     },
     {
-     "id": "o1420",
+     "id": "o1422",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -3226,7 +3272,7 @@
      "comment": ""
     },
     {
-     "id": "o1421",
+     "id": "o1423",
      "name": "revision",
      "label": "revision",
      "type": "int",
@@ -3234,7 +3280,7 @@
      "comment": ""
     },
     {
-     "id": "o1422",
+     "id": "o1424",
      "name": "prev_exam_no",
      "label": "prev_exam_no",
      "type": "char(30)",
@@ -3242,7 +3288,7 @@
      "comment": ""
     },
     {
-     "id": "o1423",
+     "id": "o1425",
      "name": "cancel_reason",
      "label": "cancel_reason",
      "type": "text",
@@ -3252,23 +3298,23 @@
    ],
    "keys": [
     {
-     "id": "o1424",
+     "id": "o1426",
      "name": "EXAM_SCHEDULE_PK",
      "columns": [
-      "o1412"
+      "o1414"
      ]
     }
    ],
-   "pk": "o1424"
+   "pk": "o1426"
   },
   {
-   "id": "o1429",
+   "id": "o1431",
    "code": "exam_class",
    "label": "考试覆盖教学班",
    "comment": "",
    "columns": [
     {
-     "id": "o1430",
+     "id": "o1432",
      "name": "exam_no",
      "label": "exam_no",
      "type": "char(30)",
@@ -3276,7 +3322,7 @@
      "comment": ""
     },
     {
-     "id": "o1431",
+     "id": "o1433",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -3286,24 +3332,24 @@
    ],
    "keys": [
     {
-     "id": "o1432",
+     "id": "o1434",
      "name": "EXAM_CLASS_PK",
      "columns": [
-      "o1430",
-      "o1431"
+      "o1432",
+      "o1433"
      ]
     }
    ],
-   "pk": "o1432"
+   "pk": "o1434"
   },
   {
-   "id": "o1433",
+   "id": "o1435",
    "code": "exam_room",
    "label": "考场分配",
    "comment": "",
    "columns": [
     {
-     "id": "o1434",
+     "id": "o1436",
      "name": "exam_no",
      "label": "exam_no",
      "type": "char(30)",
@@ -3311,7 +3357,7 @@
      "comment": ""
     },
     {
-     "id": "o1435",
+     "id": "o1437",
      "name": "room_seq_no",
      "label": "room_seq_no",
      "type": "tinyint",
@@ -3319,7 +3365,7 @@
      "comment": ""
     },
     {
-     "id": "o1436",
+     "id": "o1438",
      "name": "capacity_snapshot",
      "label": "capacity_snapshot",
      "type": "int",
@@ -3327,7 +3373,7 @@
      "comment": ""
     },
     {
-     "id": "o1437",
+     "id": "o1439",
      "name": "assigned_count",
      "label": "assigned_count",
      "type": "int",
@@ -3335,7 +3381,7 @@
      "comment": ""
     },
     {
-     "id": "o1438",
+     "id": "o1440",
      "name": "alloc_time",
      "label": "alloc_time",
      "type": "datetime(3)",
@@ -3343,7 +3389,7 @@
      "comment": ""
     },
     {
-     "id": "o1439",
+     "id": "o1441",
      "name": "building_code",
      "label": "building_code",
      "type": "char(8)",
@@ -3351,7 +3397,7 @@
      "comment": ""
     },
     {
-     "id": "o1440",
+     "id": "o1442",
      "name": "room_no",
      "label": "room_no",
      "type": "char(10)",
@@ -3361,24 +3407,24 @@
    ],
    "keys": [
     {
-     "id": "o1441",
+     "id": "o1443",
      "name": "EXAM_ROOM_PK",
      "columns": [
-      "o1434",
-      "o1435"
+      "o1436",
+      "o1437"
      ]
     }
    ],
-   "pk": "o1441"
+   "pk": "o1443"
   },
   {
-   "id": "o1446",
+   "id": "o1448",
    "code": "exam_invigilator",
    "label": "监考安排",
    "comment": "",
    "columns": [
     {
-     "id": "o1447",
+     "id": "o1449",
      "name": "exam_no",
      "label": "exam_no",
      "type": "char(30)",
@@ -3386,7 +3432,7 @@
      "comment": ""
     },
     {
-     "id": "o1448",
+     "id": "o1450",
      "name": "room_seq_no",
      "label": "room_seq_no",
      "type": "tinyint",
@@ -3394,7 +3440,7 @@
      "comment": ""
     },
     {
-     "id": "o1449",
+     "id": "o1451",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -3402,7 +3448,7 @@
      "comment": ""
     },
     {
-     "id": "o1450",
+     "id": "o1452",
      "name": "invigilator_role",
      "label": "invigilator_role",
      "type": "char(1)",
@@ -3412,25 +3458,25 @@
    ],
    "keys": [
     {
-     "id": "o1451",
+     "id": "o1453",
      "name": "EXAM_INVIGILATOR_PK",
      "columns": [
-      "o1447",
-      "o1448",
-      "o1449"
+      "o1449",
+      "o1450",
+      "o1451"
      ]
     }
    ],
-   "pk": "o1451"
+   "pk": "o1453"
   },
   {
-   "id": "o1455",
+   "id": "o1457",
    "code": "exam_deferral",
    "label": "缓考申请",
    "comment": "",
    "columns": [
     {
-     "id": "o1456",
+     "id": "o1458",
      "name": "deferral_no",
      "label": "deferral_no",
      "type": "char(30)",
@@ -3438,7 +3484,7 @@
      "comment": ""
     },
     {
-     "id": "o1457",
+     "id": "o1459",
      "name": "reason",
      "label": "reason",
      "type": "text",
@@ -3446,7 +3492,7 @@
      "comment": ""
     },
     {
-     "id": "o1458",
+     "id": "o1460",
      "name": "material_ref",
      "label": "material_ref",
      "type": "varchar(200)",
@@ -3454,31 +3500,7 @@
      "comment": ""
     },
     {
-     "id": "o1459",
-     "name": "apply_date",
-     "label": "apply_date",
-     "type": "date",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1460",
-     "name": "enroll_no",
-     "label": "enroll_no",
-     "type": "int",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
      "id": "o1461",
-     "name": "exam_no",
-     "label": "exam_no",
-     "type": "char(30)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1462",
      "name": "approval_no",
      "label": "approval_no",
      "type": "char(30)",
@@ -3486,7 +3508,47 @@
      "comment": ""
     },
     {
+     "id": "o1462",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
      "id": "o1463",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1464",
+     "name": "apply_date",
+     "label": "apply_date",
+     "type": "date",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1465",
+     "name": "enroll_no",
+     "label": "enroll_no",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1466",
+     "name": "exam_no",
+     "label": "exam_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1467",
      "name": "prev_deferral_no",
      "label": "prev_deferral_no",
      "type": "char(30)",
@@ -3496,30 +3558,30 @@
    ],
    "keys": [
     {
-     "id": "o1464",
+     "id": "o1468",
      "name": "EXAM_DEFERRAL_PK",
      "columns": [
-      "o1456"
+      "o1458"
      ]
     },
     {
-     "id": "o1465",
+     "id": "o1469",
      "name": "EXAM_DEFERRAL_UK1",
      "columns": [
-      "o1462"
+      "o1461"
      ]
     }
    ],
-   "pk": "o1464"
+   "pk": "o1468"
   },
   {
-   "id": "o1469",
+   "id": "o1473",
    "code": "student_status",
    "label": "学籍",
    "comment": "",
    "columns": [
     {
-     "id": "o1470",
+     "id": "o1474",
      "name": "student_no",
      "label": "student_no",
      "type": "char(20)",
@@ -3527,7 +3589,7 @@
      "comment": ""
     },
     {
-     "id": "o1471",
+     "id": "o1475",
      "name": "current_grade",
      "label": "current_grade",
      "type": "int",
@@ -3535,7 +3597,7 @@
      "comment": ""
     },
     {
-     "id": "o1472",
+     "id": "o1476",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -3543,7 +3605,7 @@
      "comment": ""
     },
     {
-     "id": "o1473",
+     "id": "o1477",
      "name": "study_status",
      "label": "study_status",
      "type": "char(1)",
@@ -3551,7 +3613,7 @@
      "comment": ""
     },
     {
-     "id": "o1474",
+     "id": "o1478",
      "name": "effect_term",
      "label": "effect_term",
      "type": "varchar(12)",
@@ -3559,7 +3621,7 @@
      "comment": ""
     },
     {
-     "id": "o1475",
+     "id": "o1479",
      "name": "expect_grad_date",
      "label": "expect_grad_date",
      "type": "date",
@@ -3567,7 +3629,7 @@
      "comment": ""
     },
     {
-     "id": "o1476",
+     "id": "o1480",
      "name": "college_code",
      "label": "college_code",
      "type": "char(10)",
@@ -3575,7 +3637,7 @@
      "comment": ""
     },
     {
-     "id": "o1477",
+     "id": "o1481",
      "name": "major_code",
      "label": "major_code",
      "type": "char(20)",
@@ -3583,7 +3645,7 @@
      "comment": ""
     },
     {
-     "id": "o1478",
+     "id": "o1482",
      "name": "class_no",
      "label": "class_no",
      "type": "char(30)",
@@ -3593,23 +3655,23 @@
    ],
    "keys": [
     {
-     "id": "o1479",
+     "id": "o1483",
      "name": "STUDENT_STATUS_PK",
      "columns": [
-      "o1470"
+      "o1474"
      ]
     }
    ],
-   "pk": "o1479"
+   "pk": "o1483"
   },
   {
-   "id": "o1480",
+   "id": "o1484",
    "code": "status_change",
    "label": "学籍异动",
    "comment": "",
    "columns": [
     {
-     "id": "o1481",
+     "id": "o1485",
      "name": "change_no",
      "label": "change_no",
      "type": "char(30)",
@@ -3617,7 +3679,7 @@
      "comment": ""
     },
     {
-     "id": "o1482",
+     "id": "o1486",
      "name": "student_no",
      "label": "student_no",
      "type": "char(20)",
@@ -3625,7 +3687,7 @@
      "comment": ""
     },
     {
-     "id": "o1483",
+     "id": "o1487",
      "name": "type_code",
      "label": "type_code",
      "type": "char(20)",
@@ -3633,7 +3695,23 @@
      "comment": ""
     },
     {
-     "id": "o1484",
+     "id": "o1488",
+     "name": "applicant_type",
+     "label": "applicant_type",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1489",
+     "name": "applicant_no",
+     "label": "applicant_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1490",
      "name": "apply_time",
      "label": "apply_time",
      "type": "datetime(3)",
@@ -3641,7 +3719,7 @@
      "comment": ""
     },
     {
-     "id": "o1485",
+     "id": "o1491",
      "name": "effect_term",
      "label": "effect_term",
      "type": "varchar(12)",
@@ -3649,7 +3727,7 @@
      "comment": ""
     },
     {
-     "id": "o1486",
+     "id": "o1492",
      "name": "old_snapshot",
      "label": "old_snapshot",
      "type": "text",
@@ -3657,7 +3735,7 @@
      "comment": ""
     },
     {
-     "id": "o1487",
+     "id": "o1493",
      "name": "new_value",
      "label": "new_value",
      "type": "text",
@@ -3665,7 +3743,7 @@
      "comment": ""
     },
     {
-     "id": "o1488",
+     "id": "o1494",
      "name": "reason",
      "label": "reason",
      "type": "text",
@@ -3673,7 +3751,7 @@
      "comment": ""
     },
     {
-     "id": "o1489",
+     "id": "o1495",
      "name": "effect_status",
      "label": "effect_status",
      "type": "char(1)",
@@ -3681,7 +3759,7 @@
      "comment": ""
     },
     {
-     "id": "o1490",
+     "id": "o1496",
      "name": "effect_time",
      "label": "effect_time",
      "type": "datetime(3)",
@@ -3689,7 +3767,7 @@
      "comment": ""
     },
     {
-     "id": "o1491",
+     "id": "o1497",
      "name": "effect_operator",
      "label": "effect_operator",
      "type": "char(20)",
@@ -3697,102 +3775,52 @@
      "comment": ""
     },
     {
-     "id": "o1492",
+     "id": "o1498",
      "name": "approval_no",
      "label": "approval_no",
      "type": "char(30)",
      "mandatory": true,
      "comment": ""
-    }
-   ],
-   "keys": [
-    {
-     "id": "o1493",
-     "name": "STATUS_CHANGE_PK",
-     "columns": [
-      "o1481"
-     ]
-    }
-   ],
-   "pk": "o1493"
-  },
-  {
-   "id": "o1497",
-   "code": "change_type",
-   "label": "异动类别",
-   "comment": "",
-   "columns": [
-    {
-     "id": "o1498",
-     "name": "type_code",
-     "label": "type_code",
-     "type": "char(20)",
-     "mandatory": true,
-     "comment": ""
     },
     {
      "id": "o1499",
-     "name": "name",
-     "label": "name",
-     "type": "varchar(50)",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
      "mandatory": true,
      "comment": ""
     },
     {
      "id": "o1500",
-     "name": "category",
-     "label": "category",
+     "name": "approval_status",
+     "label": "approval_status",
      "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1501",
-     "name": "change_affil",
-     "label": "change_affil",
-     "type": "tinyint(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1502",
-     "name": "effect_rule",
-     "label": "effect_rule",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1503",
-     "name": "is_final",
-     "label": "is_final",
-     "type": "tinyint(1)",
      "mandatory": true,
      "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1504",
-     "name": "CHANGE_TYPE_PK",
+     "id": "o1501",
+     "name": "STATUS_CHANGE_PK",
      "columns": [
-      "o1498"
+      "o1485"
      ]
     },
     {
-     "id": "o1505",
-     "name": "CHANGE_TYPE_UK1",
+     "id": "o1502",
+     "name": "STATUS_CHANGE_UK1",
      "columns": [
-      "o1499"
+      "o1498"
      ]
     }
    ],
-   "pk": "o1504"
+   "pk": "o1501"
   },
   {
    "id": "o1506",
-   "code": "change_rule",
-   "label": "异动类别规则",
+   "code": "change_type",
+   "label": "异动类别",
    "comment": "",
    "columns": [
     {
@@ -3805,6 +3833,79 @@
     },
     {
      "id": "o1508",
+     "name": "name",
+     "label": "name",
+     "type": "varchar(50)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1509",
+     "name": "category",
+     "label": "category",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1510",
+     "name": "change_affil",
+     "label": "change_affil",
+     "type": "tinyint(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1511",
+     "name": "effect_rule",
+     "label": "effect_rule",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1512",
+     "name": "is_final",
+     "label": "is_final",
+     "type": "tinyint(1)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1513",
+     "name": "CHANGE_TYPE_PK",
+     "columns": [
+      "o1507"
+     ]
+    },
+    {
+     "id": "o1514",
+     "name": "CHANGE_TYPE_UK1",
+     "columns": [
+      "o1508"
+     ]
+    }
+   ],
+   "pk": "o1513"
+  },
+  {
+   "id": "o1515",
+   "code": "change_rule",
+   "label": "异动类别规则",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1516",
+     "name": "type_code",
+     "label": "type_code",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1517",
      "name": "from_status",
      "label": "from_status",
      "type": "char(1)",
@@ -3812,7 +3913,7 @@
      "comment": ""
     },
     {
-     "id": "o1509",
+     "id": "o1518",
      "name": "to_status",
      "label": "to_status",
      "type": "char(1)",
@@ -3820,7 +3921,7 @@
      "comment": ""
     },
     {
-     "id": "o1510",
+     "id": "o1519",
      "name": "remark",
      "label": "remark",
      "type": "varchar(200)",
@@ -3830,87 +3931,11 @@
    ],
    "keys": [
     {
-     "id": "o1511",
+     "id": "o1520",
      "name": "CHANGE_RULE_PK",
      "columns": [
-      "o1507",
-      "o1508"
-     ]
-    }
-   ],
-   "pk": "o1511"
-  },
-  {
-   "id": "o1512",
-   "code": "family",
-   "label": "家庭成员",
-   "comment": "",
-   "columns": [
-    {
-     "id": "o1513",
-     "name": "student_no",
-     "label": "student_no",
-     "type": "char(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1514",
-     "name": "name",
-     "label": "name",
-     "type": "varchar(50)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1515",
-     "name": "relation",
-     "label": "relation",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1516",
-     "name": "id_type",
-     "label": "id_type",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1517",
-     "name": "id_no",
-     "label": "id_no",
-     "type": "char(64)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1518",
-     "name": "phone",
-     "label": "phone",
-     "type": "varchar(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1519",
-     "name": "working",
-     "label": "working",
-     "type": "tinyint(1)",
-     "mandatory": true,
-     "comment": ""
-    }
-   ],
-   "keys": [
-    {
-     "id": "o1520",
-     "name": "FAMILY_PK",
-     "columns": [
-      "o1513",
-      "o1514",
-      "o1515"
+      "o1516",
+      "o1517"
      ]
     }
    ],
@@ -3918,8 +3943,8 @@
   },
   {
    "id": "o1521",
-   "code": "grad_audit",
-   "label": "毕业资格审核",
+   "code": "family",
+   "label": "家庭成员",
    "comment": "",
    "columns": [
     {
@@ -3932,6 +3957,82 @@
     },
     {
      "id": "o1523",
+     "name": "name",
+     "label": "name",
+     "type": "varchar(50)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1524",
+     "name": "relation",
+     "label": "relation",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1525",
+     "name": "id_type",
+     "label": "id_type",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1526",
+     "name": "id_no",
+     "label": "id_no",
+     "type": "char(64)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1527",
+     "name": "phone",
+     "label": "phone",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1528",
+     "name": "working",
+     "label": "working",
+     "type": "tinyint(1)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1529",
+     "name": "FAMILY_PK",
+     "columns": [
+      "o1522",
+      "o1523",
+      "o1524"
+     ]
+    }
+   ],
+   "pk": "o1529"
+  },
+  {
+   "id": "o1530",
+   "code": "grad_audit",
+   "label": "毕业资格审核",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1531",
+     "name": "student_no",
+     "label": "student_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1532",
      "name": "batch_no",
      "label": "batch_no",
      "type": "char(30)",
@@ -3939,7 +4040,7 @@
      "comment": ""
     },
     {
-     "id": "o1524",
+     "id": "o1533",
      "name": "required_credits",
      "label": "required_credits",
      "type": "decimal(5,1)",
@@ -3947,7 +4048,7 @@
      "comment": ""
     },
     {
-     "id": "o1525",
+     "id": "o1534",
      "name": "earned_credits",
      "label": "earned_credits",
      "type": "decimal(5,1)",
@@ -3955,7 +4056,7 @@
      "comment": ""
     },
     {
-     "id": "o1526",
+     "id": "o1535",
      "name": "audit_conclusion",
      "label": "audit_conclusion",
      "type": "varchar(10)",
@@ -3963,7 +4064,7 @@
      "comment": ""
     },
     {
-     "id": "o1527",
+     "id": "o1536",
      "name": "auditor_no",
      "label": "auditor_no",
      "type": "char(20)",
@@ -3971,7 +4072,7 @@
      "comment": ""
     },
     {
-     "id": "o1528",
+     "id": "o1537",
      "name": "audit_time",
      "label": "audit_time",
      "type": "datetime(3)",
@@ -3979,7 +4080,7 @@
      "comment": ""
     },
     {
-     "id": "o1529",
+     "id": "o1538",
      "name": "remark",
      "label": "remark",
      "type": "varchar(200)",
@@ -3989,24 +4090,24 @@
    ],
    "keys": [
     {
-     "id": "o1530",
+     "id": "o1539",
      "name": "GRAD_AUDIT_PK",
      "columns": [
-      "o1522",
-      "o1523"
+      "o1531",
+      "o1532"
      ]
     }
    ],
-   "pk": "o1530"
+   "pk": "o1539"
   },
   {
-   "id": "o1531",
+   "id": "o1540",
    "code": "building",
    "label": "教学楼",
    "comment": "",
    "columns": [
     {
-     "id": "o1532",
+     "id": "o1541",
      "name": "building_code",
      "label": "building_code",
      "type": "char(8)",
@@ -4014,7 +4115,7 @@
      "comment": ""
     },
     {
-     "id": "o1533",
+     "id": "o1542",
      "name": "name",
      "label": "name",
      "type": "varchar(50)",
@@ -4022,7 +4123,7 @@
      "comment": ""
     },
     {
-     "id": "o1534",
+     "id": "o1543",
      "name": "campus",
      "label": "campus",
      "type": "varchar(20)",
@@ -4030,7 +4131,7 @@
      "comment": ""
     },
     {
-     "id": "o1535",
+     "id": "o1544",
      "name": "floors",
      "label": "floors",
      "type": "int",
@@ -4038,7 +4139,7 @@
      "comment": ""
     },
     {
-     "id": "o1536",
+     "id": "o1545",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -4048,94 +4149,21 @@
    ],
    "keys": [
     {
-     "id": "o1537",
+     "id": "o1546",
      "name": "BUILDING_PK",
      "columns": [
-      "o1532"
+      "o1541"
      ]
     }
    ],
-   "pk": "o1537"
+   "pk": "o1546"
   },
   {
-   "id": "o1538",
+   "id": "o1547",
    "code": "room_type",
    "label": "教室类型",
    "comment": "",
    "columns": [
-    {
-     "id": "o1539",
-     "name": "room_type_no",
-     "label": "room_type_no",
-     "type": "int",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1540",
-     "name": "name",
-     "label": "name",
-     "type": "varchar(50)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1541",
-     "name": "schedulable_flag",
-     "label": "schedulable_flag",
-     "type": "tinyint(1)",
-     "mandatory": true,
-     "comment": ""
-    }
-   ],
-   "keys": [
-    {
-     "id": "o1542",
-     "name": "ROOM_TYPE_PK",
-     "columns": [
-      "o1539"
-     ]
-    },
-    {
-     "id": "o1543",
-     "name": "ROOM_TYPE_UK1",
-     "columns": [
-      "o1540"
-     ]
-    }
-   ],
-   "pk": "o1542"
-  },
-  {
-   "id": "o1544",
-   "code": "room",
-   "label": "教室",
-   "comment": "",
-   "columns": [
-    {
-     "id": "o1545",
-     "name": "building_code",
-     "label": "building_code",
-     "type": "char(8)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1546",
-     "name": "room_no",
-     "label": "room_no",
-     "type": "char(10)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1547",
-     "name": "name",
-     "label": "name",
-     "type": "varchar(50)",
-     "mandatory": false,
-     "comment": ""
-    },
     {
      "id": "o1548",
      "name": "room_type_no",
@@ -4146,6 +4174,79 @@
     },
     {
      "id": "o1549",
+     "name": "name",
+     "label": "name",
+     "type": "varchar(50)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1550",
+     "name": "schedulable_flag",
+     "label": "schedulable_flag",
+     "type": "tinyint(1)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1551",
+     "name": "ROOM_TYPE_PK",
+     "columns": [
+      "o1548"
+     ]
+    },
+    {
+     "id": "o1552",
+     "name": "ROOM_TYPE_UK1",
+     "columns": [
+      "o1549"
+     ]
+    }
+   ],
+   "pk": "o1551"
+  },
+  {
+   "id": "o1553",
+   "code": "room",
+   "label": "教室",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1554",
+     "name": "building_code",
+     "label": "building_code",
+     "type": "char(8)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1555",
+     "name": "room_no",
+     "label": "room_no",
+     "type": "char(10)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1556",
+     "name": "name",
+     "label": "name",
+     "type": "varchar(50)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1557",
+     "name": "room_type_no",
+     "label": "room_type_no",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1558",
      "name": "capacity",
      "label": "capacity",
      "type": "int",
@@ -4153,7 +4254,7 @@
      "comment": ""
     },
     {
-     "id": "o1550",
+     "id": "o1559",
      "name": "function_area",
      "label": "function_area",
      "type": "varchar(60)",
@@ -4161,7 +4262,7 @@
      "comment": ""
     },
     {
-     "id": "o1551",
+     "id": "o1560",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -4171,24 +4272,24 @@
    ],
    "keys": [
     {
-     "id": "o1552",
+     "id": "o1561",
      "name": "ROOM_PK",
      "columns": [
-      "o1545",
-      "o1546"
+      "o1554",
+      "o1555"
      ]
     }
    ],
-   "pk": "o1552"
+   "pk": "o1561"
   },
   {
-   "id": "o1553",
+   "id": "o1562",
    "code": "title_change",
    "label": "职称变更",
    "comment": "",
    "columns": [
     {
-     "id": "o1554",
+     "id": "o1563",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -4196,7 +4297,7 @@
      "comment": ""
     },
     {
-     "id": "o1555",
+     "id": "o1564",
      "name": "effect_date",
      "label": "effect_date",
      "type": "date",
@@ -4204,7 +4305,7 @@
      "comment": ""
     },
     {
-     "id": "o1556",
+     "id": "o1565",
      "name": "title",
      "label": "title",
      "type": "char(1)",
@@ -4212,7 +4313,7 @@
      "comment": ""
     },
     {
-     "id": "o1557",
+     "id": "o1566",
      "name": "assess_date",
      "label": "assess_date",
      "type": "date",
@@ -4220,7 +4321,7 @@
      "comment": ""
     },
     {
-     "id": "o1558",
+     "id": "o1567",
      "name": "remark",
      "label": "remark",
      "type": "varchar(200)",
@@ -4230,24 +4331,24 @@
    ],
    "keys": [
     {
-     "id": "o1559",
+     "id": "o1568",
      "name": "TITLE_CHANGE_PK",
      "columns": [
-      "o1554",
-      "o1555"
+      "o1563",
+      "o1564"
      ]
     }
    ],
-   "pk": "o1559"
+   "pk": "o1568"
   },
   {
-   "id": "o1560",
+   "id": "o1569",
    "code": "teaching_qualification",
    "label": "授课资格",
    "comment": "",
    "columns": [
     {
-     "id": "o1561",
+     "id": "o1570",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -4255,7 +4356,7 @@
      "comment": ""
     },
     {
-     "id": "o1562",
+     "id": "o1571",
      "name": "course_no",
      "label": "course_no",
      "type": "char(8)",
@@ -4263,7 +4364,7 @@
      "comment": ""
     },
     {
-     "id": "o1563",
+     "id": "o1572",
      "name": "valid_from",
      "label": "valid_from",
      "type": "date",
@@ -4273,24 +4374,24 @@
    ],
    "keys": [
     {
-     "id": "o1564",
+     "id": "o1573",
      "name": "TEACHING_QUALIFICATION_PK",
      "columns": [
-      "o1561",
-      "o1562"
+      "o1570",
+      "o1571"
      ]
     }
    ],
-   "pk": "o1564"
+   "pk": "o1573"
   },
   {
-   "id": "o1565",
+   "id": "o1574",
    "code": "review_batch",
    "label": "评价批次",
    "comment": "",
    "columns": [
     {
-     "id": "o1566",
+     "id": "o1575",
      "name": "batch_no",
      "label": "batch_no",
      "type": "char(30)",
@@ -4298,7 +4399,7 @@
      "comment": ""
     },
     {
-     "id": "o1567",
+     "id": "o1576",
      "name": "type",
      "label": "type",
      "type": "char(1)",
@@ -4306,7 +4407,7 @@
      "comment": ""
     },
     {
-     "id": "o1568",
+     "id": "o1577",
      "name": "year",
      "label": "year",
      "type": "int",
@@ -4314,7 +4415,7 @@
      "comment": ""
     },
     {
-     "id": "o1569",
+     "id": "o1578",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -4322,7 +4423,7 @@
      "comment": ""
     },
     {
-     "id": "o1570",
+     "id": "o1579",
      "name": "start_date",
      "label": "start_date",
      "type": "date",
@@ -4330,7 +4431,7 @@
      "comment": ""
     },
     {
-     "id": "o1571",
+     "id": "o1580",
      "name": "end_date",
      "label": "end_date",
      "type": "date",
@@ -4338,7 +4439,7 @@
      "comment": ""
     },
     {
-     "id": "o1572",
+     "id": "o1581",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -4346,7 +4447,7 @@
      "comment": ""
     },
     {
-     "id": "o1573",
+     "id": "o1582",
      "name": "min_sample",
      "label": "min_sample",
      "type": "int",
@@ -4354,7 +4455,7 @@
      "comment": ""
     },
     {
-     "id": "o1574",
+     "id": "o1583",
      "name": "pub_time",
      "label": "pub_time",
      "type": "datetime(3)",
@@ -4364,23 +4465,23 @@
    ],
    "keys": [
     {
-     "id": "o1575",
+     "id": "o1584",
      "name": "REVIEW_BATCH_PK",
      "columns": [
-      "o1566"
+      "o1575"
      ]
     }
    ],
-   "pk": "o1575"
+   "pk": "o1584"
   },
   {
-   "id": "o1576",
+   "id": "o1585",
    "code": "review_item",
    "label": "问卷指标",
    "comment": "",
    "columns": [
     {
-     "id": "o1577",
+     "id": "o1586",
      "name": "item_code",
      "label": "item_code",
      "type": "char(20)",
@@ -4388,7 +4489,7 @@
      "comment": ""
     },
     {
-     "id": "o1578",
+     "id": "o1587",
      "name": "item_title",
      "label": "item_title",
      "type": "varchar(200)",
@@ -4396,7 +4497,7 @@
      "comment": ""
     },
     {
-     "id": "o1579",
+     "id": "o1588",
      "name": "item_type",
      "label": "item_type",
      "type": "char(1)",
@@ -4404,7 +4505,7 @@
      "comment": ""
     },
     {
-     "id": "o1580",
+     "id": "o1589",
      "name": "required_flag",
      "label": "required_flag",
      "type": "char(1)",
@@ -4412,7 +4513,7 @@
      "comment": ""
     },
     {
-     "id": "o1581",
+     "id": "o1590",
      "name": "options",
      "label": "options",
      "type": "text",
@@ -4420,7 +4521,7 @@
      "comment": ""
     },
     {
-     "id": "o1582",
+     "id": "o1591",
      "name": "value_range",
      "label": "value_range",
      "type": "varchar(10)",
@@ -4428,7 +4529,7 @@
      "comment": ""
     },
     {
-     "id": "o1583",
+     "id": "o1592",
      "name": "weight",
      "label": "weight",
      "type": "decimal(4,1)",
@@ -4436,7 +4537,7 @@
      "comment": ""
     },
     {
-     "id": "o1584",
+     "id": "o1593",
      "name": "sort_no",
      "label": "sort_no",
      "type": "int",
@@ -4444,7 +4545,7 @@
      "comment": ""
     },
     {
-     "id": "o1585",
+     "id": "o1594",
      "name": "batch_no",
      "label": "batch_no",
      "type": "char(30)",
@@ -4454,23 +4555,23 @@
    ],
    "keys": [
     {
-     "id": "o1586",
+     "id": "o1595",
      "name": "REVIEW_ITEM_PK",
      "columns": [
-      "o1577"
+      "o1586"
      ]
     }
    ],
-   "pk": "o1586"
+   "pk": "o1595"
   },
   {
-   "id": "o1587",
+   "id": "o1596",
    "code": "review_result",
    "label": "评教结果",
    "comment": "",
    "columns": [
     {
-     "id": "o1588",
+     "id": "o1597",
      "name": "enroll_no",
      "label": "enroll_no",
      "type": "int",
@@ -4478,7 +4579,7 @@
      "comment": ""
     },
     {
-     "id": "o1589",
+     "id": "o1598",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -4486,7 +4587,7 @@
      "comment": ""
     },
     {
-     "id": "o1590",
+     "id": "o1599",
      "name": "batch_no",
      "label": "batch_no",
      "type": "char(30)",
@@ -4494,7 +4595,7 @@
      "comment": ""
     },
     {
-     "id": "o1591",
+     "id": "o1600",
      "name": "submit_time",
      "label": "submit_time",
      "type": "datetime(3)",
@@ -4502,7 +4603,7 @@
      "comment": ""
     },
     {
-     "id": "o1592",
+     "id": "o1601",
      "name": "answers",
      "label": "answers",
      "type": "json",
@@ -4510,7 +4611,7 @@
      "comment": ""
     },
     {
-     "id": "o1593",
+     "id": "o1602",
      "name": "total_score",
      "label": "total_score",
      "type": "decimal(5,1)",
@@ -4520,24 +4621,24 @@
    ],
    "keys": [
     {
-     "id": "o1594",
+     "id": "o1603",
      "name": "REVIEW_RESULT_PK",
      "columns": [
-      "o1588",
-      "o1589"
+      "o1597",
+      "o1598"
      ]
     }
    ],
-   "pk": "o1594"
+   "pk": "o1603"
   },
   {
-   "id": "o1598",
+   "id": "o1607",
    "code": "thesis_topic",
    "label": "毕设课题",
    "comment": "",
    "columns": [
     {
-     "id": "o1599",
+     "id": "o1608",
      "name": "topic_no",
      "label": "topic_no",
      "type": "char(30)",
@@ -4545,7 +4646,7 @@
      "comment": ""
     },
     {
-     "id": "o1600",
+     "id": "o1609",
      "name": "grad_year",
      "label": "grad_year",
      "type": "int",
@@ -4553,7 +4654,7 @@
      "comment": ""
     },
     {
-     "id": "o1601",
+     "id": "o1610",
      "name": "title_cn",
      "label": "title_cn",
      "type": "varchar(100)",
@@ -4561,7 +4662,7 @@
      "comment": ""
     },
     {
-     "id": "o1602",
+     "id": "o1611",
      "name": "title_en",
      "label": "title_en",
      "type": "varchar(100)",
@@ -4569,7 +4670,7 @@
      "comment": ""
     },
     {
-     "id": "o1603",
+     "id": "o1612",
      "name": "abstract",
      "label": "abstract",
      "type": "text",
@@ -4577,7 +4678,7 @@
      "comment": ""
     },
     {
-     "id": "o1604",
+     "id": "o1613",
      "name": "tutor_outside",
      "label": "tutor_outside",
      "type": "varchar(60)",
@@ -4585,7 +4686,7 @@
      "comment": ""
     },
     {
-     "id": "o1605",
+     "id": "o1614",
      "name": "capacity",
      "label": "capacity",
      "type": "int",
@@ -4593,7 +4694,7 @@
      "comment": ""
     },
     {
-     "id": "o1606",
+     "id": "o1615",
      "name": "pub_status",
      "label": "pub_status",
      "type": "char(1)",
@@ -4601,7 +4702,39 @@
      "comment": ""
     },
     {
-     "id": "o1607",
+     "id": "o1616",
+     "name": "apply_time",
+     "label": "apply_time",
+     "type": "datetime(3)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1617",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1618",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1619",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1620",
      "name": "source",
      "label": "source",
      "type": "char(1)",
@@ -4609,7 +4742,7 @@
      "comment": ""
     },
     {
-     "id": "o1608",
+     "id": "o1621",
      "name": "type",
      "label": "type",
      "type": "char(1)",
@@ -4617,7 +4750,7 @@
      "comment": ""
     },
     {
-     "id": "o1609",
+     "id": "o1622",
      "name": "research_dir",
      "label": "research_dir",
      "type": "varchar(60)",
@@ -4625,7 +4758,7 @@
      "comment": ""
     },
     {
-     "id": "o1610",
+     "id": "o1623",
      "name": "apply_limit",
      "label": "apply_limit",
      "type": "int",
@@ -4633,7 +4766,7 @@
      "comment": ""
     },
     {
-     "id": "o1611",
+     "id": "o1624",
      "name": "scope",
      "label": "scope",
      "type": "text",
@@ -4641,7 +4774,7 @@
      "comment": ""
     },
     {
-     "id": "o1612",
+     "id": "o1625",
      "name": "tutor_no",
      "label": "tutor_no",
      "type": "char(20)",
@@ -4649,145 +4782,38 @@
      "comment": ""
     },
     {
-     "id": "o1613",
+     "id": "o1626",
      "name": "tutor_no2",
      "label": "tutor_no2",
      "type": "char(20)",
      "mandatory": false,
      "comment": ""
-    },
-    {
-     "id": "o1614",
-     "name": "approval_no",
-     "label": "approval_no",
-     "type": "char(30)",
-     "mandatory": false,
-     "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1615",
+     "id": "o1627",
      "name": "THESIS_TOPIC_PK",
      "columns": [
-      "o1599"
+      "o1608"
      ]
-    }
-   ],
-   "pk": "o1615"
-  },
-  {
-   "id": "o1616",
-   "code": "thesis_topic_apply",
-   "label": "选题申请",
-   "comment": "",
-   "columns": [
-    {
-     "id": "o1617",
-     "name": "apply_no",
-     "label": "apply_no",
-     "type": "char(30)",
-     "mandatory": true,
-     "comment": ""
     },
     {
-     "id": "o1618",
-     "name": "status",
-     "label": "status",
-     "type": "char(1)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1619",
-     "name": "opinion",
-     "label": "opinion",
-     "type": "text",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1620",
-     "name": "withdraw_reason",
-     "label": "withdraw_reason",
-     "type": "text",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1621",
-     "name": "apply_time",
-     "label": "apply_time",
-     "type": "datetime(3)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1622",
-     "name": "handle_time",
-     "label": "handle_time",
-     "type": "date",
-     "mandatory": false,
-     "comment": ""
-    },
-    {
-     "id": "o1623",
-     "name": "student_no",
-     "label": "student_no",
-     "type": "char(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1624",
-     "name": "topic_no",
-     "label": "topic_no",
-     "type": "char(30)",
-     "mandatory": true,
-     "comment": ""
-    }
-   ],
-   "keys": [
-    {
-     "id": "o1625",
-     "name": "THESIS_TOPIC_APPLY_PK",
+     "id": "o1628",
+     "name": "THESIS_TOPIC_UK1",
      "columns": [
       "o1617"
      ]
     }
    ],
-   "pk": "o1625"
+   "pk": "o1627"
   },
   {
-   "id": "o1626",
-   "code": "thesis_project",
-   "label": "毕设任务",
+   "id": "o1629",
+   "code": "thesis_topic_apply",
+   "label": "选题申请",
    "comment": "",
    "columns": [
-    {
-     "id": "o1627",
-     "name": "project_no",
-     "label": "project_no",
-     "type": "char(30)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1628",
-     "name": "student_no",
-     "label": "student_no",
-     "type": "char(20)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1629",
-     "name": "topic_no",
-     "label": "topic_no",
-     "type": "char(30)",
-     "mandatory": true,
-     "comment": ""
-    },
     {
      "id": "o1630",
      "name": "apply_no",
@@ -4806,6 +4832,112 @@
     },
     {
      "id": "o1632",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1633",
+     "name": "withdraw_reason",
+     "label": "withdraw_reason",
+     "type": "text",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1634",
+     "name": "apply_time",
+     "label": "apply_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1635",
+     "name": "handle_time",
+     "label": "handle_time",
+     "type": "date",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1636",
+     "name": "student_no",
+     "label": "student_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1637",
+     "name": "topic_no",
+     "label": "topic_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1638",
+     "name": "THESIS_TOPIC_APPLY_PK",
+     "columns": [
+      "o1630"
+     ]
+    }
+   ],
+   "pk": "o1638"
+  },
+  {
+   "id": "o1639",
+   "code": "thesis_project",
+   "label": "毕设任务",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1640",
+     "name": "project_no",
+     "label": "project_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1641",
+     "name": "student_no",
+     "label": "student_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1642",
+     "name": "topic_no",
+     "label": "topic_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1643",
+     "name": "apply_no",
+     "label": "apply_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1644",
+     "name": "status",
+     "label": "status",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1645",
      "name": "confirm_date",
      "label": "confirm_date",
      "type": "date",
@@ -4813,7 +4945,7 @@
      "comment": ""
     },
     {
-     "id": "o1633",
+     "id": "o1646",
      "name": "total_score",
      "label": "total_score",
      "type": "decimal(5,1)",
@@ -4821,7 +4953,7 @@
      "comment": ""
     },
     {
-     "id": "o1634",
+     "id": "o1647",
      "name": "grade_level",
      "label": "grade_level",
      "type": "varchar(10)",
@@ -4829,7 +4961,7 @@
      "comment": ""
     },
     {
-     "id": "o1635",
+     "id": "o1648",
      "name": "score_time",
      "label": "score_time",
      "type": "datetime(3)",
@@ -4837,7 +4969,7 @@
      "comment": ""
     },
     {
-     "id": "o1636",
+     "id": "o1649",
      "name": "pub_time",
      "label": "pub_time",
      "type": "datetime(3)",
@@ -4845,7 +4977,7 @@
      "comment": ""
     },
     {
-     "id": "o1637",
+     "id": "o1650",
      "name": "correct_reason",
      "label": "correct_reason",
      "type": "text",
@@ -4855,30 +4987,30 @@
    ],
    "keys": [
     {
-     "id": "o1638",
+     "id": "o1651",
      "name": "THESIS_PROJECT_PK",
      "columns": [
-      "o1627"
+      "o1640"
      ]
     },
     {
-     "id": "o1639",
+     "id": "o1652",
      "name": "THESIS_PROJECT_UK1",
      "columns": [
-      "o1630"
+      "o1643"
      ]
     }
    ],
-   "pk": "o1638"
+   "pk": "o1651"
   },
   {
-   "id": "o1640",
+   "id": "o1653",
    "code": "thesis_stage_req",
    "label": "毕设阶段要求",
    "comment": "",
    "columns": [
     {
-     "id": "o1641",
+     "id": "o1654",
      "name": "req_no",
      "label": "req_no",
      "type": "int",
@@ -4886,7 +5018,7 @@
      "comment": ""
     },
     {
-     "id": "o1642",
+     "id": "o1655",
      "name": "grad_year",
      "label": "grad_year",
      "type": "int",
@@ -4894,7 +5026,7 @@
      "comment": ""
     },
     {
-     "id": "o1643",
+     "id": "o1656",
      "name": "stage",
      "label": "stage",
      "type": "char(1)",
@@ -4902,7 +5034,7 @@
      "comment": ""
     },
     {
-     "id": "o1644",
+     "id": "o1657",
      "name": "stage_name",
      "label": "stage_name",
      "type": "varchar(20)",
@@ -4910,7 +5042,7 @@
      "comment": ""
     },
     {
-     "id": "o1645",
+     "id": "o1658",
      "name": "stage_order",
      "label": "stage_order",
      "type": "int",
@@ -4918,7 +5050,7 @@
      "comment": ""
     },
     {
-     "id": "o1646",
+     "id": "o1659",
      "name": "material_type",
      "label": "material_type",
      "type": "char(1)",
@@ -4926,7 +5058,7 @@
      "comment": ""
     },
     {
-     "id": "o1647",
+     "id": "o1660",
      "name": "submit_role",
      "label": "submit_role",
      "type": "char(1)",
@@ -4934,7 +5066,7 @@
      "comment": ""
     },
     {
-     "id": "o1648",
+     "id": "o1661",
      "name": "required_flag",
      "label": "required_flag",
      "type": "char(1)",
@@ -4942,7 +5074,7 @@
      "comment": ""
     },
     {
-     "id": "o1649",
+     "id": "o1662",
      "name": "pre_rule",
      "label": "pre_rule",
      "type": "text",
@@ -4950,7 +5082,7 @@
      "comment": ""
     },
     {
-     "id": "o1650",
+     "id": "o1663",
      "name": "start_date",
      "label": "start_date",
      "type": "date",
@@ -4958,7 +5090,7 @@
      "comment": ""
     },
     {
-     "id": "o1651",
+     "id": "o1664",
      "name": "end_date",
      "label": "end_date",
      "type": "date",
@@ -4968,31 +5100,31 @@
    ],
    "keys": [
     {
-     "id": "o1652",
+     "id": "o1665",
      "name": "THESIS_STAGE_REQ_PK",
      "columns": [
-      "o1641"
+      "o1654"
      ]
     },
     {
-     "id": "o1653",
+     "id": "o1666",
      "name": "THESIS_STAGE_REQ_UK1",
      "columns": [
-      "o1642",
-      "o1643"
+      "o1655",
+      "o1656"
      ]
     }
    ],
-   "pk": "o1652"
+   "pk": "o1665"
   },
   {
-   "id": "o1654",
+   "id": "o1667",
    "code": "thesis_material",
    "label": "毕设阶段提交",
    "comment": "",
    "columns": [
     {
-     "id": "o1655",
+     "id": "o1668",
      "name": "task_no",
      "label": "task_no",
      "type": "char(30)",
@@ -5000,7 +5132,7 @@
      "comment": ""
     },
     {
-     "id": "o1656",
+     "id": "o1669",
      "name": "req_no",
      "label": "req_no",
      "type": "int",
@@ -5008,7 +5140,7 @@
      "comment": ""
     },
     {
-     "id": "o1657",
+     "id": "o1670",
      "name": "storage_uri",
      "label": "storage_uri",
      "type": "varchar(200)",
@@ -5016,7 +5148,7 @@
      "comment": ""
     },
     {
-     "id": "o1658",
+     "id": "o1671",
      "name": "submit_time",
      "label": "submit_time",
      "type": "datetime(3)",
@@ -5024,7 +5156,7 @@
      "comment": ""
     },
     {
-     "id": "o1659",
+     "id": "o1672",
      "name": "audit_result",
      "label": "audit_result",
      "type": "char(1)",
@@ -5032,7 +5164,7 @@
      "comment": ""
     },
     {
-     "id": "o1660",
+     "id": "o1673",
      "name": "audit_opinion",
      "label": "audit_opinion",
      "type": "text",
@@ -5040,7 +5172,7 @@
      "comment": ""
     },
     {
-     "id": "o1661",
+     "id": "o1674",
      "name": "auditor_no",
      "label": "auditor_no",
      "type": "char(20)",
@@ -5048,42 +5180,65 @@
      "comment": ""
     },
     {
-     "id": "o1662",
-     "name": "audit_time",
-     "label": "audit_time",
-     "type": "datetime(3)",
+     "id": "o1675",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
      "mandatory": false,
      "comment": ""
     },
     {
-     "id": "o1663",
-     "name": "approval_no",
-     "label": "approval_no",
-     "type": "char(30)",
+     "id": "o1676",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1677",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1678",
+     "name": "audit_time",
+     "label": "audit_time",
+     "type": "datetime(3)",
      "mandatory": false,
      "comment": ""
     }
    ],
    "keys": [
     {
-     "id": "o1664",
+     "id": "o1679",
      "name": "THESIS_MATERIAL_PK",
      "columns": [
-      "o1655",
-      "o1656"
+      "o1668",
+      "o1669"
+     ]
+    },
+    {
+     "id": "o1680",
+     "name": "THESIS_MATERIAL_UK1",
+     "columns": [
+      "o1675"
      ]
     }
    ],
-   "pk": "o1664"
+   "pk": "o1679"
   },
   {
-   "id": "o1668",
+   "id": "o1684",
    "code": "thesis_change",
    "label": "毕设变更申请",
    "comment": "",
    "columns": [
     {
-     "id": "o1669",
+     "id": "o1685",
      "name": "change_no",
      "label": "change_no",
      "type": "char(30)",
@@ -5091,7 +5246,7 @@
      "comment": ""
     },
     {
-     "id": "o1670",
+     "id": "o1686",
      "name": "type",
      "label": "type",
      "type": "char(1)",
@@ -5099,7 +5254,15 @@
      "comment": ""
     },
     {
-     "id": "o1671",
+     "id": "o1687",
+     "name": "apply_time",
+     "label": "apply_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1688",
      "name": "effect_time",
      "label": "effect_time",
      "type": "datetime(3)",
@@ -5107,7 +5270,31 @@
      "comment": ""
     },
     {
-     "id": "o1672",
+     "id": "o1689",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1690",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1691",
+     "name": "approval_status",
+     "label": "approval_status",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1692",
      "name": "old_value",
      "label": "old_value",
      "type": "text",
@@ -5115,7 +5302,7 @@
      "comment": ""
     },
     {
-     "id": "o1673",
+     "id": "o1693",
      "name": "new_value",
      "label": "new_value",
      "type": "text",
@@ -5123,7 +5310,7 @@
      "comment": ""
     },
     {
-     "id": "o1674",
+     "id": "o1694",
      "name": "reason",
      "label": "reason",
      "type": "text",
@@ -5131,17 +5318,9 @@
      "comment": ""
     },
     {
-     "id": "o1675",
+     "id": "o1695",
      "name": "project_no",
      "label": "project_no",
-     "type": "char(30)",
-     "mandatory": true,
-     "comment": ""
-    },
-    {
-     "id": "o1676",
-     "name": "approval_no",
-     "label": "approval_no",
      "type": "char(30)",
      "mandatory": true,
      "comment": ""
@@ -5149,30 +5328,30 @@
    ],
    "keys": [
     {
-     "id": "o1677",
+     "id": "o1696",
      "name": "THESIS_CHANGE_PK",
      "columns": [
-      "o1669"
+      "o1685"
      ]
     },
     {
-     "id": "o1678",
+     "id": "o1697",
      "name": "THESIS_CHANGE_UK1",
      "columns": [
-      "o1676"
+      "o1689"
      ]
     }
    ],
-   "pk": "o1677"
+   "pk": "o1696"
   },
   {
-   "id": "o1679",
+   "id": "o1698",
    "code": "exam_assignment",
    "label": "应考分配",
    "comment": "",
    "columns": [
     {
-     "id": "o1680",
+     "id": "o1699",
      "name": "exam_no",
      "label": "exam_no",
      "type": "char(30)",
@@ -5180,7 +5359,7 @@
      "comment": ""
     },
     {
-     "id": "o1681",
+     "id": "o1700",
      "name": "enroll_no",
      "label": "enroll_no",
      "type": "int",
@@ -5188,7 +5367,7 @@
      "comment": ""
     },
     {
-     "id": "o1682",
+     "id": "o1701",
      "name": "room_seq_no",
      "label": "room_seq_no",
      "type": "tinyint",
@@ -5196,7 +5375,7 @@
      "comment": ""
     },
     {
-     "id": "o1683",
+     "id": "o1702",
      "name": "deferral_no",
      "label": "deferral_no",
      "type": "char(30)",
@@ -5204,7 +5383,7 @@
      "comment": ""
     },
     {
-     "id": "o1684",
+     "id": "o1703",
      "name": "alloc_time",
      "label": "alloc_time",
      "type": "datetime(3)",
@@ -5214,31 +5393,31 @@
    ],
    "keys": [
     {
-     "id": "o1685",
+     "id": "o1704",
      "name": "EXAM_ASSIGNMENT_PK",
      "columns": [
-      "o1680",
-      "o1681"
+      "o1699",
+      "o1700"
      ]
     },
     {
-     "id": "o1686",
+     "id": "o1705",
      "name": "EXAM_ASSIGNMENT_UK1",
      "columns": [
-      "o1683"
+      "o1702"
      ]
     }
    ],
-   "pk": "o1685"
+   "pk": "o1704"
   },
   {
-   "id": "o1687",
+   "id": "o1706",
    "code": "class_session",
    "label": "上课安排",
    "comment": "",
    "columns": [
     {
-     "id": "o1688",
+     "id": "o1707",
      "name": "session_no",
      "label": "session_no",
      "type": "int",
@@ -5246,7 +5425,7 @@
      "comment": ""
     },
     {
-     "id": "o1689",
+     "id": "o1708",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -5254,7 +5433,7 @@
      "comment": ""
     },
     {
-     "id": "o1690",
+     "id": "o1709",
      "name": "teacher_no",
      "label": "teacher_no",
      "type": "char(20)",
@@ -5262,7 +5441,7 @@
      "comment": ""
     },
     {
-     "id": "o1691",
+     "id": "o1710",
      "name": "building_code",
      "label": "building_code",
      "type": "char(8)",
@@ -5270,7 +5449,7 @@
      "comment": ""
     },
     {
-     "id": "o1692",
+     "id": "o1711",
      "name": "room_no",
      "label": "room_no",
      "type": "char(10)",
@@ -5278,7 +5457,7 @@
      "comment": ""
     },
     {
-     "id": "o1693",
+     "id": "o1712",
      "name": "weekday",
      "label": "weekday",
      "type": "tinyint",
@@ -5286,7 +5465,7 @@
      "comment": ""
     },
     {
-     "id": "o1694",
+     "id": "o1713",
      "name": "start_period",
      "label": "start_period",
      "type": "tinyint",
@@ -5294,7 +5473,7 @@
      "comment": ""
     },
     {
-     "id": "o1695",
+     "id": "o1714",
      "name": "end_period",
      "label": "end_period",
      "type": "tinyint",
@@ -5302,7 +5481,7 @@
      "comment": ""
     },
     {
-     "id": "o1696",
+     "id": "o1715",
      "name": "start_week",
      "label": "start_week",
      "type": "tinyint",
@@ -5310,7 +5489,7 @@
      "comment": ""
     },
     {
-     "id": "o1697",
+     "id": "o1716",
      "name": "end_week",
      "label": "end_week",
      "type": "tinyint",
@@ -5318,7 +5497,7 @@
      "comment": ""
     },
     {
-     "id": "o1698",
+     "id": "o1717",
      "name": "week_parity",
      "label": "week_parity",
      "type": "char(1)",
@@ -5326,7 +5505,7 @@
      "comment": ""
     },
     {
-     "id": "o1699",
+     "id": "o1718",
      "name": "status",
      "label": "status",
      "type": "char(1)",
@@ -5336,23 +5515,23 @@
    ],
    "keys": [
     {
-     "id": "o1700",
+     "id": "o1719",
      "name": "CLASS_SESSION_PK",
      "columns": [
-      "o1688"
+      "o1707"
      ]
     }
    ],
-   "pk": "o1700"
+   "pk": "o1719"
   },
   {
-   "id": "o1715",
+   "id": "o1734",
    "code": "room_booking",
    "label": "教室借用单",
    "comment": "",
    "columns": [
     {
-     "id": "o1716",
+     "id": "o1735",
      "name": "approval_no",
      "label": "approval_no",
      "type": "char(30)",
@@ -5360,7 +5539,7 @@
      "comment": ""
     },
     {
-     "id": "o1717",
+     "id": "o1736",
      "name": "term_code",
      "label": "term_code",
      "type": "varchar(12)",
@@ -5368,7 +5547,7 @@
      "comment": ""
     },
     {
-     "id": "o1718",
+     "id": "o1737",
      "name": "building_code",
      "label": "building_code",
      "type": "char(8)",
@@ -5376,7 +5555,7 @@
      "comment": ""
     },
     {
-     "id": "o1719",
+     "id": "o1738",
      "name": "room_no",
      "label": "room_no",
      "type": "char(10)",
@@ -5384,7 +5563,31 @@
      "comment": ""
     },
     {
-     "id": "o1720",
+     "id": "o1739",
+     "name": "applicant_no",
+     "label": "applicant_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1740",
+     "name": "apply_time",
+     "label": "apply_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1741",
+     "name": "reason",
+     "label": "reason",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1742",
      "name": "people_count",
      "label": "people_count",
      "type": "int",
@@ -5392,7 +5595,7 @@
      "comment": ""
     },
     {
-     "id": "o1721",
+     "id": "o1743",
      "name": "weekday",
      "label": "weekday",
      "type": "tinyint",
@@ -5400,7 +5603,7 @@
      "comment": ""
     },
     {
-     "id": "o1722",
+     "id": "o1744",
      "name": "start_period",
      "label": "start_period",
      "type": "tinyint",
@@ -5408,7 +5611,7 @@
      "comment": ""
     },
     {
-     "id": "o1723",
+     "id": "o1745",
      "name": "end_period",
      "label": "end_period",
      "type": "tinyint",
@@ -5416,7 +5619,7 @@
      "comment": ""
     },
     {
-     "id": "o1724",
+     "id": "o1746",
      "name": "start_week",
      "label": "start_week",
      "type": "tinyint",
@@ -5424,7 +5627,7 @@
      "comment": ""
     },
     {
-     "id": "o1725",
+     "id": "o1747",
      "name": "end_week",
      "label": "end_week",
      "type": "tinyint",
@@ -5432,9 +5635,25 @@
      "comment": ""
     },
     {
-     "id": "o1726",
+     "id": "o1748",
      "name": "week_parity",
      "label": "week_parity",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1749",
+     "name": "current_step",
+     "label": "current_step",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1750",
+     "name": "approval_status",
+     "label": "approval_status",
      "type": "char(1)",
      "mandatory": true,
      "comment": ""
@@ -5442,23 +5661,23 @@
    ],
    "keys": [
     {
-     "id": "o1727",
+     "id": "o1751",
      "name": "ROOM_BOOKING_PK",
      "columns": [
-      "o1716"
+      "o1735"
      ]
     }
    ],
-   "pk": "o1727"
+   "pk": "o1751"
   },
   {
-   "id": "o1734",
+   "id": "o1758",
    "code": "class_major",
    "label": "教学班限选专业",
    "comment": "",
    "columns": [
     {
-     "id": "o1735",
+     "id": "o1759",
      "name": "open_no",
      "label": "open_no",
      "type": "char(10)",
@@ -5466,7 +5685,7 @@
      "comment": ""
     },
     {
-     "id": "o1736",
+     "id": "o1760",
      "name": "major_code",
      "label": "major_code",
      "type": "char(20)",
@@ -5476,15 +5695,643 @@
    ],
    "keys": [
     {
-     "id": "o1737",
+     "id": "o1761",
      "name": "CLASS_MAJOR_PK",
      "columns": [
-      "o1735",
-      "o1736"
+      "o1759",
+      "o1760"
      ]
     }
    ],
-   "pk": "o1737"
+   "pk": "o1761"
+  },
+  {
+   "id": "o1762",
+   "code": "course_approval_step",
+   "label": "课程审批记录",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1763",
+     "name": "step_id",
+     "label": "step_id",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1764",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1765",
+     "name": "step_ord",
+     "label": "step_ord",
+     "type": "tinyint",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1766",
+     "name": "step_name",
+     "label": "step_name",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1767",
+     "name": "admin_no",
+     "label": "admin_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1768",
+     "name": "result",
+     "label": "result",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1769",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1770",
+     "name": "approve_time",
+     "label": "approve_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1771",
+     "name": "change_no",
+     "label": "change_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1772",
+     "name": "exempt_no",
+     "label": "exempt_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1773",
+     "name": "COURSE_APPROVAL_STEP_PK",
+     "columns": [
+      "o1763"
+     ]
+    },
+    {
+     "id": "o1774",
+     "name": "COURSE_APPROVAL_STEP_UK1",
+     "columns": [
+      "o1764",
+      "o1765"
+     ]
+    }
+   ],
+   "pk": "o1773"
+  },
+  {
+   "id": "o1775",
+   "code": "grade_approval_step",
+   "label": "成绩审批记录",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1776",
+     "name": "step_id",
+     "label": "step_id",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1777",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1778",
+     "name": "step_ord",
+     "label": "step_ord",
+     "type": "tinyint",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1779",
+     "name": "step_name",
+     "label": "step_name",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1780",
+     "name": "admin_no",
+     "label": "admin_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1781",
+     "name": "result",
+     "label": "result",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1782",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1783",
+     "name": "approve_time",
+     "label": "approve_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1784",
+     "name": "grade_change_no",
+     "label": "grade_change_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1785",
+     "name": "grade_check_no",
+     "label": "grade_check_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1786",
+     "name": "review_no",
+     "label": "review_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1787",
+     "name": "GRADE_APPROVAL_STEP_PK",
+     "columns": [
+      "o1776"
+     ]
+    },
+    {
+     "id": "o1788",
+     "name": "GRADE_APPROVAL_STEP_UK1",
+     "columns": [
+      "o1777",
+      "o1778"
+     ]
+    }
+   ],
+   "pk": "o1787"
+  },
+  {
+   "id": "o1789",
+   "code": "exam_approval_step",
+   "label": "考试审批记录",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1790",
+     "name": "step_id",
+     "label": "step_id",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1791",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1792",
+     "name": "step_ord",
+     "label": "step_ord",
+     "type": "tinyint",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1793",
+     "name": "step_name",
+     "label": "step_name",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1794",
+     "name": "admin_no",
+     "label": "admin_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1795",
+     "name": "result",
+     "label": "result",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1796",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1797",
+     "name": "approve_time",
+     "label": "approve_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1798",
+     "name": "deferral_no",
+     "label": "deferral_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1799",
+     "name": "EXAM_APPROVAL_STEP_PK",
+     "columns": [
+      "o1790"
+     ]
+    },
+    {
+     "id": "o1800",
+     "name": "EXAM_APPROVAL_STEP_UK1",
+     "columns": [
+      "o1791",
+      "o1792"
+     ]
+    }
+   ],
+   "pk": "o1799"
+  },
+  {
+   "id": "o1801",
+   "code": "status_approval_step",
+   "label": "学籍审批记录",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1802",
+     "name": "step_id",
+     "label": "step_id",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1803",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1804",
+     "name": "step_ord",
+     "label": "step_ord",
+     "type": "tinyint",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1805",
+     "name": "step_name",
+     "label": "step_name",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1806",
+     "name": "admin_no",
+     "label": "admin_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1807",
+     "name": "result",
+     "label": "result",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1808",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1809",
+     "name": "approve_time",
+     "label": "approve_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1810",
+     "name": "change_no",
+     "label": "change_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1811",
+     "name": "STATUS_APPROVAL_STEP_PK",
+     "columns": [
+      "o1802"
+     ]
+    },
+    {
+     "id": "o1812",
+     "name": "STATUS_APPROVAL_STEP_UK1",
+     "columns": [
+      "o1803",
+      "o1804"
+     ]
+    }
+   ],
+   "pk": "o1811"
+  },
+  {
+   "id": "o1813",
+   "code": "resource_approval_step",
+   "label": "教室审批记录",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1814",
+     "name": "step_id",
+     "label": "step_id",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1815",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1816",
+     "name": "step_ord",
+     "label": "step_ord",
+     "type": "tinyint",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1817",
+     "name": "step_name",
+     "label": "step_name",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1818",
+     "name": "admin_no",
+     "label": "admin_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1819",
+     "name": "result",
+     "label": "result",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1820",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1821",
+     "name": "approve_time",
+     "label": "approve_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1822",
+     "name": "RESOURCE_APPROVAL_STEP_PK",
+     "columns": [
+      "o1814"
+     ]
+    },
+    {
+     "id": "o1823",
+     "name": "RESOURCE_APPROVAL_STEP_UK1",
+     "columns": [
+      "o1815",
+      "o1816"
+     ]
+    }
+   ],
+   "pk": "o1822"
+  },
+  {
+   "id": "o1824",
+   "code": "thesis_approval_step",
+   "label": "毕设审批记录",
+   "comment": "",
+   "columns": [
+    {
+     "id": "o1825",
+     "name": "step_id",
+     "label": "step_id",
+     "type": "int",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1826",
+     "name": "approval_no",
+     "label": "approval_no",
+     "type": "char(30)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1827",
+     "name": "step_ord",
+     "label": "step_ord",
+     "type": "tinyint",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1828",
+     "name": "step_name",
+     "label": "step_name",
+     "type": "varchar(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1829",
+     "name": "admin_no",
+     "label": "admin_no",
+     "type": "char(20)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1830",
+     "name": "result",
+     "label": "result",
+     "type": "char(1)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1831",
+     "name": "opinion",
+     "label": "opinion",
+     "type": "text",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1832",
+     "name": "approve_time",
+     "label": "approve_time",
+     "type": "datetime(3)",
+     "mandatory": true,
+     "comment": ""
+    },
+    {
+     "id": "o1833",
+     "name": "topic_no",
+     "label": "topic_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1834",
+     "name": "material_task_no",
+     "label": "material_task_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1835",
+     "name": "material_req_no",
+     "label": "material_req_no",
+     "type": "int",
+     "mandatory": false,
+     "comment": ""
+    },
+    {
+     "id": "o1836",
+     "name": "change_no",
+     "label": "change_no",
+     "type": "char(30)",
+     "mandatory": false,
+     "comment": ""
+    }
+   ],
+   "keys": [
+    {
+     "id": "o1837",
+     "name": "THESIS_APPROVAL_STEP_PK",
+     "columns": [
+      "o1825"
+     ]
+    },
+    {
+     "id": "o1838",
+     "name": "THESIS_APPROVAL_STEP_UK1",
+     "columns": [
+      "o1826",
+      "o1827"
+     ]
+    }
+   ],
+   "pk": "o1837"
   }
  ],
  "foreign_keys": [
@@ -5573,21 +6420,9 @@
    "delete": "1"
   },
   {
-   "name": "FK_APPROVAL_TEACHING_CLASS",
-   "parent_table": "teaching_class",
-   "child_table": "approval",
-   "joins": [
-    {
-     "parent": "open_no",
-     "child": "open_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
-   "name": "FK_APPROVAL_ENROLLMENT",
+   "name": "FK_EXEMPTION_APPLY_ENROLLMENT",
    "parent_table": "enrollment",
-   "child_table": "approval",
+   "child_table": "exemption_apply",
    "joins": [
     {
      "parent": "enroll_no",
@@ -5597,37 +6432,25 @@
    "delete": "1"
   },
   {
-   "name": "FK_APPROVAL_STEP_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "approval_step",
+   "name": "FK_GRADE_REVIEW_TEACHING_CLASS",
+   "parent_table": "teaching_class",
+   "child_table": "grade_review",
    "joins": [
     {
-     "parent": "approval_no",
-     "child": "approval_no"
+     "parent": "open_no",
+     "child": "open_no"
     }
    ],
    "delete": "1"
   },
   {
-   "name": "FK_APPROVAL_STEP_ADMIN",
-   "parent_table": "admin",
-   "child_table": "approval_step",
+   "name": "FK_GRADE_REVIEW_ENROLLMENT",
+   "parent_table": "enrollment",
+   "child_table": "grade_review",
    "joins": [
     {
-     "parent": "staff_no",
-     "child": "admin_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
-   "name": "FK_ATTACHMENT_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "attachment",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
+     "parent": "enroll_no",
+     "child": "enroll_no"
     }
    ],
    "delete": "1"
@@ -5921,18 +6744,6 @@
    "delete": "1"
   },
   {
-   "name": "FK_SCHEDULE_CHANGE_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "schedule_change",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
    "name": "FK_SCHEDULE_CHANGE_ROOM",
    "parent_table": "room",
    "child_table": "schedule_change",
@@ -6085,18 +6896,6 @@
    "delete": "1"
   },
   {
-   "name": "FK_GRADE_CHANGE_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "grade_change",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
    "name": "FK_GRADE_CHANGE_GRADE_CHANGE",
    "parent_table": "grade_change",
    "child_table": "grade_change",
@@ -6140,18 +6939,6 @@
     {
      "parent": "item_no",
      "child": "item_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
-   "name": "FK_GRADE_CHECK_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "grade_check",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
     }
    ],
    "delete": "1"
@@ -6325,18 +7112,6 @@
    "delete": "1"
   },
   {
-   "name": "FK_EXAM_DEFERRAL_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "exam_deferral",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
    "name": "FK_EXAM_DEFERRAL_EXAM_DEFERRAL",
    "parent_table": "exam_deferral",
    "child_table": "exam_deferral",
@@ -6416,18 +7191,6 @@
     {
      "parent": "type_code",
      "child": "type_code"
-    }
-   ],
-   "delete": "1"
-  },
-  {
-   "name": "FK_STATUS_CHANGE_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "status_change",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
     }
    ],
    "delete": "1"
@@ -6613,18 +7376,6 @@
    "delete": "1"
   },
   {
-   "name": "FK_THESIS_TOPIC_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "thesis_topic",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
    "name": "FK_THESIS_TOPIC_APPLY_STUDENT",
    "parent_table": "student",
    "child_table": "thesis_topic_apply",
@@ -6709,18 +7460,6 @@
    "delete": "1"
   },
   {
-   "name": "FK_THESIS_MATERIAL_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "thesis_material",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
    "name": "FK_THESIS_CHANGE_THESIS_PROJECT",
    "parent_table": "thesis_project",
    "child_table": "thesis_change",
@@ -6728,18 +7467,6 @@
     {
      "parent": "project_no",
      "child": "project_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
-   "name": "FK_THESIS_CHANGE_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "thesis_change",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
     }
    ],
    "delete": "1"
@@ -6825,18 +7552,6 @@
    "delete": "1"
   },
   {
-   "name": "FK_ROOM_BOOKING_APPROVAL",
-   "parent_table": "approval",
-   "child_table": "room_booking",
-   "joins": [
-    {
-     "parent": "approval_no",
-     "child": "approval_no"
-    }
-   ],
-   "delete": "1"
-  },
-  {
    "name": "FK_ROOM_BOOKING_TERM",
    "parent_table": "term",
    "child_table": "room_booking",
@@ -6884,6 +7599,214 @@
     {
      "parent": "major_code",
      "child": "major_code"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_COURSE_APPROVAL_STEP_SCHEDULE_CHANGE",
+   "parent_table": "schedule_change",
+   "child_table": "course_approval_step",
+   "joins": [
+    {
+     "parent": "change_no",
+     "child": "change_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_COURSE_APPROVAL_STEP_EXEMPTION_APPLY",
+   "parent_table": "exemption_apply",
+   "child_table": "course_approval_step",
+   "joins": [
+    {
+     "parent": "exempt_no",
+     "child": "exempt_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_COURSE_APPROVAL_STEP_ADMIN",
+   "parent_table": "admin",
+   "child_table": "course_approval_step",
+   "joins": [
+    {
+     "parent": "staff_no",
+     "child": "admin_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_GRADE_APPROVAL_STEP_GRADE_CHANGE",
+   "parent_table": "grade_change",
+   "child_table": "grade_approval_step",
+   "joins": [
+    {
+     "parent": "grade_change_no",
+     "child": "grade_change_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_GRADE_APPROVAL_STEP_GRADE_CHECK",
+   "parent_table": "grade_check",
+   "child_table": "grade_approval_step",
+   "joins": [
+    {
+     "parent": "grade_check_no",
+     "child": "grade_check_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_GRADE_APPROVAL_STEP_GRADE_REVIEW",
+   "parent_table": "grade_review",
+   "child_table": "grade_approval_step",
+   "joins": [
+    {
+     "parent": "review_no",
+     "child": "review_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_GRADE_APPROVAL_STEP_ADMIN",
+   "parent_table": "admin",
+   "child_table": "grade_approval_step",
+   "joins": [
+    {
+     "parent": "staff_no",
+     "child": "admin_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_EXAM_APPROVAL_STEP_EXAM_DEFERRAL",
+   "parent_table": "exam_deferral",
+   "child_table": "exam_approval_step",
+   "joins": [
+    {
+     "parent": "deferral_no",
+     "child": "deferral_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_EXAM_APPROVAL_STEP_ADMIN",
+   "parent_table": "admin",
+   "child_table": "exam_approval_step",
+   "joins": [
+    {
+     "parent": "staff_no",
+     "child": "admin_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_STATUS_APPROVAL_STEP_STATUS_CHANGE",
+   "parent_table": "status_change",
+   "child_table": "status_approval_step",
+   "joins": [
+    {
+     "parent": "change_no",
+     "child": "change_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_STATUS_APPROVAL_STEP_ADMIN",
+   "parent_table": "admin",
+   "child_table": "status_approval_step",
+   "joins": [
+    {
+     "parent": "staff_no",
+     "child": "admin_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_RESOURCE_APPROVAL_STEP_ROOM_BOOKING",
+   "parent_table": "room_booking",
+   "child_table": "resource_approval_step",
+   "joins": [
+    {
+     "parent": "approval_no",
+     "child": "approval_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_RESOURCE_APPROVAL_STEP_ADMIN",
+   "parent_table": "admin",
+   "child_table": "resource_approval_step",
+   "joins": [
+    {
+     "parent": "staff_no",
+     "child": "admin_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_THESIS_APPROVAL_STEP_THESIS_TOPIC",
+   "parent_table": "thesis_topic",
+   "child_table": "thesis_approval_step",
+   "joins": [
+    {
+     "parent": "topic_no",
+     "child": "topic_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_THESIS_APPROVAL_STEP_THESIS_MATERIAL",
+   "parent_table": "thesis_material",
+   "child_table": "thesis_approval_step",
+   "joins": [
+    {
+     "parent": "task_no",
+     "child": "material_task_no"
+    },
+    {
+     "parent": "req_no",
+     "child": "material_req_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_THESIS_APPROVAL_STEP_THESIS_CHANGE",
+   "parent_table": "thesis_change",
+   "child_table": "thesis_approval_step",
+   "joins": [
+    {
+     "parent": "change_no",
+     "child": "change_no"
+    }
+   ],
+   "delete": "1"
+  },
+  {
+   "name": "FK_THESIS_APPROVAL_STEP_ADMIN",
+   "parent_table": "admin",
+   "child_table": "thesis_approval_step",
+   "joins": [
+    {
+     "parent": "staff_no",
+     "child": "admin_no"
     }
    ],
    "delete": "1"

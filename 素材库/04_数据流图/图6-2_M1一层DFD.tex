@@ -28,7 +28,7 @@
   \node[store] (d5) at (20.600,7.000) {D5 时间安排};
   \node[store] (d8) at (1.500,4.600) {D8 选课阶段};
   \node[store] (d6) at (10.900,4.600) {D6 选课记录};
-  \node[store] (d7) at (14.600,4.600) {D7 审批单／审批记录};
+  \node[store] (d7) at (14.600,4.600) {D7 审批状态与记录};
 
   %% ---------------- 数据流 ----------------
   \draw[flow] (e1.west |- 0,13.800) -- (3.300,13.800) -- (p1.north -| 3.300,0);   % E1→P1
@@ -87,10 +87,10 @@
   \node[lab, anchor=east] at (3.430,6.000) {先修课程要求};
   \node[lab, anchor=west] at (8.750,3.150) {选课记录};
   \node[lab, anchor=east] at (12.100,3.700) {已选记录};
-  \node[lab, anchor=west] at (14.270,3.700) {审批单／审批记录};
+  \node[lab, anchor=west] at (14.270,3.700) {免听审批与记录};
   \node[lab, anchor=east] at (10.250,3.500) {免听标识};
   \node[lab, anchor=south] at (21.800,2.810) {调课申请};
-  \node[lab, anchor=south] at (17.000,4.810) {审批单／审批记录};
+  \node[lab, anchor=south] at (17.000,4.810) {调课审批与记录};
   \node[lab, anchor=west] at (20.770,4.500) {调课后的上课安排};
   \node[lab, anchor=south] at (9.900,5.270) {有效上课与考试时间};
 

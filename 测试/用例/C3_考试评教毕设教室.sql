@@ -98,21 +98,21 @@ SET @app_role='admin', @app_login_no='A002';
 
 CALL t_case('KS-09', '考试', '', '考试-缓考名单',
     '教务员查询某个学期的所有缓考名单',
-    '2025-2026-1 有 1 条缓考申请，挂已通过的审批单');
+    '2025-2026-1 有 1 条缓考申请，审批状态已通过');
 CALL p_assert_eq('KS-09',
-    (SELECT CONCAT(COUNT(*), '/', MAX(d.approval_no), '/', MAX(a.status))
-       FROM exam_deferral d JOIN approval a ON a.approval_no = d.approval_no
+    (SELECT CONCAT(COUNT(*), '/', MAX(d.approval_no), '/', MAX(d.approval_status))
+       FROM exam_deferral d
        JOIN exam_schedule ex ON ex.exam_no = d.exam_no
       WHERE ex.term_code = '2025-2026-1'),
     '1/AP202601000002/3', '一条缓考且审批已通过');
 
 CALL t_case('KS-10', '考试', 'C07', '',
-    '缓考申请挂一个不存在的审批单',
+    '缓考申请挂一个不存在的考试安排',
     '被外键拒绝');
-CALL p_assert_error('KS-10', 1452, 'FK_EXAM_DEFERRAL_APPROVAL',
+CALL p_assert_error('KS-10', 1452, 'FK_EXAM_DEFERRAL_EXAM_SCHEDULE',
     'INSERT INTO exam_deferral (deferral_no, reason, material_ref, apply_date, enroll_no, exam_no, approval_no) '
-    'VALUES (''DFTEST'', ''测试'', ''oss://x'', ''2026-01-03'', 2, ''EX20260101'', ''APNOTEXIST'')',
-    '审批单号不存在');
+    'VALUES (''DFTEST'', ''测试'', ''oss://x'', ''2026-01-03'', 2, ''EXNOTEXIST'', ''APNOTEXIST'')',
+    '考试安排号不存在');
 
 -- ---------------------------------------------------------------- 评教
 CALL t_case('PJ-01', '评教', '', '评教-发起评教',

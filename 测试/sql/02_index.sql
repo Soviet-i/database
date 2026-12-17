@@ -29,8 +29,8 @@ CREATE INDEX `IDX_ENROLL_OPEN_STATUS` ON `enrollment` (open_no, status);
 -- 登分待办与待发布
 CREATE INDEX `IDX_GRADE_ENTRY_PUB` ON `grade_record` (entry_status, pub_time);
 
--- 待办审批列表
-CREATE INDEX `IDX_APPROVAL_TODO` ON `approval` (current_step, status, apply_time);
+-- 成绩审核待办列表
+CREATE INDEX `IDX_GRADE_REVIEW_TODO` ON `grade_review` (approval_status, current_step, apply_time);
 
 -- 缓考待安排
 CREATE INDEX `IDX_DEFERRAL_EXAM` ON `exam_deferral` (exam_no, enroll_no);

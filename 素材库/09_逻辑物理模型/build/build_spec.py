@@ -112,6 +112,17 @@ RENAME = {
     ('TEACHER', 'ID_CARD'): ('id_card_hash', '证件号哈希', 'A64'),
 }
 
+# 毕设课题与阶段提交可以先存在、后发起审批，这些关键字段允许为空
+NULLABLE_KEY_FIELDS = {
+    ('thesis_topic', 'apply_time'),
+    ('thesis_topic', 'approval_no'),
+    ('thesis_topic', 'current_step'),
+    ('thesis_topic', 'approval_status'),
+    ('thesis_material', 'approval_no'),
+    ('thesis_material', 'current_step'),
+    ('thesis_material', 'approval_status'),
+}
+
 
 def load_cdm() -> dict:
     spec = importlib.util.spec_from_file_location('cdm_model', MODEL_MODULE)
@@ -170,7 +181,8 @@ def main() -> int:
                     warnings.append(f'{code}.{field} 缺类型，按 VARCHAR(50) 处理')
                     marker = 'VA50'
                 base, length, scale = physical(marker)
-                own(field, name=field, base=base, length=length, scale=scale, nullable=False)
+                own(field, name=field, base=base, length=length, scale=scale,
+                    nullable=(code, field) in NULLABLE_KEY_FIELDS)
 
         if not detail and entity in entities:
             for attr in entities[entity]['attrs']:

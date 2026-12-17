@@ -238,15 +238,13 @@ CALL p_assert_eq('KC-21',
 CALL t_case('KC-22', '课程', 'C12', '课程-教师调课',
     '调课审批尚未通过，就先改课表',
     '被拒绝，调课须在审批通过后生效');
-INSERT INTO approval (approval_no, biz_type, current_step, status, applicant_type,
-                      applicant_no, open_no, apply_time, reason)
-VALUES ('APTESTKC22', '1', '1', '1', '1', 'T006', 'OP2520002', NOW(3), '临时调课申请');
 INSERT INTO schedule_change (change_no, open_no, change_type, applicant_no, apply_time, reason,
                              target_building_code, target_room_no, target_weekday,
                              target_start_period, target_end_period,
-                             target_start_week, target_end_week, target_week_parity, approval_no)
+                             target_start_week, target_end_week, target_week_parity, approval_no,
+                             current_step, approval_status)
 VALUES ('SCTESTKC22', 'OP2520002', '1', 'T006', NOW(3), '临时调课申请',
-        'A', '103', 4, 3, 4, 1, 16, '0', 'APTESTKC22');
+        'A', '103', 4, 3, 4, 1, 16, '0', 'APTESTKC22', '1', '1');
 CALL p_assert_error('KC-22', 1644, '审批通过',
     'CALL sp_reschedule(''APTESTKC22'')',
     '该调课单仍是待审状态');
@@ -256,25 +254,25 @@ CALL t_case('KC-23', '课程', '', '课程-调课统计',
     '2025-2026-2 计算机学院共 1 张调课单，已通过');
 CALL p_assert_eq('KC-23',
     (SELECT GROUP_CONCAT(CONCAT(teacher_no,':',n) ORDER BY teacher_no) FROM (
-        SELECT t.teacher_no,COUNT(a.approval_no) AS n
-        FROM teacher t LEFT JOIN schedule_change sc ON sc.applicant_no=t.teacher_no AND sc.change_type='1'
+        SELECT t.teacher_no,COUNT(tc.open_no) AS n
+        FROM teacher t LEFT JOIN schedule_change sc ON sc.applicant_no=t.teacher_no
+             AND sc.change_type='1' AND sc.approval_status='3'
         LEFT JOIN teaching_class tc ON tc.open_no=sc.open_no AND tc.term_code='2025-2026-2'
-        LEFT JOIN approval a ON a.approval_no=sc.approval_no AND a.status='3' AND tc.open_no IS NOT NULL
         WHERE t.college_code='C01' GROUP BY t.teacher_no) totals),
     'T001:0,T002:0,T003:0,T004:1,T006:0,T007:0','教师所属学院逐人核对已通过调课，含零次');
 
 CALL t_case('KC-25', '课程', 'C12', '课程-调课申请',
-    '教师选新时段提交调课申请：写调课单与待审审批单，提交时只做预检',
-    '调课单记下目标周次与节次，审批单停在待审，原上课安排不动');
+    '教师选新时段提交调课申请：写调课单（审批状态待审），提交时只做预检',
+    '调课单记下目标周次与节次，审批状态停在待审，原上课安排不动');
 CALL sp_apply_schedule('OP2610001', '1', 'T006', '实验室维修，申请周六补课',
     'A', '104', 6, 1, 2, 1, 16, '0', @kc25_no, @kc25_appr);
 CALL p_assert_eq('KC-25',
-    (SELECT CONCAT(sc.change_type, '/', sc.target_weekday, '/', sc.target_start_period, '/', a.status, '/',
+    (SELECT CONCAT(sc.change_type, '/', sc.target_weekday, '/', sc.target_start_period, '/', sc.approval_status, '/',
                    (SELECT COUNT(*) FROM class_session s
                      WHERE s.open_no = 'OP2610001' AND s.status = '1'))
-       FROM schedule_change sc JOIN approval a ON a.approval_no = sc.approval_no
+       FROM schedule_change sc
       WHERE sc.change_no = @kc25_no),
-    '1/6/1/1/1', '调课单记目标星期与起始节，审批单待审，原上课安排仍是 1 条');
+    '1/6/1/1/1', '调课单记目标星期与起始节，审批状态待审，原上课安排仍是 1 条');
 
 CALL t_case('KC-26', '课程', 'C12', '课程-停课生效',
     '停课申请两级通过后生效：只停用原上课安排，不登记新时段，教学班置停课',

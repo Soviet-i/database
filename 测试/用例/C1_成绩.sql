@@ -143,10 +143,10 @@ CALL p_assert_error('CJ-13', 1644, '审批人不得审批本人',
     '申请人 T002 与审批人相同');
 
 CALL t_case('CJ-14', '成绩', 'C20', '',
-    '修改审批记录',
-    '触发器拒绝更新，审批记录只可追加');
+    '修改教室审批记录',
+    '触发器拒绝更新，分域审批记录只可追加');
 CALL p_assert_error('CJ-14', 1644, '只可追加',
-    'UPDATE approval_step SET opinion = ''事后改写'' WHERE approval_no = ''AP202601000001'' AND step_ord = 1',
+    'UPDATE resource_approval_step SET opinion = ''事后改写'' WHERE approval_no = ''AP202601000001'' AND step_ord = 1',
     '审批留痕不允许改写');
 
 -- ---------------------------------------------------------------- 改分流程
@@ -159,10 +159,10 @@ CALL p_assert_eq('CJ-15',
     (SELECT CONCAT(gr.total_score, '/', IFNULL(gc.effect_time IS NOT NULL, 0))
        FROM grade_record gr JOIN grade_change gc ON gc.grade_record_no = gr.grade_record_no
       WHERE gc.grade_change_no = 'GC202601000001'),
-    '62.0/1', '改分申请单与审批单联动，总评更新且记生效时间');
+    '62.0/1', '改分申请单记审批状态，成绩审批记录留痕，总评更新且记生效时间');
 
 CALL t_case('CJ-16', '成绩', 'C12', '成绩-教师改分',
-    '同一张审批单重复终审',
+    '同一张改分申请单重复终审',
     '单据已办结，第二次审批被拒绝');
 CALL p_assert_error('CJ-16', 1644, '已办结',
     'CALL sp_approve(''AP202601000003'', ''A002'', ''1'', ''重复审批'')',
@@ -232,7 +232,7 @@ SET @restored=(SELECT COUNT(*) FROM grade_record g JOIN enrollment e USING(enrol
                WHERE e.open_no='OP2520004' AND g.entry_status='2' AND g.pub_time IS NULL);
 CALL sp_submit_grades('OP2520004','T005',@second);
 CALL p_assert_eq('CJ-22', CONCAT(@restored,'/',@first<>@second,'/',
-    (SELECT status FROM approval WHERE approval_no=@first)), '8/1/4','整班可重提且保留原退回单');
+    (SELECT approval_status FROM grade_review WHERE approval_no=@first)), '8/1/4','整班可重提且保留原退回单');
 
 CALL t_case('CJ-23','成绩','C14','','退回后仍尝试发布','本轮终审退回后拒绝发布');
 CALL sp_approve(@second,'A001','1','初审同意');

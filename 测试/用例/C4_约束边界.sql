@@ -56,11 +56,11 @@ CALL p_assert_eq('YS-06',
     '0', '冗余列在结构上不存在');
 
 CALL t_case('YS-07', '约束边界', 'C09', '',
-    '删除一张已被业务单引用的审批单',
+    '删除一张已有考试审批记录的缓考单',
     '外键 RESTRICT 拒绝删除');
 CALL p_assert_error('YS-07', 1451, 'foreign key',
-    'DELETE FROM approval WHERE approval_no = ''AP202601000002''',
-    '缓考单与审批记录都引用了它');
+    'DELETE FROM exam_deferral WHERE deferral_no = ''DF2026001''',
+    '考试审批记录引用了它');
 
 CALL t_case('YS-08', '约束边界', 'C10', '',
     '把教学班状态改成一个不存在的值',
@@ -87,11 +87,9 @@ CALL p_assert_eq('YS-10',
 CALL t_case('YS-11', '约束边界', 'C19', '',
     '对同一个成绩项同时发起两条查卷申请',
     '第二条被拒绝，同一查卷目标至多一条在办申请');
-INSERT INTO approval (approval_no, biz_type, current_step, status, applicant_type, applicant_no, apply_time)
-VALUES ('APTESTC1901', '6', '1', '1', '2', 'S2023003', NOW(3)),
-       ('APTESTC1902', '6', '1', '1', '2', 'S2023003', NOW(3));
-INSERT INTO grade_check (grade_check_no, grade_record_no, item_no, reason, target_type, apply_time, approval_no)
-VALUES ('GCTEST01', 'GR000001', NULL, '复核总评', '1', NOW(3), 'APTESTC1901');
+INSERT INTO grade_check (grade_check_no, grade_record_no, item_no, reason, target_type, apply_time,
+                           approval_no, current_step, approval_status)
+VALUES ('GCTEST01', 'GR000001', NULL, '复核总评', '1', NOW(3), 'APTESTC1901', '1', '1');
 CALL p_assert_error('YS-11', 1644, '在办的查卷',
     'INSERT INTO grade_check (grade_check_no, grade_record_no, item_no, reason, target_type, apply_time, approval_no) '
     'VALUES (''GCTEST02'', ''GR000001'', NULL, ''再次复核总评'', ''1'', NOW(3), ''APTESTC1902'')',

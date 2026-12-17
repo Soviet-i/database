@@ -140,6 +140,11 @@ def emit_table(t, meta, autos):
             continue
         lines.append(f"  , CONSTRAINT `CK_{tbl.upper()}_{col.upper()}` CHECK ({expr})")
 
+    for tbl, cname, expr in getattr(ov, "TABLE_CHECKS", []):
+        if tbl != t["code"]:
+            continue
+        lines.append(f"  , CONSTRAINT `{cname}` CHECK ({expr})")
+
     lines.append(f") ENGINE=InnoDB DEFAULT CHARSET={ov.CHARSET} COLLATE={ov.COLLATE} COMMENT='{esc(t['label'])}';")
     return "\n".join(lines)
 

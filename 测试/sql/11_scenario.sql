@@ -389,37 +389,36 @@ INSERT INTO exam_invigilator (exam_no, room_seq_no, teacher_no, invigilator_role
   ('EX20260102', '1', 'T007', '2'),
   ('EX20260103', '1', 'T004', '1');
 
--- approval: 5 行
-INSERT INTO approval (approval_no, biz_type, current_step, status, applicant_type, applicant_no, open_no, enroll_no, apply_time, reason, confirm_no, confirm_result, confirm_time) VALUES
-  ('AP202601000001', '8', '2', '3', '1', 'T001', NULL, NULL, '2026-12-01 09:00:00.000', '借用 A103 举办学术讲座', NULL, NULL, NULL),
-  ('AP202601000002', '4', '2', '3', '2', 'S2023002', NULL, NULL, '2026-01-02 09:00:00.000', '因病申请缓考', NULL, NULL, NULL),
-  ('AP202601000003', '5', '1', '1', '1', 'T002', NULL, 6, '2026-12-05 09:00:00.000', '登分笔误，申请更正总评', NULL, NULL, NULL),
-  ('AP202601000004', '1', '1', '1', '1', 'T004', 'OP2520001', NULL, '2026-02-25 09:00:00.000', '实验室设备调试，申请调课', NULL, NULL, NULL),
-  ('AP202601000005', '7', '1', '1', '2', 'S2023007', NULL, NULL, '2026-11-20 09:00:00.000', '因病休学一年', NULL, NULL, NULL);
+-- room_booking: 1 行
+INSERT INTO room_booking (approval_no, term_code, building_code, room_no, applicant_no, apply_time, reason, people_count, weekday, start_period, end_period, start_week, end_week, week_parity, current_step, approval_status) VALUES
+  ('AP202601000001', '2026-2027-1', 'A', '103', 'T001', '2026-12-01 09:00:00.000', '借用 A103 举办学术讲座', 60, 5, 7, 8, 1, 16, '0', '2', '3');
 
 -- schedule_change: 1 行
-INSERT INTO schedule_change (change_no, open_no, change_type, applicant_no, apply_time, reason, target_building_code, target_room_no, target_weekday, target_start_period, target_end_period, target_start_week, target_end_week, target_week_parity, approval_no, session_no, from_week, through_week, target_teacher_no) VALUES
-  ('SC2026010001', 'OP2520001', '1', 'T004', '2026-02-25 09:00:00.000', '实验室设备调试，申请调课', 'A', '103', 4, 3, 4, 1, 16, '0', 'AP202601000004', 5, 1, 16, 'T004');
+INSERT INTO schedule_change (change_no, open_no, change_type, applicant_no, apply_time, reason, target_building_code, target_room_no, target_weekday, target_start_period, target_end_period, target_start_week, target_end_week, target_week_parity, approval_no, session_no, from_week, through_week, target_teacher_no, current_step, approval_status) VALUES
+  ('SC2026010001', 'OP2520001', '1', 'T004', '2026-02-25 09:00:00.000', '实验室设备调试，申请调课', 'A', '103', 4, 3, 4, 1, 16, '0', 'AP202601000004', 5, 1, 16, 'T004', '1', '1');
 
--- approval_step: 4 行
-INSERT INTO approval_step (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time) VALUES
+-- resource_approval_step: 2 行
+INSERT INTO resource_approval_step (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time) VALUES
   ('AP202601000001', 1, '院系岗初审', 'A001', '1', '同意借用', '2026-12-01 10:00:00.000'),
-  ('AP202601000001', 2, '教务处岗终审', 'A002', '1', '同意', '2026-12-02 10:00:00.000'),
-  ('AP202601000002', 1, '院系岗初审', 'A001', '1', '情况属实', '2026-01-03 10:00:00.000'),
-  ('AP202601000002', 2, '教务处岗终审', 'A002', '1', '同意缓考', '2026-01-04 10:00:00.000');
+  ('AP202601000001', 2, '教务处岗终审', 'A002', '1', '同意', '2026-12-02 10:00:00.000');
 
 -- attachment: 2 行
 INSERT INTO attachment (attachment_no, doc_type, material_type, storage_uri, uploader_no, upload_time, approval_no) VALUES
-  (1, '1', '1', 'oss://attach/1.pdf', 'T001', '2026-12-01 09:05:00', 'AP202601000001'),
-  (2, '2', '2', 'oss://attach/2.pdf', 'S2023002', '2026-01-02 09:10:00', 'AP202601000002');
+  (1, '8', '1', 'oss://attach/1.pdf', 'T001', '2026-12-01 09:05:00', 'AP202601000001'),
+  (2, '4', '2', 'oss://attach/2.pdf', 'S2023002', '2026-01-02 09:10:00', 'AP202601000002');
 
 -- grade_change: 1 行
-INSERT INTO grade_change (grade_change_no, grade_record_no, item_no, term_code, old_score, new_score, reason, evidence_ref, apply_time, effect_time, approval_no, prev_change_no, grade_check_no) VALUES
-  ('GC202601000001', 'GR000006', NULL, '2025-2026-1', 58.0, 62.0, '登分笔误，实际为 62 分', NULL, '2026-12-05 09:00:00.000', NULL, 'AP202601000003', NULL, NULL);
+INSERT INTO grade_change (grade_change_no, grade_record_no, item_no, term_code, old_score, new_score, reason, evidence_ref, applicant_no, apply_time, effect_time, approval_no, prev_change_no, grade_check_no, current_step, approval_status) VALUES
+  ('GC202601000001', 'GR000006', NULL, '2025-2026-1', 58.0, 62.0, '登分笔误，实际为 62 分', NULL, 'T002', '2026-12-05 09:00:00.000', NULL, 'AP202601000003', NULL, NULL, '1', '1');
 
 -- exam_deferral: 1 行
-INSERT INTO exam_deferral (deferral_no, reason, material_ref, apply_date, enroll_no, exam_no, approval_no, prev_deferral_no) VALUES
-  ('DF2026001', '因病无法参加期末考试', 'oss://attach/2.pdf', '2026-01-02', 2, 'EX20260101', 'AP202601000002', NULL);
+INSERT INTO exam_deferral (deferral_no, reason, material_ref, apply_date, enroll_no, exam_no, approval_no, current_step, approval_status, prev_deferral_no) VALUES
+  ('DF2026001', '因病无法参加期末考试', 'oss://attach/2.pdf', '2026-01-02', 2, 'EX20260101', 'AP202601000002', '2', '3', NULL);
+
+-- exam_approval_step: 2 行
+INSERT INTO exam_approval_step (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, deferral_no) VALUES
+  ('AP202601000002', 1, '院系岗初审', 'A001', '1', '情况属实', '2026-01-03 10:00:00.000', 'DF2026001'),
+  ('AP202601000002', 2, '教务处岗终审', 'A002', '1', '同意缓考', '2026-01-04 10:00:00.000', 'DF2026001');
 
 
 INSERT INTO exam_assignment (exam_no,enroll_no,room_seq_no,alloc_time)
@@ -428,14 +427,14 @@ JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN exam_room r ON r.exam_no=ec.exam_no;
 
 -- status_change: 1 行
-INSERT INTO status_change (change_no, student_no, type_code, apply_time, effect_term, old_snapshot, new_value, reason, effect_status, effect_time, effect_operator, approval_no) VALUES
-  ('SC2026001', 'S2023007', 'CT01', '2026-11-20 09:00:00.000', '2026-2027-1', '学院=C01;专业=M001;班级=K2302;年级=4;状态=1', '状态=2', '因病休学一年', '1', NULL, NULL, 'AP202601000005');
+INSERT INTO status_change (change_no, student_no, type_code, applicant_type, applicant_no, apply_time, effect_term, old_snapshot, new_value, reason, effect_status, effect_time, effect_operator, approval_no, current_step, approval_status) VALUES
+  ('SC2026001', 'S2023007', 'CT01', '2', 'S2023007', '2026-11-20 09:00:00.000', '2026-2027-1', '学院=C01;专业=M001;班级=K2302;年级=4;状态=1', '状态=2', '因病休学一年', '1', NULL, NULL, 'AP202601000005', '1', '1');
 
 -- audit_log: 3 行
 INSERT INTO audit_log (log_no, obj_type, obj_id, operator_no, event, oper_time, source_ip) VALUES
   ('LG202601000001', 'enrollment', '1', 'S2023001', '选课', '2025-09-05 09:00:00', '10.0.0.11'),
   ('LG202601000002', 'grade_record', 'GR000001', 'T002', '登分', '2025-12-20 10:00:00', '10.0.0.12'),
-  ('LG202601000003', 'approval', 'AP202601000001', 'A001', '审批', '2026-12-01 10:00:00', '10.0.0.13');
+  ('LG202601000003', 'room_booking', 'AP202601000001', 'A001', '审批', '2026-12-01 10:00:00', '10.0.0.13');
 
 -- thesis_topic: 6 行
 INSERT INTO thesis_topic (topic_no, grad_year, title_cn, title_en, abstract, tutor_outside, capacity, pub_status, source, type, research_dir, apply_limit, scope, tutor_no, tutor_no2, approval_no) VALUES

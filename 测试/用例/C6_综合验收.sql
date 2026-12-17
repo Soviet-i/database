@@ -178,8 +178,9 @@ CALL sp_approve(@ap2,'A002','1','同意');
 CALL t_case('YH-18','综合验收','C15','教室-借用','另一借用获批后房间被占','终审复验发现冲突');
 CALL p_assert_error('YH-18',1644,'SP_BOOK','CALL sp_approve(@ap,''A002'',''1'',''终审'')','终审失败回滚');
 CALL t_case('YH-19','综合验收','C12','教室-借用','冲突后审批与时段','单据留在终审，仅一条初审轨迹');
-CALL p_assert_eq('YH-19',(SELECT CONCAT(a.status,'/',COUNT(*)) FROM approval a JOIN approval_step s USING(approval_no)
-    WHERE a.approval_no=@ap GROUP BY a.status),'2/1','审批和教室安排同成同败');
+CALL p_assert_eq('YH-19',(SELECT CONCAT(rb.approval_status,'/',COUNT(*))
+    FROM room_booking rb JOIN resource_approval_step s USING(approval_no)
+    WHERE rb.approval_no=@ap GROUP BY rb.approval_status),'2/1','审批和教室安排同成同败');
 ROLLBACK TO borrowing;
 
 SET timestamp=UNIX_TIMESTAMP('2026-12-15 12:00:00');

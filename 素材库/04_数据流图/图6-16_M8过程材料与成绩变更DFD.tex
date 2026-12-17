@@ -19,7 +19,7 @@
   \node[store] (d3) at (7.000,14.800) {D61／D62\\阶段要求与阶段提交};
   \node[store] (d5) at (17.600,14.800) {D60 毕设任务};
   \node[store] (d2) at (6.800,7.700) {D59 选题申请};
-  \node[store] (d6) at (16.800,7.700) {D7 审批单／记录};
+  \node[store] (d6) at (16.800,7.700) {D7 审批状态与记录};
   \node[store] (d1) at (5.600,0.600) {D58 毕设课题};
   \node[store] (d4) at (18.400,0.600) {D63 变更申请};
 
@@ -37,8 +37,6 @@
   \draw[flow] (d5.south -| 18.000,0) -- (p84.north -| 18.000,0);   % D60→P08.4
   \draw[flow] (d3.south -| 7.500,0) -- (7.500,13.700) -- (16.600,13.700) -- (p84.north -| 16.600,0);   % D61/62→P08.4
   \draw[flow] (d2.north -| 7.300,0) -- (7.300,10.570) -- (17.300,10.570) -- (p84.south -| 17.300,0);   % D59→P08.4
-  \draw[flow] (p84.south -| 16.200,0) -- (16.200,9.950) -- (17.000,9.950) -- (d6.north -| 17.000,0);   % P08.4→D7
-  \draw[flow] (d6.north -| 17.300,0) -- (17.300,10.260) -- (16.800,10.260) -- (p84.south -| 16.800,0);   % 公共审批→P08.4
   \draw[flow] (a12.north -| 1.800,0) -- (1.800,9.640) -- (15.600,9.640) -- (p84.south -| 15.600,0);   % E1／E2→P08.4
   \draw[flow] (t3.east |- 0,11.200) -- (3.300,11.200) -- (3.300,9.330) -- (14.600,9.330) -- (14.600,11.600) -- (p84.west |- 0,11.600);   % E3→P08.4
   \draw[flow] (s4.north -| 24.400,0) -- (24.400,11.800) -- (p84.east |- 0,11.800);   % E4→P08.4
@@ -59,8 +57,8 @@
   \node[lab, anchor=west] at (7.220,12.852) {阶段要求与前置阶段};
   \node[lab, anchor=south] at (3.656,12.600) {任务书与意见};
   \node[lab, anchor=west] at (5.800,10.620) {选题指导关系};
-  \node[lab, anchor=north] at (12.250,8.180) {材料审批单};
-  \node[lab, anchor=west] at (9.800,10.114) {材料审批结论};
+  \node[lab, anchor=north] at (12.250,8.180) {材料审批状态};
+  \node[lab, anchor=west] at (16.870,8.605) {材料审批结论};
   \node[lab, anchor=east] at (0.980,6.492) {阶段要求};
   \node[lab, anchor=east] at (25.180,12.861) {过程材料};
   \node[lab, anchor=west] at (5.420,13.906) {审核结果};
@@ -68,8 +66,6 @@
   \node[lab, anchor=west] at (18.220,13.302) {有效总评成绩};
   \node[lab, anchor=south] at (12.050,13.920) {阶段完成依据};
   \node[lab, anchor=south] at (12.300,10.790) {选题与任务归属};
-  \node[lab, anchor=east] at (16.780,9.334) {成绩审批单};
-  \node[lab, anchor=west] at (17.520,9.225) {成绩审批结论};
   \node[lab, anchor=west] at (2.020,6.957) {发布决定};
   \node[lab, anchor=south] at (14.787,12.510) {分项成绩};
   \node[lab, anchor=east] at (24.180,8.037) {本人成绩查询};
@@ -82,7 +78,7 @@
   \node[lab, anchor=east] at (11.580,5.309) {选题与指导关系生效};
   \node[lab, anchor=west] at (10.620,2.353) {获批课题题名};
   \node[lab, anchor=west] at (13.820,2.353) {变更申请与生效信息};
-  \node[lab, anchor=west] at (12.820,6.339) {变更审批单};
+  \node[lab, anchor=west] at (12.820,6.339) {变更审批状态};
   \node[lab, anchor=west] at (17.320,6.555) {变更审批流程与结论};
 
   \dfdlegend{1.20}{-0.60}

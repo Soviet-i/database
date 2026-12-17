@@ -184,8 +184,8 @@ BEGIN
         END IF;
         IF v_conflict = 0 THEN
             SELECT COUNT(*) INTO v_conflict
-            FROM room_booking rb JOIN approval a ON a.approval_no = rb.approval_no
-            WHERE a.status = '3' AND rb.term_code = p_term
+            FROM room_booking rb
+            WHERE rb.approval_status = '3' AND rb.term_code = p_term
               AND rb.building_code = p_building AND rb.room_no = p_room
               AND rb.weekday = p_weekday
               AND rb.start_period <= p_end_period AND rb.end_period >= p_start_period
@@ -277,9 +277,9 @@ BEGIN
                                  1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
                                  1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
               AND NOT EXISTS (
-                  SELECT 1 FROM exam_deferral d JOIN approval a ON a.approval_no = d.approval_no
+                  SELECT 1 FROM exam_deferral d
                   WHERE d.enroll_no = ea.enroll_no AND d.exam_no = ea.exam_no
-                    AND a.biz_type = '4' AND a.status = '3')
+                    AND d.approval_status = '3')
             FOR SHARE OF ea;
         END IF;
         IF v_conflict > 0 THEN
@@ -548,13 +548,12 @@ BEGIN
     CLOSE cur_student;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
     SET p_change=CONCAT('SC',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
-    VALUES(p_approval,'1','1','1','1',p_applicant,v_open,NOW(3),p_reason);
     INSERT INTO schedule_change(change_no,open_no,change_type,applicant_no,apply_time,reason,approval_no,
         session_no,from_week,through_week,target_teacher_no,target_building_code,target_room_no,
-        target_weekday,target_start_period,target_end_period,target_start_week,target_end_week,target_week_parity)
+        target_weekday,target_start_period,target_end_period,target_start_week,target_end_week,target_week_parity,
+        current_step,approval_status)
     VALUES(p_change,v_open,'1',p_applicant,NOW(3),p_reason,p_approval,p_session,p_from,p_through,p_teacher,
-           p_building,p_room,p_day,p_sp,p_ep,p_sw,p_ew,p_parity);
+           p_building,p_room,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,'1','1');
     CALL sp_audit('schedule_change',p_change,'调课申请',p_applicant,NULL);
 END$$
 
@@ -586,10 +585,9 @@ BEGIN
     ) AND (COALESCE(@app_role,'')<>'teacher' OR @app_login_no=p_applicant) THEN
         SET p_approval_no=CONCAT('AP',HEX(RANDOM_BYTES(14)));
         SET p_change_no=CONCAT('SC',HEX(RANDOM_BYTES(14)));
-        INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
-        VALUES(p_approval_no,'2','1','1','1',p_applicant,p_open_no,NOW(3),p_reason);
-        INSERT INTO schedule_change(change_no,open_no,change_type,applicant_no,apply_time,reason,approval_no)
-        VALUES(p_change_no,p_open_no,'2',p_applicant,NOW(3),p_reason,p_approval_no);
+        INSERT INTO schedule_change(change_no,open_no,change_type,applicant_no,apply_time,reason,approval_no,
+                                    current_step,approval_status)
+        VALUES(p_change_no,p_open_no,'2',p_applicant,NOW(3),p_reason,p_approval_no,'1','1');
         CALL sp_audit('schedule_change',p_change_no,'停课申请',p_applicant,NULL);
     ELSE
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 申请类型、教学班或任课关系无效';
@@ -629,10 +627,10 @@ BEGIN
            sc.target_start_period,sc.target_end_period,sc.target_start_week,sc.target_end_week,sc.target_week_parity
       INTO v_change,v_open,v_kind,v_term,v_session,v_from,v_through,v_teacher,v_building,v_room,v_day,
            v_sp,v_ep,v_sw,v_ew,v_p
-      FROM schedule_change sc JOIN approval a ON sc.approval_no=a.approval_no
+      FROM schedule_change sc
       JOIN teaching_class tc ON tc.open_no=sc.open_no
-     WHERE sc.approval_no=p_approval_no AND sc.change_type=a.biz_type AND a.open_no=sc.open_no
-       AND a.applicant_no=sc.applicant_no AND a.status='3' AND sc.effect_time IS NULL FOR UPDATE;
+     WHERE sc.approval_no=p_approval_no AND sc.change_type IN ('1','2') AND tc.open_no=sc.open_no
+       AND sc.approval_status='3' AND sc.effect_time IS NULL FOR UPDATE;
     IF v_change IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 仅审批通过且未生效的单据可办理';
     END IF;
@@ -985,7 +983,7 @@ BEGIN
        OR (@app_role='teacher' AND NOT (@app_login_no <=> p_teacher)) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM_GRADE: 场次、教师、修读或得分不符';
     END IF;
-    IF EXISTS (SELECT 1 FROM approval WHERE enroll_no=p_enroll AND biz_type='10' AND status IN ('1','2') FOR UPDATE) THEN
+    IF EXISTS (SELECT 1 FROM grade_review WHERE enroll_no=p_enroll AND approval_status IN ('1','2') FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM_GRADE: 本次修读已有在审成绩';
     END IF;
     SET v_mark=IF(v_type='2','2','4');
@@ -1005,9 +1003,10 @@ BEGIN
         END IF;
     END IF;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,
-                         open_no,enroll_no,apply_time,reason)
-    VALUES(p_approval,'10','1','1','1',p_teacher,v_open,p_enroll,NOW(3),'补缓考成绩审核');
+    INSERT INTO grade_review(review_no,open_no,enroll_no,applicant_no,reason,apply_time,approval_no,
+                             current_step,approval_status)
+    VALUES(CONCAT('GRV',HEX(RANDOM_BYTES(12))),v_open,p_enroll,p_teacher,'补缓考成绩审核',NOW(3),p_approval,
+           '1','1');
     CALL sp_audit('grade_record',v_record,'提交补缓考成绩',p_teacher,NULL);
 END$$
 
@@ -1204,7 +1203,7 @@ BEGIN
                        ELSE ROUND(v_score,1) END;
 END$$
 
--- 8. sp_submit_grades 整班校验与提交，并建待审审批单
+-- 8. sp_submit_grades 整班校验与提交，并建待审成绩审核申请
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_submit_grades(
     IN  p_open_no     CHAR(10),
@@ -1216,6 +1215,7 @@ BEGIN
     DECLARE v_scheme CHAR(1);
     DECLARE v_round CHAR(1);
     DECLARE v_root CHAR(10);
+    DECLARE v_review CHAR(30);
     SELECT open_no INTO v_root FROM teaching_class WHERE open_no=p_open_no FOR UPDATE;
     IF v_root IS NULL OR NOT EXISTS (
         SELECT 1 FROM teaching_assignment WHERE open_no=p_open_no AND teacher_no=p_teacher_no
@@ -1266,14 +1266,16 @@ BEGIN
     END IF;
 
     -- 每班同一时间至多一轮有效审核。退回的单据保留供查阅。
-    IF EXISTS (SELECT 1 FROM approval WHERE open_no=p_open_no AND enroll_no IS NULL AND biz_type='10'
-               AND status IN ('1','2','3') FOR UPDATE) THEN
+    IF EXISTS (SELECT 1 FROM grade_review WHERE open_no=p_open_no AND enroll_no IS NULL
+               AND approval_status IN ('1','2','3') FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SUBMIT: 本班已有有效成绩审核单';
     END IF;
     SET p_approval_no=CONCAT('AP',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval
-        (approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
-    VALUES (p_approval_no,'10','1','1','1',p_teacher_no,p_open_no,NOW(3),'整班成绩提交审核');
+    SET v_review=CONCAT('GRV',HEX(RANDOM_BYTES(12)));
+    INSERT INTO grade_review(review_no,open_no,enroll_no,applicant_no,reason,apply_time,approval_no,
+                             current_step,approval_status)
+    VALUES (v_review,p_open_no,NULL,p_teacher_no,'整班成绩提交审核',NOW(3),
+            p_approval_no,'1','1');
     UPDATE grade_record g JOIN enrollment e USING(enroll_no)
        SET g.total_score=f_weighted_score(g.grade_record_no,p_open_no,v_round),
            g.entry_status='3',g.entry_time=NOW(3)
@@ -1281,7 +1283,7 @@ BEGIN
     IF ROW_COUNT()<>v_count THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SUBMIT: 修读名单已发生变化';
     END IF;
-    CALL sp_audit('approval',p_approval_no,'成绩提交',p_teacher_no,NULL);
+    CALL sp_audit('grade_review',v_review,'成绩提交',p_teacher_no,NULL);
 END$$
 
 -- ---------------------------------------------------------------------
@@ -1300,11 +1302,11 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_PUBLISH: 教学班不存在';
     END IF;
 
-    SELECT COUNT(*) INTO v_pass FROM approval
-     WHERE open_no=p_open_no AND enroll_no IS NULL AND biz_type='10' AND status='3' FOR UPDATE;
+    SELECT COUNT(*) INTO v_pass FROM grade_review
+     WHERE open_no=p_open_no AND enroll_no IS NULL AND approval_status='3' FOR UPDATE;
     IF v_pass <> 1 OR EXISTS (
-        SELECT 1 FROM approval WHERE open_no=p_open_no AND enroll_no IS NULL AND biz_type='10'
-           AND status IN ('1','2') FOR UPDATE
+        SELECT 1 FROM grade_review WHERE open_no=p_open_no AND enroll_no IS NULL
+           AND approval_status IN ('1','2') FOR UPDATE
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_PUBLISH: 该教学班成绩尚未通过审核，不能发布';
     END IF;
@@ -1330,7 +1332,7 @@ BEGIN
 END$$
 
 -- ---------------------------------------------------------------------
--- 10. sp_apply_change 申请修改成绩：写改分申请与审批单，不改当前成绩
+-- 10. sp_apply_change 申请修改成绩：写改分申请（审批状态待审），不改当前成绩
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_apply_change(
     IN  p_grade_record_no CHAR(30),
@@ -1367,8 +1369,8 @@ BEGIN
     IF p_new_score IS NULL OR p_new_score NOT BETWEEN 0 AND 100 OR COALESCE(TRIM(p_reason),'')='' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPLY: 新分数或理由无效';
     END IF;
-    IF EXISTS (SELECT 1 FROM grade_change c JOIN approval a USING(approval_no)
-               WHERE c.grade_record_no=p_record AND a.status IN ('1','2') FOR UPDATE) THEN
+    IF EXISTS (SELECT 1 FROM grade_change c
+               WHERE c.grade_record_no=p_record AND c.approval_status IN ('1','2') FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPLY: 该成绩已有在办改分申请';
     END IF;
     SELECT i.item_no,s.score INTO v_item,v_old
@@ -1380,12 +1382,11 @@ BEGIN
     END IF;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
     SET p_change=CONCAT('GC',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval (approval_no,biz_type,current_step,status,applicant_type,
-                          applicant_no,enroll_no,apply_time,reason)
-    VALUES (p_approval,'5','1','1','1',p_applicant,v_enroll,NOW(3),p_reason);
     INSERT INTO grade_change (grade_change_no,grade_record_no,item_no,term_code,
-                              old_score,new_score,reason,apply_time,approval_no)
-    VALUES (p_change,p_record,v_item,v_term,v_old,p_new_score,p_reason,NOW(3),p_approval);
+                              old_score,new_score,reason,applicant_no,apply_time,approval_no,
+                              current_step,approval_status)
+    VALUES (p_change,p_record,v_item,v_term,v_old,p_new_score,p_reason,p_applicant,NOW(3),p_approval,
+            '1','1');
     CALL sp_audit('grade_change',p_change,'改分申请',p_applicant,NULL);
 END$$
 
@@ -1405,19 +1406,19 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 申请人、借用事由或教室条件不符';
     END IF;
     CALL sp_precheck_slot('1',CONCAT(p_building,'-',p_room),p_term,p_day,p_start,p_end,p_first,p_last,p_parity);
-    IF EXISTS (SELECT 1 FROM room_booking rb JOIN approval a USING(approval_no)
-               WHERE a.applicant_no=p_teacher AND a.status IN ('1','2','3')
+    IF EXISTS (SELECT 1 FROM room_booking rb
+               WHERE rb.applicant_no=p_teacher AND rb.approval_status IN ('1','2','3')
                  AND rb.term_code=p_term AND rb.weekday=p_day
                  AND rb.start_period<=p_end AND rb.end_period>=p_start
                  AND f_week_overlap(rb.start_week,rb.end_week,rb.week_parity,p_first,p_last,p_parity) FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 同一时段已有借用申请';
     END IF;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,apply_time,reason)
-    VALUES(p_approval,'8','1','1','1',p_teacher,NOW(3),p_reason);
-    INSERT INTO room_booking(approval_no,term_code,building_code,room_no,people_count,
-                             weekday,start_period,end_period,start_week,end_week,week_parity)
-    VALUES(p_approval,p_term,p_building,p_room,p_people,p_day,p_start,p_end,p_first,p_last,p_parity);
+    INSERT INTO room_booking(approval_no,term_code,building_code,room_no,applicant_no,apply_time,reason,
+                             people_count,weekday,start_period,end_period,start_week,end_week,week_parity,
+                             current_step,approval_status)
+    VALUES(p_approval,p_term,p_building,p_room,p_teacher,NOW(3),p_reason,p_people,p_day,p_start,p_end,
+           p_first,p_last,p_parity,'1','1');
     CALL sp_audit('room_booking',p_approval,'借用申请',p_teacher,NULL);
 END$$
 
@@ -1465,7 +1466,7 @@ BEGIN
         NULL,NULL,NULL,NULL,p_approval);
 END$$
 
--- 11. sp_approve 审批推进：写审批记录、推进环节、终审通过时联动业务单
+-- 11. sp_approve 审批推进：写分域审批记录、推进业务单环节、终审通过时联动业务单
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_approve(
     IN p_approval_no CHAR(30),
@@ -1474,27 +1475,135 @@ CREATE PROCEDURE sp_approve(
     IN p_opinion     TEXT
 )
 BEGIN
-    DECLARE v_step    CHAR(10);
-    DECLARE v_status  CHAR(1);
-    DECLARE v_biz     CHAR(10);
-    DECLARE v_appl    CHAR(20);
-    DECLARE v_exam_enroll INT;
+    DECLARE v_src VARCHAR(30) DEFAULT NULL;
+    DECLARE v_step CHAR(1) DEFAULT NULL;
+    DECLARE v_status CHAR(1) DEFAULT NULL;
+    DECLARE v_biz CHAR(2) DEFAULT NULL;
+    DECLARE v_appl CHAR(20) DEFAULT NULL;
+    DECLARE v_kind CHAR(1) DEFAULT NULL;
+    DECLARE v_open CHAR(10) DEFAULT NULL;
+    DECLARE v_enroll INT DEFAULT NULL;
+    DECLARE v_college VARCHAR(10) DEFAULT NULL;
+    DECLARE v_doc_key CHAR(30) DEFAULT NULL;
+    DECLARE v_material_req INT DEFAULT NULL;
     DECLARE v_record CHAR(30);
     DECLARE v_item INT;
-    DECLARE v_open CHAR(10);
     DECLARE v_round CHAR(1);
     DECLARE v_student CHAR(20);
-    DECLARE v_college CHAR(10);
-    DECLARE v_gc      CHAR(30);
+    DECLARE v_gc CHAR(30);
+    DECLARE v_chg_type CHAR(1);
+    DECLARE v_oldv TEXT;
+    DECLARE v_newv TEXT;
+    DECLARE v_proj CHAR(30);
+    DECLARE v_topic CHAR(30);
+    DECLARE v_target CHAR(30);
+    DECLARE v_old_topic CHAR(30);
+    DECLARE v_new_cn VARCHAR(100);
+    DECLARE v_new_en VARCHAR(100);
+    DECLARE v_old_cn VARCHAR(100);
+    DECLARE v_old_en VARCHAR(100);
+    DECLARE v_cur_cn VARCHAR(100);
+    DECLARE v_cur_en VARCHAR(100);
+    DECLARE v_status_proj CHAR(1);
+    DECLARE v_cap INT;
+    DECLARE v_used INT;
+    DECLARE v_topic_year INT;
+    DECLARE v_student_year INT;
 
-    SELECT current_step, status, biz_type, applicant_no, open_no,enroll_no
-      INTO v_step, v_status, v_biz, v_appl,v_open,v_exam_enroll
-      FROM approval WHERE approval_no = p_approval_no FOR UPDATE;
-    IF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 审批单不存在';
+    -- 按业务单定位审批对象并锁定业务根；审批状态在业务单上，环节记录分域存放
+    SELECT 'schedule_change', CAST(sc.change_type AS CHAR(2)), sc.current_step, sc.approval_status,
+           '1', sc.applicant_no, sc.open_no, NULL, p.college_code, sc.change_no, NULL
+      INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+      FROM schedule_change sc JOIN teaching_class tc ON tc.open_no=sc.open_no
+      JOIN plan p ON p.plan_no=tc.plan_no
+     WHERE sc.approval_no=p_approval_no FOR UPDATE;
+    IF v_src IS NULL THEN
+        SELECT 'exemption_apply', '3', x.current_step, x.approval_status, '2', ss.student_no,
+               tc.open_no, x.enroll_no, ss.college_code, x.exempt_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM exemption_apply x JOIN enrollment e ON e.enroll_no=x.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+          JOIN teaching_class tc ON tc.open_no=e.open_no
+         WHERE x.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'grade_review', '10', r.current_step, r.approval_status, '1', r.applicant_no,
+               r.open_no, r.enroll_no, p.college_code, r.review_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM grade_review r JOIN teaching_class tc ON tc.open_no=r.open_no
+          JOIN plan p ON p.plan_no=tc.plan_no
+         WHERE r.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'grade_change', '5', c.current_step, c.approval_status, '1', c.applicant_no,
+               e.open_no, gr.enroll_no, ss.college_code, c.grade_change_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM grade_change c JOIN grade_record gr ON gr.grade_record_no=c.grade_record_no
+          JOIN enrollment e ON e.enroll_no=gr.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+         WHERE c.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'grade_check', '6', c.current_step, c.approval_status, '2', ss.student_no,
+               e.open_no, gr.enroll_no, ss.college_code, c.grade_check_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM grade_check c JOIN grade_record gr ON gr.grade_record_no=c.grade_record_no
+          JOIN enrollment e ON e.enroll_no=gr.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+         WHERE c.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'exam_deferral', '4', d.current_step, d.approval_status, '2', ss.student_no,
+               tc.open_no, d.enroll_no, ss.college_code, d.deferral_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM exam_deferral d JOIN enrollment e ON e.enroll_no=d.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+          JOIN teaching_class tc ON tc.open_no=e.open_no
+         WHERE d.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'status_change', '7', sc.current_step, sc.approval_status, sc.applicant_type,
+               sc.applicant_no, NULL, NULL, ss.college_code, sc.change_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM status_change sc JOIN student_status ss ON ss.student_no=sc.student_no
+         WHERE sc.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'room_booking', '8', rb.current_step, rb.approval_status, '1', rb.applicant_no,
+               NULL, NULL, t.college_code, rb.approval_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM room_booking rb LEFT JOIN teacher t ON t.teacher_no=rb.applicant_no
+         WHERE rb.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'thesis_topic', '9', tp.current_step, tp.approval_status, '1', tp.tutor_no,
+               NULL, NULL, t.college_code, tp.topic_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM thesis_topic tp LEFT JOIN teacher t ON t.teacher_no=tp.tutor_no
+         WHERE tp.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'thesis_material', '9', tm.current_step, tm.approval_status, '2', tp.student_no,
+               NULL, NULL, ss.college_code, tm.task_no, tm.req_no
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM thesis_material tm JOIN thesis_project tp ON tp.project_no=tm.task_no
+          JOIN student_status ss ON ss.student_no=tp.student_no
+         WHERE tm.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'thesis_change', '9', c.current_step, c.approval_status, '2', tp.student_no,
+               NULL, NULL, ss.college_code, c.change_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM thesis_change c JOIN thesis_project tp ON tp.project_no=c.project_no
+          JOIN student_status ss ON ss.student_no=tp.student_no
+         WHERE c.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+
+    IF v_src IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 业务单不存在';
     END IF;
     IF v_status NOT IN ('1', '2') THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 该审批单已办结，不能重复审批';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 该业务单已办结，不能重复审批';
     END IF;
     IF p_result IS NULL OR p_result NOT IN ('1', '2') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 审批结果只能为 1 同意或 2 退回';
@@ -1509,19 +1618,8 @@ BEGIN
     IF p_admin_no = v_appl THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 审批人不得审批本人提交的单据';
     END IF;
-
     IF NOT ((v_step='1' AND v_status='1') OR (v_step='2' AND v_status='2')) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 审批环节与状态不符';
-    END IF;
-    IF v_step='1' THEN
-        SELECT COALESCE(p.college_code,ss.college_code,owner_ss.college_code,t.college_code)
-          INTO v_college FROM approval a
-          LEFT JOIN teaching_class tc ON tc.open_no=a.open_no LEFT JOIN plan p ON p.plan_no=tc.plan_no
-          LEFT JOIN enrollment e ON e.enroll_no=a.enroll_no
-          LEFT JOIN student_status ss ON ss.student_no=e.student_no
-          LEFT JOIN student_status owner_ss ON owner_ss.student_no=a.applicant_no AND a.applicant_type='2'
-          LEFT JOIN teacher t ON t.teacher_no=a.applicant_no AND a.applicant_type='1'
-         WHERE a.approval_no=p_approval_no;
     END IF;
     IF NOT EXISTS (
         SELECT 1 FROM admin WHERE staff_no=p_admin_no AND employ_status='1' AND post=v_step
@@ -1531,39 +1629,159 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 审批岗位或学院不匹配';
     END IF;
 
-    INSERT INTO approval_step
-        (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time)
-    VALUES
-        (p_approval_no, CAST(v_step AS UNSIGNED),
-         CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
-         p_admin_no, p_result, p_opinion, NOW(3));
+    IF v_src IN ('schedule_change','exemption_apply') THEN
+        INSERT INTO course_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, change_no, exempt_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3),
+             CASE WHEN v_src='schedule_change' THEN v_doc_key END,
+             CASE WHEN v_src='exemption_apply' THEN v_doc_key END);
+    ELSEIF v_src IN ('grade_change','grade_check','grade_review') THEN
+        INSERT INTO grade_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time,
+             grade_change_no, grade_check_no, review_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3),
+             CASE WHEN v_src='grade_change' THEN v_doc_key END,
+             CASE WHEN v_src='grade_check' THEN v_doc_key END,
+             CASE WHEN v_src='grade_review' THEN v_doc_key END);
+    ELSEIF v_src='exam_deferral' THEN
+        INSERT INTO exam_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, deferral_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3), v_doc_key);
+    ELSEIF v_src='status_change' THEN
+        INSERT INTO status_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, change_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3), v_doc_key);
+    ELSEIF v_src='room_booking' THEN
+        INSERT INTO resource_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3));
+    ELSE
+        INSERT INTO thesis_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time,
+             topic_no, material_task_no, material_req_no, change_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3),
+             CASE WHEN v_src='thesis_topic' THEN v_doc_key END,
+             CASE WHEN v_src='thesis_material' THEN v_doc_key END,
+             CASE WHEN v_src='thesis_material' THEN v_material_req END,
+             CASE WHEN v_src='thesis_change' THEN v_doc_key END);
+    END IF;
 
     IF p_result = '2' THEN
-        UPDATE approval SET status = '4' WHERE approval_no = p_approval_no;
-        IF v_biz='10' AND v_exam_enroll IS NOT NULL THEN
+        IF v_src='schedule_change' THEN
+            UPDATE schedule_change SET approval_status = '4' WHERE change_no=v_doc_key;
+        ELSEIF v_src='exemption_apply' THEN
+            UPDATE exemption_apply SET approval_status = '4' WHERE exempt_no=v_doc_key;
+        ELSEIF v_src='grade_review' THEN
+            UPDATE grade_review SET approval_status = '4' WHERE review_no=v_doc_key;
+        ELSEIF v_src='grade_change' THEN
+            UPDATE grade_change SET approval_status = '4' WHERE grade_change_no=v_doc_key;
+        ELSEIF v_src='grade_check' THEN
+            UPDATE grade_check SET approval_status = '4' WHERE grade_check_no=v_doc_key;
+        ELSEIF v_src='exam_deferral' THEN
+            UPDATE exam_deferral SET approval_status = '4' WHERE deferral_no=v_doc_key;
+        ELSEIF v_src='status_change' THEN
+            UPDATE status_change SET approval_status = '4' WHERE change_no=v_doc_key;
+        ELSEIF v_src='room_booking' THEN
+            UPDATE room_booking SET approval_status = '4' WHERE approval_no=v_doc_key;
+        ELSEIF v_src='thesis_topic' THEN
+            UPDATE thesis_topic SET approval_status = '4', pub_status = '1' WHERE topic_no=v_doc_key;
+        ELSEIF v_src='thesis_material' THEN
+            UPDATE thesis_material
+               SET approval_status = '4', audit_result = '3', audit_opinion = p_opinion,
+                   auditor_no = p_admin_no, audit_time = NOW(3)
+             WHERE task_no=v_doc_key AND req_no=v_material_req;
+        ELSE
+            UPDATE thesis_change SET approval_status = '4' WHERE change_no=v_doc_key;
+        END IF;
+        IF v_biz='10' AND v_enroll IS NOT NULL THEN
             UPDATE grade_record SET entry_status='2'
-             WHERE enroll_no=v_exam_enroll AND grade_mark IN ('2','4') AND entry_status='3' AND pub_time IS NULL;
+             WHERE enroll_no=v_enroll AND grade_mark IN ('2','4') AND entry_status='3' AND pub_time IS NULL;
         ELSEIF v_biz='10' THEN
             UPDATE grade_record g JOIN enrollment e USING(enroll_no)
                SET g.entry_status='2'
              WHERE e.open_no=v_open AND g.grade_mark='1' AND g.entry_status='3' AND g.pub_time IS NULL;
         END IF;
     ELSEIF v_step = '1' THEN
-        UPDATE approval SET status = '2', current_step = '2' WHERE approval_no = p_approval_no;
+        IF v_src='schedule_change' THEN
+            UPDATE schedule_change SET approval_status='2', current_step='2' WHERE change_no=v_doc_key;
+        ELSEIF v_src='exemption_apply' THEN
+            UPDATE exemption_apply SET approval_status='2', current_step='2' WHERE exempt_no=v_doc_key;
+        ELSEIF v_src='grade_review' THEN
+            UPDATE grade_review SET approval_status='2', current_step='2' WHERE review_no=v_doc_key;
+        ELSEIF v_src='grade_change' THEN
+            UPDATE grade_change SET approval_status='2', current_step='2' WHERE grade_change_no=v_doc_key;
+        ELSEIF v_src='grade_check' THEN
+            UPDATE grade_check SET approval_status='2', current_step='2' WHERE grade_check_no=v_doc_key;
+        ELSEIF v_src='exam_deferral' THEN
+            UPDATE exam_deferral SET approval_status='2', current_step='2' WHERE deferral_no=v_doc_key;
+        ELSEIF v_src='status_change' THEN
+            UPDATE status_change SET approval_status='2', current_step='2' WHERE change_no=v_doc_key;
+        ELSEIF v_src='room_booking' THEN
+            UPDATE room_booking SET approval_status='2', current_step='2' WHERE approval_no=v_doc_key;
+        ELSEIF v_src='thesis_topic' THEN
+            UPDATE thesis_topic SET approval_status='2', current_step='2', pub_status='2' WHERE topic_no=v_doc_key;
+        ELSEIF v_src='thesis_material' THEN
+            UPDATE thesis_material SET approval_status='2', current_step='2'
+             WHERE task_no=v_doc_key AND req_no=v_material_req;
+        ELSE
+            UPDATE thesis_change SET approval_status='2', current_step='2' WHERE change_no=v_doc_key;
+        END IF;
     ELSE
-        UPDATE approval SET status = '3' WHERE approval_no = p_approval_no;
+        IF v_src='schedule_change' THEN
+            UPDATE schedule_change SET approval_status='3' WHERE change_no=v_doc_key;
+        ELSEIF v_src='exemption_apply' THEN
+            UPDATE exemption_apply SET approval_status='3' WHERE exempt_no=v_doc_key;
+        ELSEIF v_src='grade_review' THEN
+            UPDATE grade_review SET approval_status='3' WHERE review_no=v_doc_key;
+        ELSEIF v_src='grade_change' THEN
+            UPDATE grade_change SET approval_status='3' WHERE grade_change_no=v_doc_key;
+        ELSEIF v_src='grade_check' THEN
+            UPDATE grade_check SET approval_status='3' WHERE grade_check_no=v_doc_key;
+        ELSEIF v_src='exam_deferral' THEN
+            UPDATE exam_deferral SET approval_status='3' WHERE deferral_no=v_doc_key;
+        ELSEIF v_src='status_change' THEN
+            UPDATE status_change SET approval_status='3' WHERE change_no=v_doc_key;
+        ELSEIF v_src='room_booking' THEN
+            UPDATE room_booking SET approval_status='3' WHERE approval_no=v_doc_key;
+        ELSEIF v_src='thesis_topic' THEN
+            UPDATE thesis_topic SET approval_status='3', pub_status='3' WHERE topic_no=v_doc_key;
+        ELSEIF v_src='thesis_material' THEN
+            UPDATE thesis_material
+               SET approval_status='3', audit_result='2', audit_opinion=p_opinion,
+                   auditor_no=p_admin_no, audit_time=NOW(3)
+             WHERE task_no=v_doc_key AND req_no=v_material_req;
+        ELSE
+            UPDATE thesis_change SET approval_status='3' WHERE change_no=v_doc_key;
+        END IF;
 
         -- 终审通过后联动业务单
-        IF v_biz='10' AND v_exam_enroll IS NOT NULL THEN
+        IF v_biz='10' AND v_enroll IS NOT NULL THEN
             UPDATE grade_record g JOIN v_current_assignment a ON a.exam_no=g.exam_no AND a.enroll_no=g.enroll_no
                SET g.pub_time=NOW(3)
-             WHERE g.enroll_no=v_exam_enroll AND a.open_no=v_open AND g.grade_mark IN ('2','4')
+             WHERE g.enroll_no=v_enroll AND a.open_no=v_open AND g.grade_mark IN ('2','4')
                AND g.entry_status='3' AND g.pub_time IS NULL AND g.total_score IS NOT NULL;
             IF ROW_COUNT()<>1 THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 待发布补缓考成绩不唯一或资格已失效';
             END IF;
         ELSEIF v_biz='5' THEN
-            -- 旧版单项改分单的 item_no 为空，此时仅允许唯一的 100% 项目。
             SELECT c.grade_change_no,c.grade_record_no,i.item_no,e.open_no,gs.rounding_rule
               INTO v_gc,v_record,v_item,v_open,v_round
               FROM grade_change c JOIN grade_record g USING(grade_record_no)
@@ -1590,15 +1808,84 @@ BEGIN
              WHERE grade_record_no=v_record;
             UPDATE grade_change SET effect_time=NOW(3) WHERE grade_change_no=v_gc;
             CALL sp_audit('grade_change',v_gc,'改分生效',p_admin_no,NULL);
+        ELSEIF v_biz='9' AND v_src='thesis_change' THEN
+            SELECT type, old_value, new_value, project_no
+              INTO v_chg_type, v_oldv, v_newv, v_proj
+              FROM thesis_change WHERE change_no=v_doc_key FOR UPDATE;
+            SELECT topic_no, status INTO v_topic, v_status_proj
+              FROM thesis_project WHERE project_no=v_proj FOR UPDATE;
+            IF v_topic IS NULL OR v_status_proj<>'1' THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 毕设任务不存在或已不在进行中';
+            END IF;
+            IF v_chg_type='1' THEN
+                IF v_newv IS NULL OR NOT JSON_VALID(v_newv) THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 题目变更拟值格式无效';
+                END IF;
+                SET v_new_cn = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.title_cn')),
+                                        JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.title')));
+                SET v_new_en = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.title_en')),
+                                        JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.english_title')));
+                IF COALESCE(TRIM(v_new_cn),'')='' OR COALESCE(TRIM(v_new_en),'')='' THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 题目变更缺乏完整中英文题名';
+                END IF;
+                SELECT title_cn, title_en INTO v_cur_cn, v_cur_en
+                  FROM thesis_topic WHERE topic_no=v_topic FOR UPDATE;
+                IF v_oldv IS NOT NULL AND JSON_VALID(v_oldv) THEN
+                    SET v_old_cn = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.title_cn')),
+                                            JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.title')));
+                    SET v_old_en = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.title_en')),
+                                            JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.english_title')));
+                    IF (v_old_cn IS NOT NULL AND NOT (v_old_cn <=> v_cur_cn))
+                       OR (v_old_en IS NOT NULL AND NOT (v_old_en <=> v_cur_en)) THEN
+                        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原题目已变化，需核对重提';
+                    END IF;
+                END IF;
+                UPDATE thesis_topic SET title_cn=v_new_cn, title_en=v_new_en WHERE topic_no=v_topic;
+                UPDATE thesis_change SET effect_time=NOW(3) WHERE change_no=v_doc_key;
+            ELSEIF v_chg_type='2' THEN
+                IF v_newv IS NULL OR NOT JSON_VALID(v_newv) THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 导师变更拟值格式无效';
+                END IF;
+                SET v_target = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.topic_no')),
+                                        JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.new_topic_no')));
+                IF COALESCE(TRIM(v_target),'')='' THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 导师变更缺少目标课题';
+                END IF;
+                IF v_oldv IS NOT NULL AND JSON_VALID(v_oldv) THEN
+                    SET v_old_topic = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.topic_no')),
+                                               JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.old_topic_no')));
+                    IF v_old_topic IS NOT NULL AND v_old_topic<>v_topic THEN
+                        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原课题已变化，需核对重提';
+                    END IF;
+                ELSEIF v_oldv IS NOT NULL AND TRIM(v_oldv)<>'' AND v_oldv<>v_topic THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原课题已变化，需核对重提';
+                END IF;
+                SELECT YEAR(expect_grad_date) INTO v_student_year
+                  FROM student_status WHERE student_no=v_appl AND status='1' FOR SHARE;
+                SELECT capacity, grad_year INTO v_cap, v_topic_year
+                  FROM thesis_topic WHERE topic_no=v_target FOR UPDATE;
+                IF v_student_year IS NULL OR v_cap IS NULL OR v_topic_year<>v_student_year THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 学生状态或目标课题届别不符';
+                END IF;
+                SELECT COUNT(*) INTO v_used FROM thesis_project
+                 WHERE topic_no=v_target AND status<>'3' AND project_no<>v_proj FOR UPDATE;
+                IF v_used>=v_cap THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 目标课题容量已满';
+                END IF;
+                UPDATE thesis_project SET topic_no=v_target WHERE project_no=v_proj;
+                UPDATE thesis_change SET effect_time=NOW(3) WHERE change_no=v_doc_key;
+            ELSE
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 未知的毕设变更类型';
+            END IF;
         ELSEIF v_biz='8' THEN
             CALL sp_book_approved(p_approval_no);
         ELSEIF v_biz='3' THEN
-            UPDATE enrollment e JOIN approval a ON e.enroll_no=a.enroll_no
+            UPDATE enrollment e JOIN exemption_apply x ON e.enroll_no=x.enroll_no
                SET e.exempt_flag=1
-             WHERE a.approval_no=p_approval_no AND a.confirm_result='1' AND e.status='1'
-               AND e.student_no=a.applicant_no AND EXISTS (
+             WHERE x.approval_no=p_approval_no AND x.confirm_result='1' AND e.status='1'
+               AND e.student_no=v_appl AND EXISTS (
                    SELECT 1 FROM teaching_assignment ta
-                   WHERE ta.open_no=e.open_no AND ta.teacher_no=a.confirm_no);
+                   WHERE ta.open_no=e.open_no AND ta.teacher_no=x.confirm_no);
             IF ROW_COUNT()<>1 THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 缺少有效修读或任课教师免听确认';
             END IF;
@@ -1617,7 +1904,7 @@ BEGIN
         END IF;
     END IF;
 
-    CALL sp_audit('approval', p_approval_no, '审批', p_admin_no, NULL);
+    CALL sp_audit(v_src, CASE WHEN v_src='thesis_material' THEN CONCAT(v_doc_key,'/',v_material_req) ELSE v_doc_key END, '审批', p_admin_no, NULL);
 END$$
 
 -- ---------------------------------------------------------------------
@@ -1644,8 +1931,8 @@ effect: BEGIN
     END IF;
     SELECT sc.student_no,sc.type_code,sc.effect_term,sc.old_snapshot,sc.new_value
       INTO v_student,v_type,v_term,v_snapshot,v_target
-      FROM status_change sc JOIN approval a USING(approval_no) JOIN term t ON t.term_code=sc.effect_term
-     WHERE sc.change_no=p_change AND sc.effect_status='1' AND a.status='3' AND a.biz_type='7'
+      FROM status_change sc JOIN term t ON t.term_code=sc.effect_term
+     WHERE sc.change_no=p_change AND sc.effect_status='1' AND sc.approval_status='3'
        AND t.start_date<=(SELECT start_date FROM term WHERE current_flag=1) FOR UPDATE;
     IF v_student IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EFFECT: 异动尚未获准、未到期或已处理';

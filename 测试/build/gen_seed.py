@@ -447,47 +447,49 @@ ins(biz, "exam_invigilator", ["exam_no", "room_seq_no", "teacher_no", "invigilat
      ("EX20260102", "1", "T003", "1"), ("EX20260102", "1", "T007", "2"),
      ("EX20260103", "1", "T004", "1")])
 
-# ---------------------------------------------------------------- ⑨ 审批与审计
-ins(biz, "approval", ["approval_no", "biz_type", "current_step", "status", "applicant_type",
-                      "applicant_no", "open_no", "enroll_no", "apply_time", "reason",
-                      "confirm_no", "confirm_result", "confirm_time"],
-    [("AP202601000001", "8", "2", "3", "1", "T001", None, None,
-      "2026-12-01 09:00:00.000", "借用 A103 举办学术讲座", None, None, None),
-     ("AP202601000002", "4", "2", "3", "2", "S2023002", None, None,
-      "2026-01-02 09:00:00.000", "因病申请缓考", None, None, None),
-     ("AP202601000003", "5", "1", "1", "1", "T002", None, 6,
-      "2026-12-05 09:00:00.000", "登分笔误，申请更正总评", None, None, None),
-     ("AP202601000004", "1", "1", "1", "1", "T004", "OP2520001", None,
-      "2026-02-25 09:00:00.000", "实验室设备调试，申请调课", None, None, None),
-     ("AP202601000005", "7", "1", "1", "2", "S2023007", None, None,
-      "2026-11-20 09:00:00.000", "因病休学一年", None, None, None)])
+# ---------------------------------------------------------------- 审批与审计
+ins(biz, "room_booking", ["approval_no", "term_code", "building_code", "room_no", "applicant_no",
+                          "apply_time", "reason", "people_count", "weekday", "start_period",
+                          "end_period", "start_week", "end_week", "week_parity",
+                          "current_step", "approval_status"],
+    [("AP202601000001", "2026-2027-1", "A", "103", "T001", "2026-12-01 09:00:00.000",
+      "借用 A103 举办学术讲座", 60, 5, 7, 8, 1, 16, "0", "2", "3")])
 ins(biz, "schedule_change",
     ["change_no", "open_no", "change_type", "applicant_no", "apply_time", "reason",
      "target_building_code", "target_room_no", "target_weekday", "target_start_period",
-     "target_end_period", "target_start_week", "target_end_week", "target_week_parity", "approval_no", "session_no", "from_week", "through_week", "target_teacher_no"],
+     "target_end_period", "target_start_week", "target_end_week", "target_week_parity",
+     "approval_no", "session_no", "from_week", "through_week", "target_teacher_no",
+     "current_step", "approval_status"],
     [("SC2026010001", "OP2520001", "1", "T004", "2026-02-25 09:00:00.000", "实验室设备调试，申请调课",
-      "A", "103", 4, 3, 4, 1, 16, "0", "AP202601000004", 5, 1, 16, "T004")])
-ins(biz, "approval_step", ["approval_no", "step_ord", "step_name", "admin_no", "result",
-                           "opinion", "approve_time"],
+      "A", "103", 4, 3, 4, 1, 16, "0", "AP202601000004", 5, 1, 16, "T004", "1", "1")])
+ins(biz, "resource_approval_step",
+    ["approval_no", "step_ord", "step_name", "admin_no", "result", "opinion", "approve_time"],
     [("AP202601000001", 1, "院系岗初审", "A001", "1", "同意借用", "2026-12-01 10:00:00.000"),
-     ("AP202601000001", 2, "教务处岗终审", "A002", "1", "同意", "2026-12-02 10:00:00.000"),
-     ("AP202601000002", 1, "院系岗初审", "A001", "1", "情况属实", "2026-01-03 10:00:00.000"),
-     ("AP202601000002", 2, "教务处岗终审", "A002", "1", "同意缓考", "2026-01-04 10:00:00.000")])
+     ("AP202601000001", 2, "教务处岗终审", "A002", "1", "同意", "2026-12-02 10:00:00.000")])
 ins(biz, "attachment", ["attachment_no", "doc_type", "material_type",
                         "storage_uri", "uploader_no", "upload_time", "approval_no"],
-    [(1, "1", "1", "oss://attach/1.pdf", "T001", "2026-12-01 09:05:00", "AP202601000001"),
-     (2, "2", "2", "oss://attach/2.pdf", "S2023002", "2026-01-02 09:10:00", "AP202601000002")])
+    [(1, "8", "1", "oss://attach/1.pdf", "T001", "2026-12-01 09:05:00", "AP202601000001"),
+     (2, "4", "2", "oss://attach/2.pdf", "S2023002", "2026-01-02 09:10:00", "AP202601000002")])
 
 ins(biz, "grade_change", ["grade_change_no", "grade_record_no", "item_no", "term_code",
-                          "old_score", "new_score", "reason", "evidence_ref", "apply_time",
-                          "effect_time", "approval_no", "prev_change_no", "grade_check_no"],
+                          "old_score", "new_score", "reason", "evidence_ref", "applicant_no",
+                          "apply_time", "effect_time", "approval_no", "prev_change_no",
+                          "grade_check_no", "current_step", "approval_status"],
     [("GC202601000001", "GR000006", None, "2025-2026-1", 58.0, 62.0, "登分笔误，实际为 62 分",
-      None, "2026-12-05 09:00:00.000", None, "AP202601000003", None, None)])
+      None, "T002", "2026-12-05 09:00:00.000", None, "AP202601000003", None, None, "1", "1")])
 
 ins(biz, "exam_deferral", ["deferral_no", "reason", "material_ref", "apply_date", "enroll_no",
-                           "exam_no", "approval_no", "prev_deferral_no"],
+                           "exam_no", "approval_no", "current_step", "approval_status",
+                           "prev_deferral_no"],
     [("DF2026001", "因病无法参加期末考试", "oss://attach/2.pdf", "2026-01-02", 2,
-      "EX20260101", "AP202601000002", None)])
+      "EX20260101", "AP202601000002", "2", "3", None)])
+ins(biz, "exam_approval_step",
+    ["approval_no", "step_ord", "step_name", "admin_no", "result", "opinion", "approve_time",
+     "deferral_no"],
+    [("AP202601000002", 1, "院系岗初审", "A001", "1", "情况属实", "2026-01-03 10:00:00.000",
+      "DF2026001"),
+     ("AP202601000002", 2, "教务处岗终审", "A002", "1", "同意缓考", "2026-01-04 10:00:00.000",
+      "DF2026001")])
 
 # 从已发布安排恢复应考分配，保留分配时人数快照。
 biz.append("""
@@ -497,18 +499,19 @@ JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN exam_room r ON r.exam_no=ec.exam_no;
 """)
 
-ins(biz, "status_change", ["change_no", "student_no", "type_code", "apply_time",
-                           "effect_term", "old_snapshot", "new_value", "reason",
-                           "effect_status", "effect_time", "effect_operator", "approval_no"],
-    [("SC2026001", "S2023007", "CT01", "2026-11-20 09:00:00.000", "2026-2027-1",
-      "学院=C01;专业=M001;班级=K2302;年级=4;状态=1", "状态=2", "因病休学一年", "1", None, None,
-      "AP202601000005")])
+ins(biz, "status_change", ["change_no", "student_no", "type_code", "applicant_type",
+                           "applicant_no", "apply_time", "effect_term", "old_snapshot",
+                           "new_value", "reason", "effect_status", "effect_time",
+                           "effect_operator", "approval_no", "current_step", "approval_status"],
+    [("SC2026001", "S2023007", "CT01", "2", "S2023007", "2026-11-20 09:00:00.000",
+      "2026-2027-1", "学院=C01;专业=M001;班级=K2302;年级=4;状态=1", "状态=2", "因病休学一年",
+      "1", None, None, "AP202601000005", "1", "1")])
 
 ins(biz, "audit_log", ["log_no", "obj_type", "obj_id", "operator_no", "event", "oper_time",
                        "source_ip"],
     [("LG202601000001", "enrollment", "1", "S2023001", "选课", "2025-09-05 09:00:00", "10.0.0.11"),
      ("LG202601000002", "grade_record", "GR000001", "T002", "登分", "2025-12-20 10:00:00", "10.0.0.12"),
-     ("LG202601000003", "approval", "AP202601000001", "A001", "审批", "2026-12-01 10:00:00", "10.0.0.13")])
+     ("LG202601000003", "room_booking", "AP202601000001", "A001", "审批", "2026-12-01 10:00:00", "10.0.0.13")])
 
 # ---------------------------------------------------------------- ⑦ 毕业设计
 TOPICS = [("TP2027001", "教务管理系统数据库设计与实现", "T001"),

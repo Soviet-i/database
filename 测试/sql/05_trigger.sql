@@ -7,6 +7,18 @@ SET NAMES utf8mb4;
 
 DROP TRIGGER IF EXISTS trg_approval_step_no_update;
 DROP TRIGGER IF EXISTS trg_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_course_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_course_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_grade_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_grade_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_exam_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_exam_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_status_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_status_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_resource_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_resource_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_thesis_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_thesis_approval_step_no_delete;
 DROP TRIGGER IF EXISTS trg_grade_record_pub_lock;
 DROP TRIGGER IF EXISTS trg_thesis_material_audited;
 DROP TRIGGER IF EXISTS trg_thesis_change_final;
@@ -35,10 +47,9 @@ BEGIN
     SELECT grade_record_no INTO v_record FROM grade_record WHERE grade_record_no=NEW.grade_record_no FOR UPDATE;
     SELECT COUNT(*) INTO v_dup
       FROM grade_check gc
-      JOIN approval a ON a.approval_no = gc.approval_no
      WHERE gc.grade_record_no = NEW.grade_record_no
        AND IFNULL(gc.item_no, -1) = IFNULL(NEW.item_no, -1)
-       AND a.status IN ('1', '2');
+       AND gc.approval_status IN ('1', '2');
     IF v_dup > 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'TRG: 同一成绩项已有在办的查卷申请，至多一项进行中';
@@ -54,11 +65,9 @@ BEGIN
     IF NEW.grade_mark = '4' THEN
         SELECT COUNT(*) INTO v_ok
           FROM exam_deferral d
-          JOIN approval a ON a.approval_no = d.approval_no
-         JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
+          JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
           JOIN exam_class ec ON ec.exam_no=d.exam_no AND ec.open_no=e.open_no
-         WHERE d.enroll_no=NEW.enroll_no AND a.biz_type='4' AND a.status='3'
-           AND a.applicant_no=e.student_no;
+         WHERE d.enroll_no=NEW.enroll_no AND d.approval_status='3';
         IF v_ok = 0 THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'TRG: 缓考标记须有获准的缓考申请，不得单独落库';
@@ -75,11 +84,9 @@ BEGIN
     IF NEW.grade_mark = '4' AND NOT (NEW.grade_mark <=> OLD.grade_mark) THEN
         SELECT COUNT(*) INTO v_ok_u
           FROM exam_deferral d
-          JOIN approval a ON a.approval_no = d.approval_no
-         JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
+          JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
           JOIN exam_class ec ON ec.exam_no=d.exam_no AND ec.open_no=e.open_no
-         WHERE d.enroll_no=NEW.enroll_no AND a.biz_type='4' AND a.status='3'
-           AND a.applicant_no=e.student_no;
+         WHERE d.enroll_no=NEW.enroll_no AND d.approval_status='3';
         IF v_ok_u = 0 THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'TRG: 缓考标记须有获准的缓考申请，不得单独落库';
@@ -181,18 +188,88 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交评教结果不得覆盖';
 END$$
 
-CREATE TRIGGER trg_approval_step_no_update
-BEFORE UPDATE ON approval_step
+CREATE TRIGGER trg_course_approval_step_no_update
+BEFORE UPDATE ON course_approval_step
 FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 审批记录只可追加，不允许修改';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
 END$$
 
-CREATE TRIGGER trg_approval_step_no_delete
-BEFORE DELETE ON approval_step
+CREATE TRIGGER trg_course_approval_step_no_delete
+BEFORE DELETE ON course_approval_step
 FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 审批记录只可追加，不允许删除';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_grade_approval_step_no_update
+BEFORE UPDATE ON grade_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_grade_approval_step_no_delete
+BEFORE DELETE ON grade_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_exam_approval_step_no_update
+BEFORE UPDATE ON exam_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_exam_approval_step_no_delete
+BEFORE DELETE ON exam_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_status_approval_step_no_update
+BEFORE UPDATE ON status_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_status_approval_step_no_delete
+BEFORE DELETE ON status_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_resource_approval_step_no_update
+BEFORE UPDATE ON resource_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_resource_approval_step_no_delete
+BEFORE DELETE ON resource_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_thesis_approval_step_no_update
+BEFORE UPDATE ON thesis_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_thesis_approval_step_no_delete
+BEFORE DELETE ON thesis_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
 END$$
 
 -- C21：已发布成绩的身份列与发布时间不得改写（总评由改分过程按审批结果写入，不拦）
@@ -230,9 +307,7 @@ CREATE TRIGGER trg_thesis_change_final
 BEFORE UPDATE ON thesis_change
 FOR EACH ROW
 BEGIN
-    DECLARE v_approval CHAR(1) DEFAULT NULL;
-    SELECT status INTO v_approval FROM approval WHERE approval_no = OLD.approval_no;
-    IF v_approval = '3' AND NOT (NEW.old_value <=> OLD.old_value) THEN
+    IF OLD.approval_status = '3' AND NOT (NEW.old_value <=> OLD.old_value) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已终审变更单的原值列不可改写';
     END IF;
 END$$

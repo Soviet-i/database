@@ -36,11 +36,30 @@ grids['KC'] = [
     ('CLASS_SESSION', 'TEACHING_CLASS', 'PLAN', 'ASSESSMENT_TYPE'),
     ('ENROLLMENT', 'TERM', 'PROGRAM_ITEM', 'COURSE'),
     ('ENROLLMENT_WINDOW', 'SCHEDULE_CHANGE', 'PROGRAM', 'STUDY_REQUIREMENT'),
-    ('ATTACHMENT', None, None, None),
+    ('EXEMPTION_APPLY', 'ATTACHMENT', None, None),
+]
+grids['CJ'] = [
+    ('GPA_RULE_BAND', 'GPA_RULE', None, 'GRADING_SCHEME'),
+    (None, None, 'GRADE_RECORD', 'GRADING_ITEM'),
+    ('PAPER_ANALYSIS', None, 'GRADE_CHANGE', 'GRADE_ITEM_SCORE'),
+    ('GRADE_CHECK', 'GRADE_REVIEW', None, None),
+]
+grids['HUB'] = [
+    ('COURSE_APPROVAL_STEP', 'GRADE_APPROVAL_STEP'),
+    ('EXAM_APPROVAL_STEP', 'STATUS_APPROVAL_STEP'),
+    ('RESOURCE_APPROVAL_STEP', 'THESIS_APPROVAL_STEP'),
+    ('AUDIT_LOG', None),
 ]
 grids['ZY'] = [('BUILDING', 'ROOM', 'TIMESLOT'), ('ROOM_TYPE', 'ROOM_BOOKING', None)]
 grids['KS'] = [('EXAM_ROOM', 'EXAM_SCHEDULE'), ('EXAM_ASSIGNMENT', 'EXAM_DEFERRAL')]
 grids['PJ'] = [('REVIEW_BATCH', 'REVIEW_ITEM'), ('REVIEW_RESULT',)]
+
+def compact_grid(rows):
+    n = max(len(row) for row in rows)
+    keep = [i for i in range(n) if any(i < len(row) and row[i] for row in rows)]
+    return [tuple(row[i] if i < len(row) else None for i in keep) for row in rows]
+
+grids = {domain: compact_grid(rows) for domain, rows in grids.items()}
 
 def sizes(line_step):
     result = {}

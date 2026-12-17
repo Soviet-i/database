@@ -198,10 +198,9 @@ ROLLBACK TO thesis;
 
 SAVEPOINT defer_exam;
 SET timestamp=UNIX_TIMESTAMP('2026-01-02 10:00:00');
-INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,enroll_no,apply_time)
-VALUES ('FH-DEFER','4','1','1','2','S2023001',1,NOW());
-INSERT INTO exam_deferral(deferral_no,reason,material_ref,apply_date,enroll_no,exam_no,approval_no)
-VALUES ('FH-DF','因病','test.pdf',CURDATE(),1,'EX20260101','FH-DEFER');
+INSERT INTO exam_deferral(deferral_no,reason,material_ref,apply_date,enroll_no,exam_no,approval_no,
+                           current_step,approval_status)
+VALUES ('FH-DF','因病','test.pdf',CURDATE(),1,'EX20260101','FH-DEFER','1','1');
 CALL sp_approve('FH-DEFER','A001','1','同意');
 CALL sp_approve('FH-DEFER','A002','1','同意');
 CALL t_case('FH-32','审计回归','C26','考试-缓考名单','缓考终审后本人退出当前应考名单','本人不在当前应考名单，其他 6 位学生及 3 项考务资源仍有效');

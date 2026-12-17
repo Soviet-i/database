@@ -186,6 +186,20 @@
    "key": "FK",
    "note": "`change_type`"
   },
+  "applicant_type": {
+   "label": "申请人类型",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 教师代提 / 2 学生本人"
+  },
+  "applicant_no": {
+   "label": "申请人编号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "",
+   "note": "教师工号或学号，逻辑引用"
+  },
   "apply_time": {
    "label": "申请时间",
    "doc_type": "datetime(3)",
@@ -246,8 +260,22 @@
    "label": "审批单号",
    "doc_type": "char(30)",
    "nullable": false,
-   "key": "FK",
-   "note": "`approval`，异动单不存审核字段（C08）"
+   "key": "UK",
+   "note": "一单一张，不建外键；审批记录按此号归集"
+  },
+  "current_step": {
+   "label": "当前环节",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+  },
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
   }
  },
  "teaching_class": {
@@ -450,69 +478,20 @@
    "note": "生成列：状态为已选取 1，否则取 NULL；与学号、课程号、学期码构成 UK（C18）"
   }
  },
- "approval": {
-  "approval_no": {
-   "label": "单据号",
+ "exemption_apply": {
+  "exempt_no": {
+   "label": "免听申请号",
    "doc_type": "char(30)",
    "nullable": false,
    "key": "PK",
-   "note": "类型前缀＋年月＋随机后缀，写入时生成，不依赖计数"
-  },
-  "biz_type": {
-   "label": "业务类型",
-   "doc_type": "char(2)",
-   "nullable": false,
-   "key": "",
-   "note": "1 调课 / 2 停课 / 3 免听 / 4 缓考 / 5 改分 / 6 查卷 / 7 学籍异动 / 8 借用 / 9 毕设变更 / 10 成绩审核"
-  },
-  "current_step": {
-   "label": "当前环节",
-   "doc_type": "char(1)",
-   "nullable": false,
-   "key": "",
-   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
-  },
-  "status": {
-   "label": "状态",
-   "doc_type": "char(1)",
-   "nullable": false,
-   "key": "",
-   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
-  },
-  "applicant_type": {
-   "label": "申请人类型",
-   "doc_type": "char(1)",
-   "nullable": false,
-   "key": "",
-   "note": "教师／学生／管理员"
-  },
-  "applicant_no": {
-   "label": "申请人编号",
-   "doc_type": "char(20)",
-   "nullable": false,
-   "key": "",
-   "note": "逻辑引用，不建外键"
-  },
-  "open_no": {
-   "label": "教学班编号",
-   "doc_type": "char(10)",
-   "nullable": true,
-   "key": "FK",
-   "note": "`teaching_class`；调课、停课指向"
+   "note": "前缀＋年月＋随机后缀，写入时生成，不依赖计数"
   },
   "enroll_no": {
    "label": "选课记录号",
    "doc_type": "int",
-   "nullable": true,
-   "key": "FK",
-   "note": "`enrollment`；免听指向"
-  },
-  "apply_time": {
-   "label": "申请时间",
-   "doc_type": "datetime(3)",
    "nullable": false,
-   "key": "",
-   "note": ""
+   "key": "FK",
+   "note": "`enrollment`；申请人由选课记录带出"
   },
   "reason": {
    "label": "申请事由",
@@ -521,12 +500,19 @@
    "key": "",
    "note": ""
   },
+  "apply_time": {
+   "label": "申请时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": ""
+  },
   "confirm_no": {
    "label": "教师确认人工号",
    "doc_type": "char(20)",
    "nullable": true,
    "key": "",
-   "note": "免听的前置确认，不计入审批环节"
+   "note": "免听的前置确认，逻辑引用 `teacher`，不计入审批环节"
   },
   "confirm_result": {
    "label": "教师确认结果",
@@ -541,64 +527,92 @@
    "nullable": true,
    "key": "",
    "note": ""
-  }
- },
- "approval_step": {
-  "step_id": {
-   "label": "记录号",
-   "doc_type": "int",
-   "nullable": false,
-   "key": "PK",
-   "note": "自增"
   },
   "approval_no": {
-   "label": "单据号",
+   "label": "审批单号",
    "doc_type": "char(30)",
    "nullable": false,
-   "key": "FK",
-   "note": "`approval`，与环节序号构成 UK"
-  },
-  "step_ord": {
-   "label": "环节序号",
-   "doc_type": "tinyint",
-   "nullable": false,
    "key": "UK",
-   "note": "1、2 两环"
+   "note": "一单一张，不建外键；审批记录按此号归集"
   },
-  "step_name": {
-   "label": "环节名",
-   "doc_type": "varchar(20)",
-   "nullable": false,
-   "key": "",
-   "note": "院系岗初审 / 教务处岗终审"
-  },
-  "admin_no": {
-   "label": "审批人工号",
-   "doc_type": "char(20)",
-   "nullable": false,
-   "key": "FK",
-   "note": "`admin`；不得等于申请人（C20）"
-  },
-  "result": {
-   "label": "审批结果",
+  "current_step": {
+   "label": "当前环节",
    "doc_type": "char(1)",
    "nullable": false,
    "key": "",
-   "note": "1 同意 / 2 退回"
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
   },
-  "opinion": {
-   "label": "审批意见",
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
+  }
+ },
+ "grade_review": {
+  "review_no": {
+   "label": "成绩审核申请号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "PK",
+   "note": "前缀＋年月＋随机后缀，写入时生成，不依赖计数"
+  },
+  "open_no": {
+   "label": "开课编号",
+   "doc_type": "char(10)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`teaching_class`"
+  },
+  "enroll_no": {
+   "label": "选课记录号",
+   "doc_type": "int",
+   "nullable": true,
+   "key": "FK",
+   "note": "`enrollment`；为空表示整班提交，非空表示补缓考个人"
+  },
+  "applicant_no": {
+   "label": "申请人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "",
+   "note": "教师工号，逻辑引用"
+  },
+  "reason": {
+   "label": "申请事由",
    "doc_type": "text",
    "nullable": true,
    "key": "",
    "note": ""
   },
-  "approve_time": {
-   "label": "审批时间",
+  "apply_time": {
+   "label": "申请时间",
    "doc_type": "datetime(3)",
    "nullable": false,
    "key": "",
-   "note": "只追加，触发器拒绝改删（C20）"
+   "note": ""
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "UK",
+   "note": "一单一张，不建外键；审批记录按此号归集"
+  },
+  "current_step": {
+   "label": "当前环节",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+  },
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
   }
  },
  "grade_record": {
@@ -753,6 +767,13 @@
    "key": "",
    "note": "查卷结论或材料引用"
   },
+  "applicant_no": {
+   "label": "申请人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "",
+   "note": "教师工号，逻辑引用"
+  },
   "apply_time": {
    "label": "申请时间",
    "doc_type": "datetime(3)",
@@ -771,8 +792,22 @@
    "label": "审批单号",
    "doc_type": "char(30)",
    "nullable": false,
-   "key": "FK/UK",
-   "note": "`approval`，一单一张"
+   "key": "UK",
+   "note": "一单一张，不建外键；审批记录按此号归集"
+  },
+  "current_step": {
+   "label": "当前环节",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+  },
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
   },
   "prev_change_no": {
    "label": "重提前序单号",
@@ -843,8 +878,22 @@
    "label": "审批单号",
    "doc_type": "char(30)",
    "nullable": false,
-   "key": "FK/UK",
-   "note": "`approval`，一单一张"
+   "key": "UK",
+   "note": "一单一张，不建外键；审批记录按此号归集"
+  },
+  "current_step": {
+   "label": "当前环节",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+  },
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
   }
  },
  "grading_scheme": {
@@ -1414,8 +1463,8 @@
    "label": "审批单号",
    "doc_type": "char(30)",
    "nullable": false,
-   "key": "FK/UK",
-   "note": "`approval`，一单一审批"
+   "key": "UK",
+   "note": "一单一张，不建外键；审批记录按此号归集"
   },
   "session_no": {
    "label": "原安排号",
@@ -1451,6 +1500,20 @@
    "nullable": true,
    "key": "",
    "note": "防止重复办理"
+  },
+  "current_step": {
+   "label": "当前环节",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+  },
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
   }
  },
  "exam_assignment": {
@@ -1578,11 +1641,11 @@
  },
  "room_booking": {
   "approval_no": {
-   "label": "审批单号",
+   "label": "借用单号",
    "doc_type": "char(30)",
    "nullable": false,
-   "key": "PK/FK",
-   "note": "审批单保存申请人、事由和进度"
+   "key": "PK",
+   "note": "与审批单号同值，一单一张"
   },
   "term_code": {
    "label": "学年学期码",
@@ -1604,6 +1667,27 @@
    "nullable": false,
    "key": "FK",
    "note": "目标教室"
+  },
+  "applicant_no": {
+   "label": "申请人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "",
+   "note": "教师工号，逻辑引用"
+  },
+  "apply_time": {
+   "label": "申请时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": ""
+  },
+  "reason": {
+   "label": "申请事由",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
   },
   "people_count": {
    "label": "使用人数",
@@ -1653,6 +1737,20 @@
    "nullable": false,
    "key": "",
    "note": "0 全周，1 单周，2 双周"
+  },
+  "current_step": {
+   "label": "当前环节",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+  },
+  "approval_status": {
+   "label": "审批状态",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
   }
  },
  "class_major": {
@@ -1669,6 +1767,431 @@
    "nullable": false,
    "key": "PK/FK",
    "note": "按当前学籍专业核验"
+  }
+ },
+ "course_approval_step": {
+  "step_id": {
+   "label": "记录号",
+   "doc_type": "int",
+   "nullable": false,
+   "key": "PK",
+   "note": "自增"
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "UK",
+   "note": "与环节序号构成 UK；审批记录按此号归集"
+  },
+  "step_ord": {
+   "label": "环节序号",
+   "doc_type": "tinyint",
+   "nullable": false,
+   "key": "UK",
+   "note": "1、2 两环"
+  },
+  "step_name": {
+   "label": "环节名",
+   "doc_type": "varchar(20)",
+   "nullable": false,
+   "key": "",
+   "note": "院系岗初审 / 教务处岗终审"
+  },
+  "admin_no": {
+   "label": "审批人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`admin`；不得等于申请人（C20）"
+  },
+  "result": {
+   "label": "审批结果",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 同意 / 2 退回"
+  },
+  "opinion": {
+   "label": "审批意见",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
+  },
+  "approve_time": {
+   "label": "审批时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "只追加，触发器拒绝改删（C20）"
+  },
+  "change_no": {
+   "label": "调课单号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`schedule_change`；与免听申请号恰有一个非空"
+  },
+  "exempt_no": {
+   "label": "免听申请号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`exemption_apply`；与调课单号恰有一个非空"
+  }
+ },
+ "grade_approval_step": {
+  "step_id": {
+   "label": "记录号",
+   "doc_type": "int",
+   "nullable": false,
+   "key": "PK",
+   "note": "自增"
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "UK",
+   "note": "与环节序号构成 UK；审批记录按此号归集"
+  },
+  "step_ord": {
+   "label": "环节序号",
+   "doc_type": "tinyint",
+   "nullable": false,
+   "key": "UK",
+   "note": "1、2 两环"
+  },
+  "step_name": {
+   "label": "环节名",
+   "doc_type": "varchar(20)",
+   "nullable": false,
+   "key": "",
+   "note": "院系岗初审 / 教务处岗终审"
+  },
+  "admin_no": {
+   "label": "审批人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`admin`；不得等于申请人（C20）"
+  },
+  "result": {
+   "label": "审批结果",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 同意 / 2 退回"
+  },
+  "opinion": {
+   "label": "审批意见",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
+  },
+  "approve_time": {
+   "label": "审批时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "只追加，触发器拒绝改删（C20）"
+  },
+  "grade_change_no": {
+   "label": "改分申请号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`grade_change`"
+  },
+  "grade_check_no": {
+   "label": "查卷申请号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`grade_check`"
+  },
+  "review_no": {
+   "label": "成绩审核申请号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`grade_review`；三类申请恰有一个非空"
+  }
+ },
+ "exam_approval_step": {
+  "step_id": {
+   "label": "记录号",
+   "doc_type": "int",
+   "nullable": false,
+   "key": "PK",
+   "note": "自增"
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "UK",
+   "note": "与环节序号构成 UK；审批记录按此号归集"
+  },
+  "step_ord": {
+   "label": "环节序号",
+   "doc_type": "tinyint",
+   "nullable": false,
+   "key": "UK",
+   "note": "1、2 两环"
+  },
+  "step_name": {
+   "label": "环节名",
+   "doc_type": "varchar(20)",
+   "nullable": false,
+   "key": "",
+   "note": "院系岗初审 / 教务处岗终审"
+  },
+  "admin_no": {
+   "label": "审批人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`admin`；不得等于申请人（C20）"
+  },
+  "result": {
+   "label": "审批结果",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 同意 / 2 退回"
+  },
+  "opinion": {
+   "label": "审批意见",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
+  },
+  "approve_time": {
+   "label": "审批时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "只追加，触发器拒绝改删（C20）"
+  },
+  "deferral_no": {
+   "label": "缓考申请号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`exam_deferral`"
+  }
+ },
+ "status_approval_step": {
+  "step_id": {
+   "label": "记录号",
+   "doc_type": "int",
+   "nullable": false,
+   "key": "PK",
+   "note": "自增"
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "UK",
+   "note": "与环节序号构成 UK；审批记录按此号归集"
+  },
+  "step_ord": {
+   "label": "环节序号",
+   "doc_type": "tinyint",
+   "nullable": false,
+   "key": "UK",
+   "note": "1、2 两环"
+  },
+  "step_name": {
+   "label": "环节名",
+   "doc_type": "varchar(20)",
+   "nullable": false,
+   "key": "",
+   "note": "院系岗初审 / 教务处岗终审"
+  },
+  "admin_no": {
+   "label": "审批人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`admin`；不得等于申请人（C20）"
+  },
+  "result": {
+   "label": "审批结果",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 同意 / 2 退回"
+  },
+  "opinion": {
+   "label": "审批意见",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
+  },
+  "approve_time": {
+   "label": "审批时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "只追加，触发器拒绝改删（C20）"
+  },
+  "change_no": {
+   "label": "异动单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`status_change`"
+  }
+ },
+ "resource_approval_step": {
+  "step_id": {
+   "label": "记录号",
+   "doc_type": "int",
+   "nullable": false,
+   "key": "PK",
+   "note": "自增"
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "FK/UK",
+   "note": "`room_booking`；与环节序号构成 UK"
+  },
+  "step_ord": {
+   "label": "环节序号",
+   "doc_type": "tinyint",
+   "nullable": false,
+   "key": "UK",
+   "note": "1、2 两环"
+  },
+  "step_name": {
+   "label": "环节名",
+   "doc_type": "varchar(20)",
+   "nullable": false,
+   "key": "",
+   "note": "院系岗初审 / 教务处岗终审"
+  },
+  "admin_no": {
+   "label": "审批人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`admin`；不得等于申请人（C20）"
+  },
+  "result": {
+   "label": "审批结果",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 同意 / 2 退回"
+  },
+  "opinion": {
+   "label": "审批意见",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
+  },
+  "approve_time": {
+   "label": "审批时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "只追加，触发器拒绝改删（C20）"
+  }
+ },
+ "thesis_approval_step": {
+  "step_id": {
+   "label": "记录号",
+   "doc_type": "int",
+   "nullable": false,
+   "key": "PK",
+   "note": "自增"
+  },
+  "approval_no": {
+   "label": "审批单号",
+   "doc_type": "char(30)",
+   "nullable": false,
+   "key": "UK",
+   "note": "与环节序号构成 UK；审批记录按此号归集"
+  },
+  "step_ord": {
+   "label": "环节序号",
+   "doc_type": "tinyint",
+   "nullable": false,
+   "key": "UK",
+   "note": "1、2 两环"
+  },
+  "step_name": {
+   "label": "环节名",
+   "doc_type": "varchar(20)",
+   "nullable": false,
+   "key": "",
+   "note": "院系岗初审 / 教务处岗终审"
+  },
+  "admin_no": {
+   "label": "审批人工号",
+   "doc_type": "char(20)",
+   "nullable": false,
+   "key": "FK",
+   "note": "`admin`；不得等于申请人（C20）"
+  },
+  "result": {
+   "label": "审批结果",
+   "doc_type": "char(1)",
+   "nullable": false,
+   "key": "",
+   "note": "1 同意 / 2 退回"
+  },
+  "opinion": {
+   "label": "审批意见",
+   "doc_type": "text",
+   "nullable": true,
+   "key": "",
+   "note": ""
+  },
+  "approve_time": {
+   "label": "审批时间",
+   "doc_type": "datetime(3)",
+   "nullable": false,
+   "key": "",
+   "note": "只追加，触发器拒绝改删（C20）"
+  },
+  "topic_no": {
+   "label": "课题编号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`thesis_topic`"
+  },
+  "material_task_no": {
+   "label": "提交任务号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`thesis_material`；与提交阶段号同时为空或同时非空"
+  },
+  "material_req_no": {
+   "label": "提交阶段号",
+   "doc_type": "int",
+   "nullable": true,
+   "key": "FK",
+   "note": "`thesis_material`；与提交任务号同时为空或同时非空"
+  },
+  "change_no": {
+   "label": "变更申请号",
+   "doc_type": "char(30)",
+   "nullable": true,
+   "key": "FK",
+   "note": "`thesis_change`；三类申请恰有一组非空"
   }
  }
 }

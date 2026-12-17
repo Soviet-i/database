@@ -22,7 +22,7 @@
   \node[store] (d11) at (6.400,13.400) {D11 教室类型};
   \node[store] (d9) at (5.600,6.600) {D9 教室};
   \node[store] (d5) at (11.000,6.800) {D5 时间安排};
-  \node[store] (d7) at (17.400,6.600) {D7 审批单};
+  \node[store] (d7) at (17.400,6.600) {D7 审批状态与记录};
 
   %% ---------------- 数据流 ----------------
   \draw[flow] (e1.north) -- (1.150,10.000) -- (p1.west);   % E1→P1
@@ -61,9 +61,9 @@
   \node[lab, anchor=east] at (15.400,8.200) {时段安排情况};
   \node[lab, anchor=east] at (22.400,8.700) {借用申请（教室、周次、节次、事由）};
   \node[lab, anchor=south] at (19.800,10.100) {单据号受理回执};
-  \node[lab, anchor=west] at (17.200,7.500) {审批单（业务类型＝借用）};
-  \node[lab, anchor=west] at (18.000,4.800) {待审单据};
-  \node[lab, anchor=west] at (16.400,4.300) {审批记录};
+  \node[lab, anchor=west] at (17.200,7.500) {教室借用单（待审）};
+  \node[lab, anchor=west] at (18.000,4.800) {借用单待审状态};
+  \node[lab, anchor=east] at (16.000,4.550) {教室审批记录};
   \node[lab, anchor=west] at (17.000,1.550) {教务处岗终审意见};
   \node[lab, anchor=east] at (24.200,6.000) {借用生效／退回通知};
   \node[lab, anchor=south] at (2.900,4.620) {统计维度与区间};

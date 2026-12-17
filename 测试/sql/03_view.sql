@@ -92,7 +92,7 @@ END$$
 -- 待办审批范围：院系岗看初审环节、教务处岗看终审环节，并按归属学院收窄；
 -- 归属取不到的单据（借用这类不挂教学班也不挂修读的）按岗位放行，否则初审无法发起
 CREATE FUNCTION f_approval_visible(p_open_no VARCHAR(10), p_enroll_no INT, p_step CHAR(1),
-                                  p_kind CHAR(1), p_applicant CHAR(20))
+                                  p_kind CHAR(1), p_applicant CHAR(20), p_college VARCHAR(10))
     RETURNS TINYINT
     NOT DETERMINISTIC READS SQL DATA
 BEGIN
@@ -107,6 +107,7 @@ BEGIN
             RETURN 0;
         END IF;
         SET v_college = COALESCE(
+            p_college,
             (SELECT p.college_code FROM teaching_class tc
                JOIN plan p ON p.plan_no = tc.plan_no
               WHERE tc.open_no = p_open_no),
@@ -116,7 +117,7 @@ BEGIN
             (SELECT college_code FROM student_status WHERE p_kind='2' AND student_no=p_applicant),
             (SELECT college_code FROM teacher WHERE p_kind='1' AND teacher_no=p_applicant));
         IF v_college IS NULL THEN
-            RETURN 0;
+            RETURN 1;
         END IF;
         RETURN IF(v_college = IFNULL(@app_college_code, ''), 1, 0);
     END IF;
@@ -325,28 +326,244 @@ FROM (
            rb.approval_no,
            '1'
     FROM room_booking rb
-    JOIN approval a ON a.approval_no = rb.approval_no
     JOIN room r ON r.building_code = rb.building_code AND r.room_no = rb.room_no
     JOIN room_type rt ON rt.room_type_no = r.room_type_no
-    WHERE a.status = '3'
+    WHERE rb.approval_status = '3'
 ) AS room_usage
 WHERE f_role_allowed('admin,dept,teacher,report') = 1;
 
--- 5. 待办审批列表：按岗位与环节过滤
+-- 5. 十类业务单据的审批投影：把各业务单上的审批状态拼成统一的只读视图
+--    审批状态记在业务单上，审批环节落在各域审批记录表；本视图不落表
+CREATE OR REPLACE VIEW v_approval AS
+SELECT sc.approval_no,
+       CAST(sc.change_type AS CHAR(2)) AS biz_type,
+       sc.current_step,
+       sc.approval_status,
+       '1' AS applicant_type,
+       sc.applicant_no,
+       sc.open_no,
+       CAST(NULL AS SIGNED) AS enroll_no,
+       sc.apply_time,
+       sc.reason,
+       CAST(NULL AS CHAR(20)) AS confirm_no,
+       CAST(NULL AS CHAR(1)) AS confirm_result,
+       CAST(NULL AS DATETIME(3)) AS confirm_time,
+       'schedule_change' AS source_table,
+       p.college_code
+FROM schedule_change sc
+JOIN teaching_class tc ON tc.open_no = sc.open_no
+JOIN plan p ON p.plan_no = tc.plan_no
+UNION ALL
+SELECT x.approval_no,
+       '3',
+       x.current_step,
+       x.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       x.enroll_no,
+       x.apply_time,
+       x.reason,
+       x.confirm_no,
+       x.confirm_result,
+       x.confirm_time,
+       'exemption_apply',
+       ss.college_code
+FROM exemption_apply x
+JOIN enrollment e ON e.enroll_no = x.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT d.approval_no,
+       '4',
+       d.current_step,
+       d.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       d.enroll_no,
+       d.apply_date,
+       d.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'exam_deferral',
+       ss.college_code
+FROM exam_deferral d
+JOIN enrollment e ON e.enroll_no = d.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT c.approval_no,
+       '5',
+       c.current_step,
+       c.approval_status,
+       '1',
+       c.applicant_no,
+       tc.open_no,
+       gr.enroll_no,
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_change',
+       ss.college_code
+FROM grade_change c
+JOIN grade_record gr ON gr.grade_record_no = c.grade_record_no
+JOIN enrollment e ON e.enroll_no = gr.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT c.approval_no,
+       '6',
+       c.current_step,
+       c.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       gr.enroll_no,
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_check',
+       ss.college_code
+FROM grade_check c
+JOIN grade_record gr ON gr.grade_record_no = c.grade_record_no
+JOIN enrollment e ON e.enroll_no = gr.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT sc.approval_no,
+       '7',
+       sc.current_step,
+       sc.approval_status,
+       sc.applicant_type,
+       sc.applicant_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       sc.apply_time,
+       sc.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'status_change',
+       ss.college_code
+FROM status_change sc
+JOIN student_status ss ON ss.student_no = sc.student_no
+UNION ALL
+SELECT rb.approval_no,
+       '8',
+       rb.current_step,
+       rb.approval_status,
+       '1',
+       rb.applicant_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       rb.apply_time,
+       rb.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'room_booking',
+       t.college_code
+FROM room_booking rb
+LEFT JOIN teacher t ON t.teacher_no = rb.applicant_no
+UNION ALL
+SELECT c.approval_no,
+       '9',
+       c.current_step,
+       c.approval_status,
+       '2',
+       tp.student_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_change',
+       ss.college_code
+FROM thesis_change c
+JOIN thesis_project tp ON tp.project_no = c.project_no
+JOIN student_status ss ON ss.student_no = tp.student_no
+UNION ALL
+SELECT tp.approval_no,
+       '9',
+       tp.current_step,
+       tp.approval_status,
+       '1',
+       tp.tutor_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       tp.apply_time,
+       CAST(NULL AS CHAR) AS reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_topic',
+       t.college_code
+FROM thesis_topic tp
+LEFT JOIN teacher t ON t.teacher_no = tp.tutor_no
+WHERE tp.approval_no IS NOT NULL
+UNION ALL
+SELECT tm.approval_no,
+       '9',
+       tm.current_step,
+       tm.approval_status,
+       '2',
+       tp.student_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       tm.submit_time,
+       CAST(NULL AS CHAR) AS reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_material',
+       ss.college_code
+FROM thesis_material tm
+JOIN thesis_project tp ON tp.project_no = tm.task_no
+JOIN student_status ss ON ss.student_no = tp.student_no
+WHERE tm.approval_no IS NOT NULL
+UNION ALL
+SELECT r.approval_no,
+       '10',
+       r.current_step,
+       r.approval_status,
+       '1',
+       r.applicant_no,
+       r.open_no,
+       r.enroll_no,
+       r.apply_time,
+       r.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_review',
+       p.college_code
+FROM grade_review r
+JOIN teaching_class tc ON tc.open_no = r.open_no
+JOIN plan p ON p.plan_no = tc.plan_no;
+
+-- 6. 待办审批列表：按岗位与环节过滤
 CREATE OR REPLACE VIEW v_pending_approval AS
 SELECT a.approval_no,
        a.biz_type,
        a.current_step,
-       a.status,
+       a.approval_status AS status,
        a.applicant_type,
        a.applicant_no,
        a.open_no,
        a.enroll_no,
        a.apply_time,
        a.reason
-FROM approval a
-WHERE a.status IN ('1', '2')
-  AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no) = 1;
+FROM v_approval a
+WHERE a.approval_status IN ('1', '2')
+  AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no,a.college_code) = 1;
 
 -- 6. 班级课表：由教学班的上课安排关联出周次 × 星期 × 节次网格
 CREATE OR REPLACE VIEW v_class_schedule AS
@@ -441,8 +658,8 @@ JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN teaching_class tc ON tc.open_no=e.open_no
 LEFT JOIN (
     SELECT df.enroll_no,df.deferral_no FROM exam_deferral df
-    JOIN approval a ON a.approval_no=df.approval_no AND a.biz_type='4' AND a.status='3'
-    WHERE NOT EXISTS (SELECT 1 FROM exam_assignment ea WHERE ea.deferral_no=df.deferral_no)
+    WHERE df.approval_status='3'
+      AND NOT EXISTS (SELECT 1 FROM exam_assignment ea WHERE ea.deferral_no=df.deferral_no)
 ) d ON x.type='3' AND d.enroll_no=e.enroll_no
 WHERE (x.type='1' AND e.term_code=x.term_code)
    OR (x.type='2' AND EXISTS (
@@ -460,8 +677,8 @@ SELECT ea.exam_no,ea.room_seq_no,ea.enroll_no,e.student_no,e.open_no,ea.deferral
 FROM exam_assignment ea JOIN enrollment e USING(enroll_no)
 JOIN exam_schedule x ON x.exam_no=ea.exam_no AND x.status='2'
 WHERE NOT EXISTS (
-    SELECT 1 FROM exam_deferral d JOIN approval a USING(approval_no)
-    WHERE d.enroll_no=ea.enroll_no AND d.exam_no=ea.exam_no AND a.biz_type='4' AND a.status='3'
+    SELECT 1 FROM exam_deferral d
+    WHERE d.enroll_no=ea.enroll_no AND d.exam_no=ea.exam_no AND d.approval_status='3'
 );
 
 CREATE OR REPLACE VIEW v_exam_roster AS

@@ -169,19 +169,47 @@
   },
   {
    "no": 9,
-   "code": "approval",
-   "name": "审批单",
+   "code": "exemption_apply",
+   "name": "免听申请",
    "pk": [
-    "approval_no"
+    "exempt_no"
    ],
-   "uk": [],
+   "uk": [
+    [
+     "approval_no"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "enroll_no"
+     ],
+     "ref": "enrollment",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "课程与选课"
+  },
+  {
+   "no": 10,
+   "code": "grade_review",
+   "name": "成绩审核申请",
+   "pk": [
+    "review_no"
+   ],
+   "uk": [
+    [
+     "approval_no"
+    ]
+   ],
    "fk": [
     {
      "cols": [
       "open_no"
      ],
      "ref": "teaching_class",
-     "nullable": true,
+     "nullable": false,
      "logical": false
     },
     {
@@ -193,40 +221,7 @@
      "logical": false
     }
    ],
-   "domain": "审批与审计"
-  },
-  {
-   "no": 10,
-   "code": "approval_step",
-   "name": "审批记录",
-   "pk": [
-    "step_id"
-   ],
-   "uk": [
-    [
-     "approval_no",
-     "step_ord"
-    ]
-   ],
-   "fk": [
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
-      "admin_no"
-     ],
-     "ref": "admin",
-     "nullable": false,
-     "logical": false
-    }
-   ],
-   "domain": "审批与审计"
+   "domain": "成绩"
   },
   {
    "no": 11,
@@ -247,16 +242,7 @@
     "attachment_no"
    ],
    "uk": [],
-   "fk": [
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": true,
-     "logical": false
-    }
-   ],
+   "fk": [],
    "domain": "课程与选课"
   },
   {
@@ -649,14 +635,6 @@
     },
     {
      "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
       "target_building_code",
       "target_room_no"
      ],
@@ -830,14 +808,6 @@
     },
     {
      "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
       "prev_change_no"
      ],
      "ref": "grade_change",
@@ -882,14 +852,6 @@
      ],
      "ref": "grading_item",
      "nullable": true,
-     "logical": false
-    },
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": false,
      "logical": false
     }
    ],
@@ -1107,14 +1069,6 @@
     },
     {
      "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
       "prev_deferral_no"
      ],
      "ref": "exam_deferral",
@@ -1175,7 +1129,11 @@
    "pk": [
     "change_no"
    ],
-   "uk": [],
+   "uk": [
+    [
+     "approval_no"
+    ]
+   ],
    "fk": [
     {
      "cols": [
@@ -1190,14 +1148,6 @@
       "type_code"
      ],
      "ref": "change_type",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
      "nullable": false,
      "logical": false
     }
@@ -1472,7 +1422,11 @@
    "pk": [
     "topic_no"
    ],
-   "uk": [],
+   "uk": [
+    [
+     "approval_no"
+    ]
+   ],
    "fk": [
     {
      "cols": [
@@ -1487,14 +1441,6 @@
       "tutor_no2"
      ],
      "ref": "teacher",
-     "nullable": true,
-     "logical": false
-    },
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
      "nullable": true,
      "logical": false
     }
@@ -1593,7 +1539,11 @@
     "task_no",
     "req_no"
    ],
-   "uk": [],
+   "uk": [
+    [
+     "approval_no"
+    ]
+   ],
    "fk": [
     {
      "cols": [
@@ -1609,14 +1559,6 @@
      ],
      "ref": "thesis_stage_req",
      "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": true,
      "logical": false
     }
    ],
@@ -1640,14 +1582,6 @@
       "project_no"
      ],
      "ref": "thesis_project",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
      "nullable": false,
      "logical": false
     }
@@ -1744,14 +1678,6 @@
    "fk": [
     {
      "cols": [
-      "approval_no"
-     ],
-     "ref": "approval",
-     "nullable": false,
-     "logical": false
-    },
-    {
-     "cols": [
       "term_code"
      ],
      "ref": "term",
@@ -1798,6 +1724,245 @@
     }
    ],
    "domain": "课程与选课"
+  },
+  {
+   "no": 65,
+   "code": "course_approval_step",
+   "name": "课程审批记录",
+   "pk": [
+    "step_id"
+   ],
+   "uk": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "change_no"
+     ],
+     "ref": "schedule_change",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "exempt_no"
+     ],
+     "ref": "exemption_apply",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "审批与审计"
+  },
+  {
+   "no": 66,
+   "code": "grade_approval_step",
+   "name": "成绩审批记录",
+   "pk": [
+    "step_id"
+   ],
+   "uk": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "grade_change_no"
+     ],
+     "ref": "grade_change",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "grade_check_no"
+     ],
+     "ref": "grade_check",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "review_no"
+     ],
+     "ref": "grade_review",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "审批与审计"
+  },
+  {
+   "no": 67,
+   "code": "exam_approval_step",
+   "name": "考试审批记录",
+   "pk": [
+    "step_id"
+   ],
+   "uk": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "deferral_no"
+     ],
+     "ref": "exam_deferral",
+     "nullable": false,
+     "logical": false
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "审批与审计"
+  },
+  {
+   "no": 68,
+   "code": "status_approval_step",
+   "name": "学籍审批记录",
+   "pk": [
+    "step_id"
+   ],
+   "uk": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "change_no"
+     ],
+     "ref": "status_change",
+     "nullable": false,
+     "logical": false
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "审批与审计"
+  },
+  {
+   "no": 69,
+   "code": "resource_approval_step",
+   "name": "教室审批记录",
+   "pk": [
+    "step_id"
+   ],
+   "uk": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "approval_no"
+     ],
+     "ref": "room_booking",
+     "nullable": false,
+     "logical": false
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "审批与审计"
+  },
+  {
+   "no": 70,
+   "code": "thesis_approval_step",
+   "name": "毕设审批记录",
+   "pk": [
+    "step_id"
+   ],
+   "uk": [
+    [
+     "approval_no",
+     "step_ord"
+    ]
+   ],
+   "fk": [
+    {
+     "cols": [
+      "topic_no"
+     ],
+     "ref": "thesis_topic",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "material_task_no",
+      "material_req_no"
+     ],
+     "ref": "thesis_material",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "change_no"
+     ],
+     "ref": "thesis_change",
+     "nullable": true,
+     "logical": false
+    },
+    {
+     "cols": [
+      "admin_no"
+     ],
+     "ref": "admin",
+     "nullable": false,
+     "logical": false
+    }
+   ],
+   "domain": "审批与审计"
   }
  ],
  "columns": {
@@ -2015,6 +2180,22 @@
     "note": "`change_type`"
    },
    {
+    "code": "applicant_type",
+    "name": "申请人类型",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 教师代提 / 2 学生本人"
+   },
+   {
+    "code": "applicant_no",
+    "name": "申请人编号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "教师工号或学号，逻辑引用"
+   },
+   {
     "code": "apply_time",
     "name": "申请时间",
     "type": "DATETIME(3)",
@@ -2083,8 +2264,24 @@
     "name": "审批单号",
     "type": "CHAR(30)",
     "nullable": false,
-    "key": "FK",
-    "note": "`approval`，异动单不存审核字段（C08）"
+    "key": "UK",
+    "note": "一单一张，不建外键；审批记录按此号归集"
+   },
+   {
+    "code": "current_step",
+    "name": "当前环节",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+   },
+   {
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
    }
   ],
   "teaching_class": [
@@ -2315,78 +2512,22 @@
     "note": "生成列：状态为已选取 1，否则取 NULL；与学号、课程号、学期码构成 UK（C18）"
    }
   ],
-  "approval": [
+  "exemption_apply": [
    {
-    "code": "approval_no",
-    "name": "单据号",
+    "code": "exempt_no",
+    "name": "免听申请号",
     "type": "CHAR(30)",
     "nullable": false,
     "key": "PK",
-    "note": "类型前缀＋年月＋随机后缀，写入时生成，不依赖计数"
-   },
-   {
-    "code": "biz_type",
-    "name": "业务类型",
-    "type": "CHAR(2)",
-    "nullable": false,
-    "key": "",
-    "note": "1 调课 / 2 停课 / 3 免听 / 4 缓考 / 5 改分 / 6 查卷 / 7 学籍异动 / 8 借用 / 9 毕设变更 / 10 成绩审核"
-   },
-   {
-    "code": "current_step",
-    "name": "当前环节",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "",
-    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
-   },
-   {
-    "code": "status",
-    "name": "状态",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "",
-    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
-   },
-   {
-    "code": "applicant_type",
-    "name": "申请人类型",
-    "type": "CHAR(1)",
-    "nullable": false,
-    "key": "",
-    "note": "教师／学生／管理员"
-   },
-   {
-    "code": "applicant_no",
-    "name": "申请人编号",
-    "type": "CHAR(20)",
-    "nullable": false,
-    "key": "",
-    "note": "逻辑引用，不建外键"
-   },
-   {
-    "code": "open_no",
-    "name": "教学班编号",
-    "type": "CHAR(10)",
-    "nullable": true,
-    "key": "FK",
-    "note": "`teaching_class`；调课、停课指向"
+    "note": "前缀＋年月＋随机后缀，写入时生成，不依赖计数"
    },
    {
     "code": "enroll_no",
     "name": "选课记录号",
     "type": "INT",
-    "nullable": true,
-    "key": "FK",
-    "note": "`enrollment`；免听指向"
-   },
-   {
-    "code": "apply_time",
-    "name": "申请时间",
-    "type": "DATETIME(3)",
     "nullable": false,
-    "key": "",
-    "note": ""
+    "key": "FK",
+    "note": "`enrollment`；申请人由选课记录带出"
    },
    {
     "code": "reason",
@@ -2397,12 +2538,20 @@
     "note": ""
    },
    {
+    "code": "apply_time",
+    "name": "申请时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": ""
+   },
+   {
     "code": "confirm_no",
     "name": "教师确认人工号",
     "type": "CHAR(20)",
     "nullable": true,
     "key": "",
-    "note": "免听的前置确认，不计入审批环节"
+    "note": "免听的前置确认，逻辑引用 `teacher`，不计入审批环节"
    },
    {
     "code": "confirm_result",
@@ -2419,72 +2568,104 @@
     "nullable": true,
     "key": "",
     "note": ""
-   }
-  ],
-  "approval_step": [
-   {
-    "code": "step_id",
-    "name": "记录号",
-    "type": "INT",
-    "nullable": false,
-    "key": "PK",
-    "note": "自增"
    },
    {
     "code": "approval_no",
-    "name": "单据号",
+    "name": "审批单号",
     "type": "CHAR(30)",
     "nullable": false,
-    "key": "FK",
-    "note": "`approval`，与环节序号构成 UK"
-   },
-   {
-    "code": "step_ord",
-    "name": "环节序号",
-    "type": "TINYINT",
-    "nullable": false,
     "key": "UK",
-    "note": "1、2 两环"
+    "note": "一单一张，不建外键；审批记录按此号归集"
    },
    {
-    "code": "step_name",
-    "name": "环节名",
-    "type": "VARCHAR(20)",
-    "nullable": false,
-    "key": "",
-    "note": "院系岗初审 / 教务处岗终审"
-   },
-   {
-    "code": "admin_no",
-    "name": "审批人工号",
-    "type": "CHAR(20)",
-    "nullable": false,
-    "key": "FK",
-    "note": "`admin`；不得等于申请人（C20）"
-   },
-   {
-    "code": "result",
-    "name": "审批结果",
+    "code": "current_step",
+    "name": "当前环节",
     "type": "CHAR(1)",
     "nullable": false,
     "key": "",
-    "note": "1 同意 / 2 退回"
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
    },
    {
-    "code": "opinion",
-    "name": "审批意见",
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
+   }
+  ],
+  "grade_review": [
+   {
+    "code": "review_no",
+    "name": "成绩审核申请号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "PK",
+    "note": "前缀＋年月＋随机后缀，写入时生成，不依赖计数"
+   },
+   {
+    "code": "open_no",
+    "name": "开课编号",
+    "type": "CHAR(10)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`teaching_class`"
+   },
+   {
+    "code": "enroll_no",
+    "name": "选课记录号",
+    "type": "INT",
+    "nullable": true,
+    "key": "FK",
+    "note": "`enrollment`；为空表示整班提交，非空表示补缓考个人"
+   },
+   {
+    "code": "applicant_no",
+    "name": "申请人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "教师工号，逻辑引用"
+   },
+   {
+    "code": "reason",
+    "name": "申请事由",
     "type": "TEXT",
     "nullable": true,
     "key": "",
     "note": ""
    },
    {
-    "code": "approve_time",
-    "name": "审批时间",
+    "code": "apply_time",
+    "name": "申请时间",
     "type": "DATETIME(3)",
     "nullable": false,
     "key": "",
-    "note": "只追加，触发器拒绝改删（C20）"
+    "note": ""
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "UK",
+    "note": "一单一张，不建外键；审批记录按此号归集"
+   },
+   {
+    "code": "current_step",
+    "name": "当前环节",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+   },
+   {
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
    }
   ],
   "grade_record": [
@@ -2661,6 +2842,14 @@
     "note": "查卷结论或材料引用"
    },
    {
+    "code": "applicant_no",
+    "name": "申请人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "教师工号，逻辑引用"
+   },
+   {
     "code": "apply_time",
     "name": "申请时间",
     "type": "DATETIME(3)",
@@ -2681,8 +2870,24 @@
     "name": "审批单号",
     "type": "CHAR(30)",
     "nullable": false,
-    "key": "FK/UK",
-    "note": "`approval`，一单一张"
+    "key": "UK",
+    "note": "一单一张，不建外键；审批记录按此号归集"
+   },
+   {
+    "code": "current_step",
+    "name": "当前环节",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+   },
+   {
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
    },
    {
     "code": "prev_change_no",
@@ -2763,8 +2968,24 @@
     "name": "审批单号",
     "type": "CHAR(30)",
     "nullable": false,
-    "key": "FK/UK",
-    "note": "`approval`，一单一张"
+    "key": "UK",
+    "note": "一单一张，不建外键；审批记录按此号归集"
+   },
+   {
+    "code": "current_step",
+    "name": "当前环节",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+   },
+   {
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
    }
   ],
   "grading_scheme": [
@@ -3413,8 +3634,8 @@
     "name": "审批单号",
     "type": "CHAR(30)",
     "nullable": false,
-    "key": "FK/UK",
-    "note": "`approval`，一单一审批"
+    "key": "UK",
+    "note": "一单一张，不建外键；审批记录按此号归集"
    },
    {
     "code": "session_no",
@@ -3455,6 +3676,22 @@
     "nullable": true,
     "key": "",
     "note": "防止重复办理"
+   },
+   {
+    "code": "current_step",
+    "name": "当前环节",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+   },
+   {
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
    }
   ],
   "exam_assignment": [
@@ -3600,11 +3837,11 @@
   "room_booking": [
    {
     "code": "approval_no",
-    "name": "审批单号",
+    "name": "借用单号",
     "type": "CHAR(30)",
     "nullable": false,
-    "key": "PK/FK",
-    "note": "审批单保存申请人、事由和进度"
+    "key": "PK",
+    "note": "与审批单号同值，一单一张"
    },
    {
     "code": "term_code",
@@ -3629,6 +3866,30 @@
     "nullable": false,
     "key": "FK",
     "note": "目标教室"
+   },
+   {
+    "code": "applicant_no",
+    "name": "申请人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "教师工号，逻辑引用"
+   },
+   {
+    "code": "apply_time",
+    "name": "申请时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "reason",
+    "name": "申请事由",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
    },
    {
     "code": "people_count",
@@ -3685,6 +3946,22 @@
     "nullable": false,
     "key": "",
     "note": "0 全周，1 单周，2 双周"
+   },
+   {
+    "code": "current_step",
+    "name": "当前环节",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 院系岗初审 / 2 教务处岗终审（C12）"
+   },
+   {
+    "code": "approval_status",
+    "name": "审批状态",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "0 草稿 / 1 待审 / 2 审核中 / 3 通过 / 4 退回 / 5 归档（C12）"
    }
   ],
   "class_major": [
@@ -3703,6 +3980,490 @@
     "nullable": false,
     "key": "PK/FK",
     "note": "按当前学籍专业核验"
+   }
+  ],
+  "course_approval_step": [
+   {
+    "code": "step_id",
+    "name": "记录号",
+    "type": "INT",
+    "nullable": false,
+    "key": "PK",
+    "note": "自增"
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "UK",
+    "note": "与环节序号构成 UK；审批记录按此号归集"
+   },
+   {
+    "code": "step_ord",
+    "name": "环节序号",
+    "type": "TINYINT",
+    "nullable": false,
+    "key": "UK",
+    "note": "1、2 两环"
+   },
+   {
+    "code": "step_name",
+    "name": "环节名",
+    "type": "VARCHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "院系岗初审 / 教务处岗终审"
+   },
+   {
+    "code": "admin_no",
+    "name": "审批人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`admin`；不得等于申请人（C20）"
+   },
+   {
+    "code": "result",
+    "name": "审批结果",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 同意 / 2 退回"
+   },
+   {
+    "code": "opinion",
+    "name": "审批意见",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "approve_time",
+    "name": "审批时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "只追加，触发器拒绝改删（C20）"
+   },
+   {
+    "code": "change_no",
+    "name": "调课单号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`schedule_change`；与免听申请号恰有一个非空"
+   },
+   {
+    "code": "exempt_no",
+    "name": "免听申请号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`exemption_apply`；与调课单号恰有一个非空"
+   }
+  ],
+  "grade_approval_step": [
+   {
+    "code": "step_id",
+    "name": "记录号",
+    "type": "INT",
+    "nullable": false,
+    "key": "PK",
+    "note": "自增"
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "UK",
+    "note": "与环节序号构成 UK；审批记录按此号归集"
+   },
+   {
+    "code": "step_ord",
+    "name": "环节序号",
+    "type": "TINYINT",
+    "nullable": false,
+    "key": "UK",
+    "note": "1、2 两环"
+   },
+   {
+    "code": "step_name",
+    "name": "环节名",
+    "type": "VARCHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "院系岗初审 / 教务处岗终审"
+   },
+   {
+    "code": "admin_no",
+    "name": "审批人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`admin`；不得等于申请人（C20）"
+   },
+   {
+    "code": "result",
+    "name": "审批结果",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 同意 / 2 退回"
+   },
+   {
+    "code": "opinion",
+    "name": "审批意见",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "approve_time",
+    "name": "审批时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "只追加，触发器拒绝改删（C20）"
+   },
+   {
+    "code": "grade_change_no",
+    "name": "改分申请号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`grade_change`"
+   },
+   {
+    "code": "grade_check_no",
+    "name": "查卷申请号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`grade_check`"
+   },
+   {
+    "code": "review_no",
+    "name": "成绩审核申请号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`grade_review`；三类申请恰有一个非空"
+   }
+  ],
+  "exam_approval_step": [
+   {
+    "code": "step_id",
+    "name": "记录号",
+    "type": "INT",
+    "nullable": false,
+    "key": "PK",
+    "note": "自增"
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "UK",
+    "note": "与环节序号构成 UK；审批记录按此号归集"
+   },
+   {
+    "code": "step_ord",
+    "name": "环节序号",
+    "type": "TINYINT",
+    "nullable": false,
+    "key": "UK",
+    "note": "1、2 两环"
+   },
+   {
+    "code": "step_name",
+    "name": "环节名",
+    "type": "VARCHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "院系岗初审 / 教务处岗终审"
+   },
+   {
+    "code": "admin_no",
+    "name": "审批人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`admin`；不得等于申请人（C20）"
+   },
+   {
+    "code": "result",
+    "name": "审批结果",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 同意 / 2 退回"
+   },
+   {
+    "code": "opinion",
+    "name": "审批意见",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "approve_time",
+    "name": "审批时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "只追加，触发器拒绝改删（C20）"
+   },
+   {
+    "code": "deferral_no",
+    "name": "缓考申请号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`exam_deferral`"
+   }
+  ],
+  "status_approval_step": [
+   {
+    "code": "step_id",
+    "name": "记录号",
+    "type": "INT",
+    "nullable": false,
+    "key": "PK",
+    "note": "自增"
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "UK",
+    "note": "与环节序号构成 UK；审批记录按此号归集"
+   },
+   {
+    "code": "step_ord",
+    "name": "环节序号",
+    "type": "TINYINT",
+    "nullable": false,
+    "key": "UK",
+    "note": "1、2 两环"
+   },
+   {
+    "code": "step_name",
+    "name": "环节名",
+    "type": "VARCHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "院系岗初审 / 教务处岗终审"
+   },
+   {
+    "code": "admin_no",
+    "name": "审批人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`admin`；不得等于申请人（C20）"
+   },
+   {
+    "code": "result",
+    "name": "审批结果",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 同意 / 2 退回"
+   },
+   {
+    "code": "opinion",
+    "name": "审批意见",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "approve_time",
+    "name": "审批时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "只追加，触发器拒绝改删（C20）"
+   },
+   {
+    "code": "change_no",
+    "name": "异动单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`status_change`"
+   }
+  ],
+  "resource_approval_step": [
+   {
+    "code": "step_id",
+    "name": "记录号",
+    "type": "INT",
+    "nullable": false,
+    "key": "PK",
+    "note": "自增"
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "FK/UK",
+    "note": "`room_booking`；与环节序号构成 UK"
+   },
+   {
+    "code": "step_ord",
+    "name": "环节序号",
+    "type": "TINYINT",
+    "nullable": false,
+    "key": "UK",
+    "note": "1、2 两环"
+   },
+   {
+    "code": "step_name",
+    "name": "环节名",
+    "type": "VARCHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "院系岗初审 / 教务处岗终审"
+   },
+   {
+    "code": "admin_no",
+    "name": "审批人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`admin`；不得等于申请人（C20）"
+   },
+   {
+    "code": "result",
+    "name": "审批结果",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 同意 / 2 退回"
+   },
+   {
+    "code": "opinion",
+    "name": "审批意见",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "approve_time",
+    "name": "审批时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "只追加，触发器拒绝改删（C20）"
+   }
+  ],
+  "thesis_approval_step": [
+   {
+    "code": "step_id",
+    "name": "记录号",
+    "type": "INT",
+    "nullable": false,
+    "key": "PK",
+    "note": "自增"
+   },
+   {
+    "code": "approval_no",
+    "name": "审批单号",
+    "type": "CHAR(30)",
+    "nullable": false,
+    "key": "UK",
+    "note": "与环节序号构成 UK；审批记录按此号归集"
+   },
+   {
+    "code": "step_ord",
+    "name": "环节序号",
+    "type": "TINYINT",
+    "nullable": false,
+    "key": "UK",
+    "note": "1、2 两环"
+   },
+   {
+    "code": "step_name",
+    "name": "环节名",
+    "type": "VARCHAR(20)",
+    "nullable": false,
+    "key": "",
+    "note": "院系岗初审 / 教务处岗终审"
+   },
+   {
+    "code": "admin_no",
+    "name": "审批人工号",
+    "type": "CHAR(20)",
+    "nullable": false,
+    "key": "FK",
+    "note": "`admin`；不得等于申请人（C20）"
+   },
+   {
+    "code": "result",
+    "name": "审批结果",
+    "type": "CHAR(1)",
+    "nullable": false,
+    "key": "",
+    "note": "1 同意 / 2 退回"
+   },
+   {
+    "code": "opinion",
+    "name": "审批意见",
+    "type": "TEXT",
+    "nullable": true,
+    "key": "",
+    "note": ""
+   },
+   {
+    "code": "approve_time",
+    "name": "审批时间",
+    "type": "DATETIME(3)",
+    "nullable": false,
+    "key": "",
+    "note": "只追加，触发器拒绝改删（C20）"
+   },
+   {
+    "code": "topic_no",
+    "name": "课题编号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`thesis_topic`"
+   },
+   {
+    "code": "material_task_no",
+    "name": "提交任务号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`thesis_material`；与提交阶段号同时为空或同时非空"
+   },
+   {
+    "code": "material_req_no",
+    "name": "提交阶段号",
+    "type": "INT",
+    "nullable": true,
+    "key": "FK",
+    "note": "`thesis_material`；与提交任务号同时为空或同时非空"
+   },
+   {
+    "code": "change_no",
+    "name": "变更申请号",
+    "type": "CHAR(30)",
+    "nullable": true,
+    "key": "FK",
+    "note": "`thesis_change`；三类申请恰有一组非空"
    }
   ]
  },
@@ -3846,6 +4607,8 @@
    "reason",
    "material_ref",
    "approval_no",
+   "current_step",
+   "approval_status",
    "prev_deferral_no"
   ],
   "change_type": [
@@ -3895,7 +4658,10 @@
    "tutor_outside",
    "capacity",
    "pub_status",
-   "approval_no"
+   "apply_time",
+   "approval_no",
+   "current_step",
+   "approval_status"
   ],
   "thesis_topic_apply": [
    "student_no",
@@ -3920,13 +4686,18 @@
    "audit_result",
    "audit_opinion",
    "auditor_no",
-   "approval_no"
+   "approval_no",
+   "current_step",
+   "approval_status"
   ],
   "thesis_change": [
    "project_no",
    "type",
+   "apply_time",
    "effect_time",
-   "approval_no"
+   "approval_no",
+   "current_step",
+   "approval_status"
   ],
   "review_item": [
    "batch_no",
@@ -4070,15 +4841,15 @@
    "reason": "按登分状态取未提交与待发布记录，发布时间为空即未发布"
   },
   {
-   "source": "待办审批（`v_pending_approval`）",
-   "table": "approval",
+   "source": "成绩审核待办列表",
+   "table": "grade_review",
    "cols": [
+    "approval_status",
     "current_step",
-    "status",
     "apply_time"
    ],
    "kind": "普通",
-   "reason": "按岗位环节与状态取待办，按申请时间排序"
+   "reason": "按审批状态、当前环节与申请时间取待办成绩审核申请"
   },
   {
    "source": "缓考待安排",

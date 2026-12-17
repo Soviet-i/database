@@ -384,7 +384,7 @@
    "biz": "",
    "title": "名额判定在锁内完成：持锁期间对手阻塞超时且不留痕",
    "expected": "对手锁等待超时后失败且无残留，锁释放后重试成功",
-   "actual": "两侧开始时刻相差 0 毫秒，已等到 A/lock；对手持锁期间选课被阻塞并在 2 秒后超时「Lock wait timeout exceeded; try restarting transa…」，该生此时修读 0 条；锁释放后重试成功，已选人数 1",
+   "actual": "两侧开始时刻相差 16 毫秒，已等到 A/lock；对手持锁期间选课被阻塞并在 2 秒后超时「Lock wait timeout exceeded; try restarting transa…」，该生此时修读 0 条；锁释放后重试成功，已选人数 1",
    "verdict": "PASS"
   },
   {
@@ -414,7 +414,7 @@
    "biz": "",
    "title": "同一修读记录被两个会话同时退选",
    "expected": "只退成功一次，已选人数只减一，不出现负数",
-   "actual": "两侧开始时刻相差 0 毫秒，成功 1 次，另一侧提示「SP_WITHDRAW: 只有已选状态可以退选」；已选人数 1 → 0，修读状态 2",
+   "actual": "两侧开始时刻相差 14 毫秒，成功 1 次，另一侧提示「SP_WITHDRAW: 只有已选状态可以退选」；已选人数 1 → 0，修读状态 2",
    "verdict": "PASS"
   },
   {
@@ -444,7 +444,7 @@
    "biz": "",
    "title": "二十个会话同抢五个名额",
    "expected": "恰好五人成功、十五人被拒，已选人数与有效修读均为 5",
-   "actual": "20 个会话在 17 毫秒内同时抢 5 个名额：成功 5 人、被拒 15 人；已选人数 5、有效修读 5",
+   "actual": "20 个会话在 16 毫秒内同时抢 5 个名额：成功 5 人、被拒 15 人；已选人数 5、有效修读 5",
    "verdict": "PASS"
   },
   {
@@ -582,9 +582,9 @@
    "module": "成绩",
    "ck": "C20",
    "biz": "",
-   "title": "修改审批记录",
-   "expected": "触发器拒绝更新，审批记录只可追加",
-   "actual": "审批留痕不允许改写 ｜ 1644 TRG: 审批记录只可追加，不允许修改",
+   "title": "修改教室审批记录",
+   "expected": "触发器拒绝更新，分域审批记录只可追加",
+   "actual": "审批留痕不允许改写 ｜ 1644 TRG: 分域审批记录只可追加，不允许修改",
    "verdict": "PASS"
   },
   {
@@ -594,7 +594,7 @@
    "biz": "成绩-教师改分",
    "title": "教师给自己承担的某门课程中的某个学生修改成绩",
    "expected": "终审通过后总评由 58.0 改为 62.0，并记录生效时间",
-   "actual": "实测 62.0/1 ｜ 改分申请单与审批单联动，总评更新且记生效时间",
+   "actual": "实测 62.0/1 ｜ 改分申请单记审批状态，成绩审批记录留痕，总评更新且记生效时间",
    "verdict": "PASS"
   },
   {
@@ -602,9 +602,9 @@
    "module": "成绩",
    "ck": "C12",
    "biz": "成绩-教师改分",
-   "title": "同一张审批单重复终审",
+   "title": "同一张改分申请单重复终审",
    "expected": "单据已办结，第二次审批被拒绝",
-   "actual": "状态已是通过，不能再审 ｜ 1644 SP_APPROVE: 该审批单已办结，不能重复审批",
+   "actual": "状态已是通过，不能再审 ｜ 1644 SP_APPROVE: 该业务单已办结，不能重复审批",
    "verdict": "PASS"
   },
   {
@@ -972,9 +972,9 @@
    "module": "约束边界",
    "ck": "C09",
    "biz": "",
-   "title": "删除一张已被业务单引用的审批单",
+   "title": "删除一张已有考试审批记录的缓考单",
    "expected": "外键 RESTRICT 拒绝删除",
-   "actual": "缓考单与审批记录都引用了它 ｜ 1451 Cannot delete or update a parent row: a foreign key constraint fails (`edu_system`.`approval_step`, CONSTRAINT `FK_APPROVAL_STEP_APPROVAL` FOREIGN KEY (`approva",
+   "actual": "考试审批记录引用了它 ｜ 1451 Cannot delete or update a parent row: a foreign key constraint fails (`edu_system`.`exam_approval_step`, CONSTRAINT `FK_EXAM_APPROVAL_STEP_EXAM_DEFERRAL` FOREIG",
    "verdict": "PASS"
   },
   {
@@ -1463,7 +1463,7 @@
    "ck": "",
    "biz": "考试-缓考名单",
    "title": "教务员查询某个学期的所有缓考名单",
-   "expected": "2025-2026-1 有 1 条缓考申请，挂已通过的审批单",
+   "expected": "2025-2026-1 有 1 条缓考申请，审批状态已通过",
    "actual": "实测 1/AP202601000002/3 ｜ 一条缓考且审批已通过",
    "verdict": "PASS"
   },
@@ -1472,9 +1472,9 @@
    "module": "考试",
    "ck": "C07",
    "biz": "",
-   "title": "缓考申请挂一个不存在的审批单",
+   "title": "缓考申请挂一个不存在的考试安排",
    "expected": "被外键拒绝",
-   "actual": "审批单号不存在 ｜ 1452 Cannot add or update a child row: a foreign key constraint fails (`edu_system`.`exam_deferral`, CONSTRAINT `FK_EXAM_DEFERRAL_APPROVAL` FOREIGN KEY (`approval_no",
+   "actual": "考试安排号不存在 ｜ 1452 Cannot add or update a child row: a foreign key constraint fails (`edu_system`.`exam_deferral`, CONSTRAINT `FK_EXAM_DEFERRAL_EXAM_SCHEDULE` FOREIGN KEY (`exam_n",
    "verdict": "PASS"
   },
   {
@@ -1802,9 +1802,9 @@
    "module": "课程",
    "ck": "C12",
    "biz": "课程-调课申请",
-   "title": "教师选新时段提交调课申请：写调课单与待审审批单，提交时只做预检",
-   "expected": "调课单记下目标周次与节次，审批单停在待审，原上课安排不动",
-   "actual": "实测 1/6/1/1/1 ｜ 调课单记目标星期与起始节，审批单待审，原上课安排仍是 1 条",
+   "title": "教师选新时段提交调课申请：写调课单（审批状态待审），提交时只做预检",
+   "expected": "调课单记下目标周次与节次，审批状态停在待审，原上课安排不动",
+   "actual": "实测 1/6/1/1/1 ｜ 调课单记目标星期与起始节，审批状态待审，原上课安排仍是 1 条",
    "verdict": "PASS"
   },
   {

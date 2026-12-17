@@ -162,7 +162,7 @@ c.line([(X_P + 1.6, 156.0), (X_PR - 1.6, 156.0)], "#C9DFD2", 0.5, None, 3)
 _w = text_w("trg_*_immutable", 7.0, mono=True)
 c.text(X_P + 3.0, 159.4, "trg_*_immutable", 7.0, INK, "left", "center", mono=True, z=5)
 c.text(X_P + 3.0 + _w, 159.4, "（触发器）", 7.0, MUTE, "left", "center", z=5)
-c.text(X_P + 3.0, 163.0, "拒绝更新或删除审批记录、已发布成绩", 7.0, MUTE, "left",
+c.text(X_P + 3.0, 163.0, "拒绝改删分域审批记录、已发布成绩", 7.0, MUTE, "left",
        "center", z=5)
 
 # ---------------------------------------------------------------- 表级授权组 / 审计
