@@ -15,15 +15,17 @@ DOMAINS = [
     ("① 组织与人员", ["college", "major", "class", "student", "teacher", "admin", "title_change", "teaching_qualification"]),
     ("② 课程与选课", ["term", "study_requirement", "assessment_type", "course", "course_prerequisite", "program",
                    "program_major", "program_item", "plan", "teaching_class", "teaching_assignment", "class_group",
-                   "enrollment_window", "enrollment", "class_major", "class_session", "schedule_change", "attachment"]),
+                   "enrollment_window", "enrollment", "class_major", "class_session", "schedule_change",
+                   "exemption_apply", "attachment"]),
     ("③ 成绩", ["gpa_rule", "gpa_rule_band", "grading_scheme", "grading_item", "grade_record", "grade_item_score",
-              "grade_change", "grade_check", "paper_analysis"]),
+              "grade_change", "grade_check", "grade_review", "paper_analysis"]),
     ("④ 考试", ["exam_schedule", "exam_class", "exam_room", "exam_invigilator", "exam_deferral", "exam_assignment"]),
     ("⑤ 学籍", ["student_status", "change_type", "change_rule", "status_change", "family", "grad_audit"]),
-    ("⑥ 教室与时间资源", ["building", "room_type", "room", "timeslot", "timeslot_occupancy", "room_booking"]),
+    ("⑥ 教室与时间资源", ["building", "room_type", "room", "timeslot", "room_booking"]),
     ("⑦ 毕业设计", ["thesis_topic", "thesis_topic_apply", "thesis_project", "thesis_stage_req", "thesis_material", "thesis_change"]),
-    ("⑧ 评教", ["review_batch", "review_item", "review_sheet", "review_answer"]),
-    ("⑨ 审批与审计", ["approval", "approval_step", "audit_log"]),
+    ("⑧ 评教", ["review_batch", "review_item", "review_result"]),
+    ("⑨ 审批与审计", ["course_approval_step", "grade_approval_step", "exam_approval_step",
+                  "status_approval_step", "resource_approval_step", "thesis_approval_step", "audit_log"]),
 ]
 
 # ---------------------------------------------------------------- 值域约束
@@ -43,14 +45,9 @@ VALUES_DOC = {
     ("enrollment", "status"): "1 已选/2 已退选",
     ("enrollment", "study_nature"): "1 初修/2 重修/3 补修",
     ("enrollment", "review_flag"): "1 应评/2 已评",
-    ("timeslot_occupancy", "resource_type"): "1 教室/2 教师/3 班级/4 考场/5 学生",
-    ("timeslot_occupancy", "week_parity"): "0 全周/1 单周/2 双周",
-    ("timeslot_occupancy", "source_type"): "1 排课/2 排考/3 借用/4 调课/5 停课",
-    ("timeslot_occupancy", "status"): "1 有效/0 已作废",
-    ("approval", "biz_type"): "1 调课/2 停课/3 免听/4 缓考/5 改分/6 查卷/7 学籍异动/8 借用/9 毕设变更/10 成绩审核",
-    ("approval", "current_step"): "1 院系岗初审/2 教务处岗终审",
-    ("approval", "status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
-    ("approval_step", "result"): "1 同意/2 退回",
+    ("status_change", "applicant_type"): "1 教师代提/2 学生本人",
+    ("exemption_apply", "confirm_result"): "1 同意/2 不同意",
+    ("attachment", "doc_type"): "1 调课/2 停课/3 免听/4 缓考/5 改分/6 查卷/7 学籍异动/8 借用/9 毕设/10 成绩审核",
     ("grade_record", "grade_mark"): "1 正考/2 补考/3 重修/4 缓考/5 缺考/6 作弊/7 免修",
     ("grade_record", "entry_status"): "1 未录/2 已录/3 已提交",
     ("grading_scheme", "status"): "1 草稿/2 已确认/3 停用",
@@ -76,7 +73,34 @@ VALUES_DOC = {
     ("building", "status"): "1 在用/2 停用",
     ("change_rule", "from_status"): "1 在读/2 休学/3 保留学籍/4 退学/5 肄业/6 毕业/7 结业",
     ("change_rule", "to_status"): "1 在读/2 休学/3 保留学籍/4 退学/5 肄业/6 毕业/7 结业",
-    ("approval", "confirm_result"): "1 同意/2 不同意",
+    ("schedule_change", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("schedule_change", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("exemption_apply", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("exemption_apply", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("grade_review", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("grade_review", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("grade_change", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("grade_change", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("grade_check", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("grade_check", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("exam_deferral", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("exam_deferral", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("status_change", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("status_change", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("room_booking", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("room_booking", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("thesis_topic", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("thesis_topic", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("thesis_material", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("thesis_material", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("thesis_change", "current_step"): "1 院系岗初审/2 教务处岗终审",
+    ("thesis_change", "approval_status"): "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档",
+    ("course_approval_step", "result"): "1 同意/2 退回",
+    ("grade_approval_step", "result"): "1 同意/2 退回",
+    ("exam_approval_step", "result"): "1 同意/2 退回",
+    ("status_approval_step", "result"): "1 同意/2 退回",
+    ("resource_approval_step", "result"): "1 同意/2 退回",
+    ("thesis_approval_step", "result"): "1 同意/2 退回",
     ("review_item", "required_flag"): "1 必答/0 选答",
     ("thesis_topic", "pub_status"): "1 草拟/2 待审/3 已发布",
     ("thesis_topic_apply", "status"): "1 待处理/2 选中/3 未选中/4 已撤回/5 已失效",
@@ -94,7 +118,7 @@ VALUES_TEXT = {
 
 # 取值随外部配置而变、由触发器校验的列，不在建表时写死 CHECK
 TRIGGER_CHECKED = {
-    ("review_answer", "opt_answer"),
+    ("review_result", "answers"),
 }
 
 # ---------------------------------------------------------------- 范围约束
@@ -130,12 +154,9 @@ RANGES_DOC = {
         "`required_credits` > 0 AND `earned_credits` >= 0 "
         "AND (`audit_conclusion` <> '毕业' OR `earned_credits` >= `required_credits`)"
     ),
-    ("timeslot_occupancy", "weekday"): "`weekday` BETWEEN 1 AND 7",
-    ("timeslot_occupancy", "start_period"): "`start_period` BETWEEN 1 AND 14",
-    ("timeslot_occupancy", "end_period"): "`end_period` BETWEEN 1 AND 14 AND `end_period` >= `start_period`",
-    ("timeslot_occupancy", "start_week"): "`start_week` BETWEEN 1 AND 26",
-    ("timeslot_occupancy", "end_week"): "`end_week` BETWEEN 1 AND 26 AND `end_week` >= `start_week`",
-    ("approval_step", "step_ord"): "`step_ord` BETWEEN 1 AND 2",
+    **{(table, "step_ord"): "`step_ord` BETWEEN 1 AND 2"
+       for table in ("course_approval_step", "grade_approval_step", "exam_approval_step",
+                     "status_approval_step", "resource_approval_step", "thesis_approval_step")},
     ("grade_record", "total_score"): "`total_score` BETWEEN 0 AND 100",
     ("grade_item_score", "score"): "`score` BETWEEN 0 AND 100",
     ("grade_change", "old_score"): "`old_score` BETWEEN 0 AND 100",
@@ -147,7 +168,7 @@ RANGES_DOC = {
     ("gpa_rule_band", "upper_bound"): "`upper_bound` BETWEEN 0 AND 100 AND `upper_bound` >= `lower_bound`",
     ("room", "capacity"): "`capacity` > 0",
     ("review_batch", "min_sample"): "`min_sample` >= 0",
-    ("review_answer", "num_score"): "`num_score` BETWEEN 0 AND 100",
+    ("review_result", "total_score"): "`total_score` BETWEEN 0 AND 100",
     ("thesis_project", "total_score"): "`total_score` BETWEEN 0 AND 100",
     ("thesis_topic", "capacity"): "`capacity` > 0",
     ("program", "total_credits"): "`total_credits` > 0",
@@ -157,6 +178,19 @@ RANGES_DOC = {
     ("schedule_change", "target_start_week"): "`target_start_week` BETWEEN 1 AND 26",
     ("schedule_change", "target_end_week"): "`target_end_week` BETWEEN 1 AND 26 AND `target_end_week` >= `target_start_week`",
 }
+
+# ---------------------------------------------------------------- 表级检查
+# 多父单据的审批记录必须恰有一个父栏非空；毕设审批的提交材料两列必须成对。
+TABLE_CHECKS = [
+    ("course_approval_step", "CK_COURSE_APPROVAL_STEP_PARENT",
+     "(`change_no` IS NOT NULL) + (`exempt_no` IS NOT NULL) = 1"),
+    ("grade_approval_step", "CK_GRADE_APPROVAL_STEP_PARENT",
+     "(`grade_change_no` IS NOT NULL) + (`grade_check_no` IS NOT NULL) + (`review_no` IS NOT NULL) = 1"),
+    ("thesis_approval_step", "CK_THESIS_APPROVAL_STEP_PARENT",
+     "((`material_task_no` IS NULL AND `material_req_no` IS NULL) "
+     "OR (`material_task_no` IS NOT NULL AND `material_req_no` IS NOT NULL)) "
+     "AND ((`topic_no` IS NOT NULL) + (`change_no` IS NOT NULL) + (`material_task_no` IS NOT NULL) = 1)"),
+]
 
 # ---------------------------------------------------------------- 默认值
 DEFAULTS = {
@@ -168,14 +202,17 @@ DEFAULTS = {
     ("enrollment", "status"): "'1'",
     ("enrollment", "exempt_flag"): "0",
     ("enrollment", "review_flag"): "'1'",
-    ("timeslot_occupancy", "status"): "'1'",
-    ("timeslot_occupancy", "week_parity"): "'0'",
     ("grade_record", "entry_status"): "'1'",
     ("grading_item", "included"): "1",
     ("gpa_rule_band", "upper_included"): "1",
     ("room", "status"): "'1'",
     ("building", "status"): "'1'",
     ("thesis_topic", "pub_status"): "'1'",
+    **{(table, col): "'1'"
+       for table in ("schedule_change", "exemption_apply", "grade_review", "grade_change", "grade_check",
+                     "exam_deferral", "status_change", "room_booking", "thesis_change")
+       for col in ("current_step", "approval_status")},
+    ("status_change", "applicant_type"): "'2'",
 }
 
 # ---------------------------------------------------------------- 生成列
@@ -198,19 +235,23 @@ AUDIT_COLUMNS = [
 ]
 
 # ---------------------------------------------------------------- 索引设计
-# 表 6-8 的 14 条索引中，第 4、7 条由候选键生成唯一键，这里只列其余 12 条。
+# 表 6-8 的 18 条索引中，第 4、7 条由候选键生成唯一键，这里只列其余 16 条。
 # (表, 索引名, 列, 是否唯一, 对应查询)
 INDEXES = [
-    ("timeslot_occupancy", "IDX_OCC_CONFLICT", "resource_type, resource_id, term_code, weekday, start_period, status", False, "sp_occupy 冲突复验"),
-    ("timeslot_occupancy", "IDX_OCC_TERM_RES", "term_code, resource_type, resource_id, weekday", False, "学生／教师／教室课表"),
+    ("class_session", "IDX_SESSION_OPEN_STATUS", "open_no, status", False, "上课安排与四类课表"),
+    ("class_session", "IDX_SESSION_ROOM_TIME", "building_code, room_no, weekday, start_period, status", False, "教室冲突复验与教室课表"),
+    ("class_session", "IDX_SESSION_TEACHER_TIME", "teacher_no, weekday, start_period, status", False, "教师冲突复验与教师课表"),
+    ("exam_schedule", "IDX_EXAM_TERM_STATUS", "term_code, status, exam_date", False, "已发布考试与考表查询"),
+    ("exam_room", "IDX_EXAM_ROOM_SLOT", "building_code, room_no, exam_no", False, "考场教室冲突复验"),
+    ("exam_invigilator", "IDX_EXAM_INVIGILATOR_TEACHER", "teacher_no, exam_no", False, "监考教师冲突复验"),
+    ("room_booking", "IDX_BOOKING_ROOM_TIME", "building_code, room_no, term_code, weekday, start_period", False, "教室借用冲突复验"),
     ("enrollment", "IDX_ENROLL_OPEN_STATUS", "open_no, status", False, "教学班选课名单"),
     ("grade_record", "IDX_GRADE_ENTRY_PUB", "entry_status, pub_time", False, "登分待办与待发布"),
-    ("approval", "IDX_APPROVAL_TODO", "current_step, status, apply_time", False, "待办审批列表"),
+    ("grade_review", "IDX_GRADE_REVIEW_TODO", "approval_status, current_step, apply_time", False, "成绩审核待办列表"),
     ("exam_deferral", "IDX_DEFERRAL_EXAM", "exam_no, enroll_no", False, "缓考待安排"),
     ("status_change", "IDX_STATUSCHG_STUDENT", "student_no, apply_time", False, "学籍卡片异动历史"),
     ("enrollment", "IDX_ENROLL_STUDENT_OPEN", "student_no, open_no, review_flag", False, "评教准入判定"),
     ("thesis_material", "IDX_MATERIAL_AUDIT", "audit_result, submit_time", False, "待审阶段提交"),
-    ("timeslot_occupancy", "IDX_OCC_TERM_SOURCE", "term_code, source_type", False, "资源占用统计"),
     ("audit_log", "IDX_LOG_OBJ", "obj_type, obj_id, oper_time", False, "按对象查审计"),
-    ("review_sheet", "IDX_REVIEW_BATCH_OPEN", "batch_no, open_no", False, "评教结果归档汇总"),
+    ("review_result", "IDX_REVIEW_RESULT_BATCH", "batch_no, teacher_no", False, "评教结果归档汇总"),
 ]

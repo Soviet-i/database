@@ -30,7 +30,7 @@ def main():
             print(out[:4000])
             sys.exit(1)
     for table in ("college", "student", "teaching_class", "enrollment",
-                  "grade_record", "review_answer"):
+                  "grade_record", "review_result"):
         print(f"  {table}: {m.scalar(f'SELECT COUNT(*) FROM {table}', db=db)}")
     print(f"库 {db} 就绪")
 

@@ -34,7 +34,7 @@ rectangle "教务管理系统（M5 教室管理）" {
   usecase "UC-05-03\n借用审批" as U503
   usecase "UC-05-04\n教室使用统计" as U504
   usecase "空闲教室检索" as C5
-  usecase "UC-00-02\n时间片占用与冲突校验" as P1
+  usecase "UC-00-02\n时间资源与冲突校验" as P1
   usecase "审批流转" as C4
 }
 

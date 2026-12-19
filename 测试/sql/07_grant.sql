@@ -49,7 +49,7 @@ GRANT EXECUTE ON PROCEDURE sp_apply_session_change TO 'edu_teacher'@'%';
 GRANT EXECUTE ON PROCEDURE sp_publish_exam TO 'edu_admin'@'%';
 GRANT EXECUTE ON PROCEDURE sp_apply_session_change TO 'edu_admin'@'%';
 GRANT EXECUTE ON PROCEDURE sp_confirm_topic TO 'edu_teacher'@'%';
--- 调课申请提交前先做时间片预检，只判能不能提交，不写占用
+-- 调课申请提交前先做时间片预检，只判能不能提交，不写安排
 GRANT EXECUTE ON PROCEDURE sp_precheck_slot TO 'edu_teacher'@'%';
 
 -- ---------------------------------------------------------------------
@@ -72,10 +72,8 @@ GRANT EXECUTE ON PROCEDURE sp_exam_arrange   TO 'edu_admin'@'%';
 GRANT EXECUTE ON PROCEDURE sp_approve        TO 'edu_admin'@'%';
 GRANT EXECUTE ON PROCEDURE sp_grad_audit     TO 'edu_admin'@'%';
 GRANT EXECUTE ON PROCEDURE sp_effect_status TO 'edu_admin'@'%';
--- 发布成绩与时间片占用是教务员直接使用的入口：前者在两级审批通过后发布，
--- 后者支撑教室借用这类不经过排课封装的占用登记
+-- 发布成绩是教务员直接使用的入口：在两级审批通过后发布
 GRANT EXECUTE ON PROCEDURE sp_publish_grades TO 'edu_admin'@'%';
-GRANT EXECUTE ON PROCEDURE sp_occupy         TO 'edu_admin'@'%';
 -- 维护类单表由服务层直接写，留痕经 sp_audit 补记；导出同样经它留痕（4.5）
 GRANT EXECUTE ON PROCEDURE sp_audit          TO 'edu_admin'@'%';
 -- 借用申请的预检与调课同一条路径，只判能不能提交

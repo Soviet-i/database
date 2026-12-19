@@ -15,9 +15,8 @@
 
   % ---------------- 数据存储 ----------------
   \node[store] (d21) at (4.500,14.600) {D21／D22\\考试安排与考场分配};
-  \node[store] (d7) at (13.000,14.600) {D7 审批单／记录};
+  \node[store] (d7) at (13.000,14.600) {D7 审批状态与记录};
   \node[store] (d24) at (21.800,14.600) {D24 缓考申请};
-  \node[store] (d5) at (4.200,4.600) {D5 时间片占用};
   \node[store] (log) at (13.000,4.600) {D20 操作日志};
   \node[store] (d6) at (21.000,4.600) {D6 选课记录};
 
@@ -32,7 +31,6 @@
   \draw[flow] (p24.north -| 8.400,0) -- (8.400,11.600) -- (13.000,11.600) -- (d7.south -| 13.000,0);   % P2.4→D7
   \draw[flow] (p24.north -| 6.800,0) -- (6.800,13.100) -- (5.030,13.100) -- (d21.south -| 5.030,0);   % P2.4→D21/22
   \draw[flow] (p23.north -| 22.800,0) -- (22.800,13.100) -- (22.330,13.100) -- (d24.south -| 22.330,0);   % P2.3→D24
-  \draw[flow] (p24.south -| 5.294,0) -- (5.294,7.700) -- (4.200,7.700) -- (d5.north -| 4.200,0);   % P2.4→D5
   \draw[flow] (p24.south -| 6.831,0) -- (6.831,7.700) -- (12.470,7.700) -- (log.north -| 12.470,0);   % P2.4→日志
   \draw[flow] (p23.south -| 18.294,0) -- (18.294,5.300) -- (13.530,5.300) -- (log.north -| 13.530,0);   % P2.3→日志
   \draw[flow] (d6.north -| 21.000,0) -- (21.000,5.300) -- (22.906,5.300) -- (p23.south -| 22.906,0);   % D6→P2.3
@@ -44,23 +42,22 @@
   \draw[flow] (p23.east |- 0,9.850) -- (e3.west |- 0,9.850);   % P2.3→E3
 
   %% ---------------- 流名 ----------------
-  \node[lab, anchor=north] at (16.300,15.030) {既有审批状态及流水};
+  \node[lab, anchor=north] at (16.300,15.030) {既有缓考审批状态与记录};
   \node[lab, anchor=west] at (22.020,15.395) {缓考申请与待安排补考};
-  \node[lab, anchor=south] at (17.087,13.320) {缓考待审或撤回审批单};
+  \node[lab, anchor=south] at (17.087,13.320) {缓考申请（待审或撤回）};
   \node[lab, anchor=east] at (3.750,13.590) {原考试安排与考场};
   \node[lab, anchor=south] at (15.940,12.320) {本人原考试与考场};
   \node[lab, anchor=east] at (21.050,11.943) {既有申请};
-  \node[lab, anchor=south] at (7.600,13.680) {当前审批环节及流水};
-  \node[lab, anchor=north] at (11.712,11.080) {缓考审批决定与记录};
-  \node[lab, anchor=south] at (6.181,13.320) {缓考关联与考试状态};
+  \node[lab, anchor=south] at (7.600,13.680) {缓考当前环节与审批记录};
+  \node[lab, anchor=north] at (12.080,11.080) {缓考审批状态与考试审批记录};
+  \node[lab, anchor=south] at (6.304,13.320) {缓考关联与原场次调整};
   \node[lab, anchor=west] at (23.020,11.997) {缓考申请};
-  \node[lab, anchor=east] at (5.074,8.603) {释放原场次时间片占用};
-  \node[lab, anchor=south] at (11.793,7.920) {缓考审批日志};
+  \node[lab, anchor=east] at (6.611,8.603) {缓考审批日志};
   \node[lab, anchor=west] at (18.514,7.403) {缓考申请及撤回日志};
   \node[lab, anchor=south] at (21.667,5.520) {有效修读与本人关联};
   \node[lab, anchor=east] at (0.380,10.931) {初审意见或待办筛选};
   \node[lab, anchor=south] at (4.150,10.950) {待办与意见};
-  \node[lab, anchor=south] at (6.350,7.120) {终审决定或待办筛选};
+  \node[lab, anchor=west] at (2.820,8.697) {终审决定或待办筛选};
   \node[lab, anchor=west] at (10.126,6.461) {终审结果与待安排名单};
   \node[lab, anchor=south] at (24.644,10.770) {缓考申请及原因};
   \node[lab, anchor=north] at (24.090,9.310) {申请受理或既有状态};

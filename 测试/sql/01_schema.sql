@@ -1,16 +1,22 @@
 -- 高校教务管理系统 建库脚本
 -- 由 build/gen_ddl.py 从物理模型（教务系统物理模型.pdm）与补充定义生成，请勿手工修改
--- 共 66 张表、540 个模型列，另加 created_at 与 updated_at
+-- 共 70 张表、603 个模型列，另加 created_at 与 updated_at
 -- 目标 MySQL 8.0，utf8mb4 / utf8mb4_0900_ai_ci，全部 InnoDB
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `timeslot_occupancy`;
+DROP TABLE IF EXISTS `thesis_approval_step`;
+DROP TABLE IF EXISTS `resource_approval_step`;
+DROP TABLE IF EXISTS `status_approval_step`;
+DROP TABLE IF EXISTS `exam_approval_step`;
+DROP TABLE IF EXISTS `grade_approval_step`;
+DROP TABLE IF EXISTS `course_approval_step`;
 DROP TABLE IF EXISTS `class_major`;
 DROP TABLE IF EXISTS `room_booking`;
 DROP TABLE IF EXISTS `class_session`;
-DROP TABLE IF EXISTS `review_sheet`;
 DROP TABLE IF EXISTS `exam_assignment`;
 DROP TABLE IF EXISTS `thesis_change`;
 DROP TABLE IF EXISTS `thesis_material`;
@@ -18,7 +24,7 @@ DROP TABLE IF EXISTS `thesis_stage_req`;
 DROP TABLE IF EXISTS `thesis_project`;
 DROP TABLE IF EXISTS `thesis_topic_apply`;
 DROP TABLE IF EXISTS `thesis_topic`;
-DROP TABLE IF EXISTS `review_answer`;
+DROP TABLE IF EXISTS `review_result`;
 DROP TABLE IF EXISTS `review_item`;
 DROP TABLE IF EXISTS `review_batch`;
 DROP TABLE IF EXISTS `teaching_qualification`;
@@ -62,9 +68,8 @@ DROP TABLE IF EXISTS `program`;
 DROP TABLE IF EXISTS `course`;
 DROP TABLE IF EXISTS `attachment`;
 DROP TABLE IF EXISTS `audit_log`;
-DROP TABLE IF EXISTS `approval_step`;
-DROP TABLE IF EXISTS `approval`;
-DROP TABLE IF EXISTS `timeslot_occupancy`;
+DROP TABLE IF EXISTS `grade_review`;
+DROP TABLE IF EXISTS `exemption_apply`;
 DROP TABLE IF EXISTS `timeslot`;
 DROP TABLE IF EXISTS `term`;
 DROP TABLE IF EXISTS `admin`;
@@ -74,7 +79,7 @@ DROP TABLE IF EXISTS `class`;
 DROP TABLE IF EXISTS `major`;
 DROP TABLE IF EXISTS `college`;
 
--- 建表：按九个域分块，共 66 张
+-- 建表：按九个域分块，共 70 张
 
 -- ============================================================================
 -- ① 组织与人员（8 张）
@@ -207,7 +212,7 @@ CREATE TABLE `teaching_qualification` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='授课资格';
 
 -- ============================================================================
--- ② 课程与选课（18 张）
+-- ② 课程与选课（19 张）
 -- ============================================================================
 
 CREATE TABLE `term` (
@@ -488,10 +493,14 @@ CREATE TABLE `schedule_change` (
   `through_week` tinyint COMMENT '原结束周',
   `target_teacher_no` char(20) COMMENT '目标任课工号',
   `effect_time` datetime(3) COMMENT '生效时间',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_SCHEDULE_CHANGE` PRIMARY KEY (`change_no`)
   , CONSTRAINT `SCHEDULE_CHANGE_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_SCHEDULE_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_SCHEDULE_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_SCHEDULE_CHANGE_CHANGE_TYPE` CHECK (`change_type` IN ('1', '2'))
   , CONSTRAINT `CK_SCHEDULE_CHANGE_TARGET_WEEK_PARITY` CHECK (`target_week_parity` IN ('0', '1', '2'))
   , CONSTRAINT `CK_SCHEDULE_CHANGE_TARGET_WEEKDAY` CHECK (`target_weekday` BETWEEN 1 AND 7)
@@ -501,22 +510,42 @@ CREATE TABLE `schedule_change` (
   , CONSTRAINT `CK_SCHEDULE_CHANGE_TARGET_END_WEEK` CHECK (`target_end_week` BETWEEN 1 AND 26 AND `target_end_week` >= `target_start_week`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='调课单';
 
+CREATE TABLE `exemption_apply` (
+  `exempt_no` char(30) NOT NULL COMMENT '免听申请号',
+  `enroll_no` int NOT NULL COMMENT '选课记录号',
+  `reason` text COMMENT '申请事由',
+  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
+  `confirm_no` char(20) COMMENT '教师确认人工号',
+  `confirm_result` char(1) COMMENT '教师确认结果',
+  `confirm_time` datetime(3) COMMENT '教师确认时间',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_EXEMPTION_APPLY` PRIMARY KEY (`exempt_no`)
+  , CONSTRAINT `EXEMPTION_APPLY_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_EXEMPTION_APPLY_CONFIRM_RESULT` CHECK (`confirm_result` IN ('1', '2'))
+  , CONSTRAINT `CK_EXEMPTION_APPLY_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_EXEMPTION_APPLY_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='免听申请';
+
 CREATE TABLE `attachment` (
   `attachment_no` int NOT NULL AUTO_INCREMENT,
   `doc_type` char(2) NOT NULL,
   `material_type` char(1) NOT NULL,
-  `file_name` varchar(200) NOT NULL,
   `storage_uri` varchar(200) NOT NULL,
+  `approval_no` char(30) NOT NULL,
   `uploader_no` char(20),
   `upload_time` datetime(3) NOT NULL,
-  `approval_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_ATTACHMENT` PRIMARY KEY (`attachment_no`)
+  , CONSTRAINT `CK_ATTACHMENT_DOC_TYPE` CHECK (`doc_type` IN ('1', '2', '3', '4', '5', '6', '7', '8', '9', '10'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='附件';
 
 -- ============================================================================
--- ③ 成绩（9 张）
+-- ③ 成绩（10 张）
 -- ============================================================================
 
 CREATE TABLE `gpa_rule` (
@@ -617,15 +646,20 @@ CREATE TABLE `grade_change` (
   `new_score` decimal(5,1) COMMENT '新成绩',
   `reason` text COMMENT '变更原因',
   `evidence_ref` varchar(200) COMMENT '凭据引用',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人工号',
   `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
   `effect_time` datetime(3) COMMENT '生效时间',
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `prev_change_no` char(30) COMMENT '重提前序单号',
   `grade_check_no` char(30) COMMENT '查卷申请号',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_GRADE_CHANGE` PRIMARY KEY (`grade_change_no`)
   , CONSTRAINT `GRADE_CHANGE_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_GRADE_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_GRADE_CHANGE_OLD_SCORE` CHECK (`old_score` BETWEEN 0 AND 100)
   , CONSTRAINT `CK_GRADE_CHANGE_NEW_SCORE` CHECK (`new_score` BETWEEN 0 AND 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='改分申请';
@@ -639,12 +673,34 @@ CREATE TABLE `grade_check` (
   `check_conclusion` varchar(200) COMMENT '查卷结论',
   `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_GRADE_CHECK` PRIMARY KEY (`grade_check_no`)
   , CONSTRAINT `GRADE_CHECK_UK1` UNIQUE (`approval_no`)
   , CONSTRAINT `CK_GRADE_CHECK_TARGET_TYPE` CHECK (`target_type` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_CHECK_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_CHECK_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='查卷申请';
+
+CREATE TABLE `grade_review` (
+  `review_no` char(30) NOT NULL COMMENT '成绩审核申请号',
+  `open_no` char(10) NOT NULL COMMENT '开课编号',
+  `enroll_no` int COMMENT '选课记录号',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人工号',
+  `reason` text COMMENT '申请事由',
+  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_GRADE_REVIEW` PRIMARY KEY (`review_no`)
+  , CONSTRAINT `GRADE_REVIEW_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_GRADE_REVIEW_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_REVIEW_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='成绩审核申请';
 
 CREATE TABLE `paper_analysis` (
   `open_no` char(10) NOT NULL,
@@ -719,15 +775,19 @@ CREATE TABLE `exam_deferral` (
   `deferral_no` char(30) NOT NULL,
   `reason` text NOT NULL,
   `material_ref` varchar(200) NOT NULL,
+  `approval_no` char(30) NOT NULL,
+  `current_step` char(1) NOT NULL DEFAULT '1',
+  `approval_status` char(1) NOT NULL DEFAULT '1',
   `apply_date` date NOT NULL,
   `enroll_no` int NOT NULL,
   `exam_no` char(30) NOT NULL,
-  `approval_no` char(30) NOT NULL,
   `prev_deferral_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_EXAM_DEFERRAL` PRIMARY KEY (`deferral_no`)
   , CONSTRAINT `EXAM_DEFERRAL_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_EXAM_DEFERRAL_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_EXAM_DEFERRAL_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='缓考申请';
 
 CREATE TABLE `exam_assignment` (
@@ -792,6 +852,8 @@ CREATE TABLE `status_change` (
   `change_no` char(30) NOT NULL COMMENT '异动单号',
   `student_no` char(20) NOT NULL COMMENT '学号',
   `type_code` char(20) NOT NULL COMMENT '异动类别',
+  `applicant_type` char(1) NOT NULL DEFAULT '2' COMMENT '申请人类型',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人编号',
   `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
   `effect_term` varchar(12) COMMENT '生效学期',
   `old_snapshot` text NOT NULL COMMENT '原值快照',
@@ -801,10 +863,16 @@ CREATE TABLE `status_change` (
   `effect_time` datetime(3) COMMENT '生效时间',
   `effect_operator` char(20) COMMENT '生效人工号',
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_STATUS_CHANGE` PRIMARY KEY (`change_no`)
+  , CONSTRAINT `STATUS_CHANGE_UK1` UNIQUE (`approval_no`)
   , CONSTRAINT `CK_STATUS_CHANGE_EFFECT_STATUS` CHECK (`effect_status` IN ('1', '2', '3'))
+  , CONSTRAINT `CK_STATUS_CHANGE_APPLICANT_TYPE` CHECK (`applicant_type` IN ('1', '2'))
+  , CONSTRAINT `CK_STATUS_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_STATUS_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='学籍异动';
 
 CREATE TABLE `family` (
@@ -837,7 +905,7 @@ CREATE TABLE `grad_audit` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕业资格审核';
 
 -- ============================================================================
--- ⑥ 教室与时间资源（6 张）
+-- ⑥ 教室与时间资源（5 张）
 -- ============================================================================
 
 CREATE TABLE `building` (
@@ -890,39 +958,14 @@ CREATE TABLE `timeslot` (
   , CONSTRAINT `PK_TIMESLOT` PRIMARY KEY (`term_code`, `period_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='节次基准';
 
-CREATE TABLE `timeslot_occupancy` (
-  `resource_type` char(1) NOT NULL COMMENT '资源类型',
-  `resource_id` varchar(60) NOT NULL COMMENT '资源标识',
-  `term_code` varchar(12) NOT NULL COMMENT '学年学期码',
-  `weekday` tinyint NOT NULL COMMENT '星期',
-  `start_period` tinyint NOT NULL COMMENT '起始节',
-  `start_week` tinyint NOT NULL COMMENT '起始周',
-  `end_week` tinyint NOT NULL COMMENT '结束周',
-  `week_parity` char(1) NOT NULL DEFAULT '0' COMMENT '单双周',
-  `end_period` tinyint NOT NULL COMMENT '结束节',
-  `source_type` char(1) NOT NULL COMMENT '来源类型',
-  `source_doc_no` varchar(30) COMMENT '来源单据号',
-  `status` char(1) NOT NULL DEFAULT '1' COMMENT '状态',
-  `session_no` int COMMENT '上课安排号',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_TIMESLOT_OCCUPANCY` PRIMARY KEY (`resource_type`, `resource_id`, `term_code`, `weekday`, `start_period`, `start_week`, `end_week`, `week_parity`)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_RESOURCE_TYPE` CHECK (`resource_type` IN ('1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_WEEK_PARITY` CHECK (`week_parity` IN ('0', '1', '2'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_SOURCE_TYPE` CHECK (`source_type` IN ('1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_STATUS` CHECK (`status` IN ('1', '0'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_WEEKDAY` CHECK (`weekday` BETWEEN 1 AND 7)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_START_PERIOD` CHECK (`start_period` BETWEEN 1 AND 14)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_END_PERIOD` CHECK (`end_period` BETWEEN 1 AND 14 AND `end_period` >= `start_period`)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_START_WEEK` CHECK (`start_week` BETWEEN 1 AND 26)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_END_WEEK` CHECK (`end_week` BETWEEN 1 AND 26 AND `end_week` >= `start_week`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='时间片占用';
-
 CREATE TABLE `room_booking` (
-  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `approval_no` char(30) NOT NULL COMMENT '借用单号',
   `term_code` varchar(12) NOT NULL COMMENT '学年学期码',
   `building_code` char(8) NOT NULL COMMENT '教学楼号',
   `room_no` char(10) NOT NULL COMMENT '教室号',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人工号',
+  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
+  `reason` text COMMENT '申请事由',
   `people_count` int NOT NULL COMMENT '使用人数',
   `weekday` tinyint NOT NULL COMMENT '星期',
   `start_period` tinyint NOT NULL COMMENT '起始节',
@@ -930,10 +973,14 @@ CREATE TABLE `room_booking` (
   `start_week` tinyint NOT NULL COMMENT '起始周',
   `end_week` tinyint NOT NULL COMMENT '结束周',
   `week_parity` char(1) NOT NULL COMMENT '周型',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_ROOM_BOOKING` PRIMARY KEY (`approval_no`)
   , CONSTRAINT `CK_ROOM_BOOKING_WEEK_PARITY` CHECK (`week_parity` IN ('0', '1', '2'))
+  , CONSTRAINT `CK_ROOM_BOOKING_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_ROOM_BOOKING_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_ROOM_BOOKING_PEOPLE_COUNT` CHECK (`people_count` > 0)
   , CONSTRAINT `CK_ROOM_BOOKING_WEEKDAY` CHECK (`weekday` BETWEEN 1 AND 7)
   , CONSTRAINT `CK_ROOM_BOOKING_END_PERIOD` CHECK (`start_period` BETWEEN 1 AND 14 AND `end_period` BETWEEN `start_period` AND 14)
@@ -953,6 +1000,10 @@ CREATE TABLE `thesis_topic` (
   `tutor_outside` varchar(60) NOT NULL,
   `capacity` int NOT NULL,
   `pub_status` char(1) NOT NULL DEFAULT '1',
+  `apply_time` datetime(3),
+  `approval_no` char(30),
+  `current_step` char(1),
+  `approval_status` char(1),
   `source` char(1),
   `type` char(1),
   `research_dir` varchar(60),
@@ -960,10 +1011,12 @@ CREATE TABLE `thesis_topic` (
   `scope` text,
   `tutor_no` char(20) NOT NULL,
   `tutor_no2` char(20),
-  `approval_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_THESIS_TOPIC` PRIMARY KEY (`topic_no`)
+  , CONSTRAINT `THESIS_TOPIC_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_THESIS_TOPIC_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_TOPIC_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_THESIS_TOPIC_PUB_STATUS` CHECK (`pub_status` IN ('1', '2', '3'))
   , CONSTRAINT `CK_THESIS_TOPIC_CAPACITY` CHECK (`capacity` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设课题';
@@ -1026,38 +1079,46 @@ CREATE TABLE `thesis_stage_req` (
 CREATE TABLE `thesis_material` (
   `task_no` char(30) NOT NULL,
   `req_no` int NOT NULL,
+  `storage_uri` varchar(200) NOT NULL,
   `submit_time` datetime(3) NOT NULL,
   `audit_result` char(1) NOT NULL,
   `audit_opinion` text NOT NULL,
   `auditor_no` char(20) NOT NULL,
-  `file_name` varchar(200),
-  `storage_uri` varchar(200),
-  `checksum` char(64),
-  `audit_time` datetime(3),
   `approval_no` char(30),
+  `current_step` char(1),
+  `approval_status` char(1),
+  `audit_time` datetime(3),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_THESIS_MATERIAL` PRIMARY KEY (`task_no`, `req_no`)
+  , CONSTRAINT `THESIS_MATERIAL_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_THESIS_MATERIAL_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_MATERIAL_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_THESIS_MATERIAL_AUDIT_RESULT` CHECK (`audit_result` IN ('1', '2', '3'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设阶段提交';
 
 CREATE TABLE `thesis_change` (
   `change_no` char(30) NOT NULL,
   `type` char(1) NOT NULL,
+  `apply_time` datetime(3) NOT NULL,
   `effect_time` datetime(3) NOT NULL,
+  `approval_no` char(30) NOT NULL,
+  `current_step` char(1) NOT NULL DEFAULT '1',
+  `approval_status` char(1) NOT NULL DEFAULT '1',
   `old_value` text,
   `new_value` text,
   `reason` text,
   `project_no` char(30) NOT NULL,
-  `approval_no` char(30) NOT NULL,
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_THESIS_CHANGE` PRIMARY KEY (`change_no`)
   , CONSTRAINT `THESIS_CHANGE_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_THESIS_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设变更申请';
 
 -- ============================================================================
--- ⑧ 评教（4 张）
+-- ⑧ 评教（3 张）
 -- ============================================================================
 
 CREATE TABLE `review_batch` (
@@ -1094,59 +1155,103 @@ CREATE TABLE `review_item` (
   , CONSTRAINT `CK_REVIEW_ITEM_REQUIRED_FLAG` CHECK (`required_flag` IN ('1', '0'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='问卷指标';
 
-CREATE TABLE `review_sheet` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
+CREATE TABLE `review_result` (
+  `enroll_no` int NOT NULL COMMENT '选课记录号',
+  `teacher_no` char(20) NOT NULL COMMENT '被评教师工号',
   `batch_no` char(30) NOT NULL COMMENT '批次号',
-  `open_no` char(10) NOT NULL COMMENT '开课编号',
-  `teacher_no` char(20) NOT NULL COMMENT '被评教师',
   `submit_time` datetime(3) NOT NULL COMMENT '提交时间',
+  `answers` json NOT NULL COMMENT '问卷答案',
+  `total_score` decimal(5,1) COMMENT '总评分',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_SHEET` PRIMARY KEY (`answer_no`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='匿名答卷';
-
-CREATE TABLE `review_answer` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
-  `item_code` char(20) NOT NULL COMMENT '指标代码',
-  `num_score` decimal(5,1) COMMENT '数值得分',
-  `opt_answer` char(1) COMMENT '选项答案',
-  `text_answer` text COMMENT '文本答案',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_ANSWER` PRIMARY KEY (`answer_no`, `item_code`)
-  , CONSTRAINT `CK_REVIEW_ANSWER_NUM_SCORE` CHECK (`num_score` BETWEEN 0 AND 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教答案';
+  , CONSTRAINT `PK_REVIEW_RESULT` PRIMARY KEY (`enroll_no`, `teacher_no`)
+  , CONSTRAINT `CK_REVIEW_RESULT_TOTAL_SCORE` CHECK (`total_score` BETWEEN 0 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教结果';
 
 -- ============================================================================
--- ⑨ 审批与审计（3 张）
+-- ⑨ 审批与审计（7 张）
 -- ============================================================================
 
-CREATE TABLE `approval` (
-  `approval_no` char(30) NOT NULL COMMENT '单据号',
-  `biz_type` char(2) NOT NULL COMMENT '业务类型',
-  `current_step` char(1) NOT NULL COMMENT '当前环节',
-  `status` char(1) NOT NULL COMMENT '状态',
-  `applicant_type` char(1) NOT NULL COMMENT '申请人类型',
-  `applicant_no` char(20) NOT NULL COMMENT '申请人编号',
-  `open_no` char(10) COMMENT '教学班编号',
-  `enroll_no` int COMMENT '选课记录号',
-  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
-  `reason` text COMMENT '申请事由',
-  `confirm_no` char(20) COMMENT '教师确认人工号',
-  `confirm_result` char(1) COMMENT '教师确认结果',
-  `confirm_time` datetime(3) COMMENT '教师确认时间',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_APPROVAL` PRIMARY KEY (`approval_no`)
-  , CONSTRAINT `CK_APPROVAL_BIZ_TYPE` CHECK (`biz_type` IN ('1', '2', '3', '4', '5', '6', '7', '8', '9', '10'))
-  , CONSTRAINT `CK_APPROVAL_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
-  , CONSTRAINT `CK_APPROVAL_STATUS` CHECK (`status` IN ('0', '1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_APPROVAL_CONFIRM_RESULT` CHECK (`confirm_result` IN ('1', '2'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='审批单';
-
-CREATE TABLE `approval_step` (
+CREATE TABLE `course_approval_step` (
   `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
-  `approval_no` char(30) NOT NULL COMMENT '单据号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `change_no` char(30) COMMENT '调课单号',
+  `exempt_no` char(30) COMMENT '免听申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_COURSE_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `COURSE_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_COURSE_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_COURSE_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+  , CONSTRAINT `CK_COURSE_APPROVAL_STEP_PARENT` CHECK ((`change_no` IS NOT NULL) + (`exempt_no` IS NOT NULL) = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='课程审批记录';
+
+CREATE TABLE `grade_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `grade_change_no` char(30) COMMENT '改分申请号',
+  `grade_check_no` char(30) COMMENT '查卷申请号',
+  `review_no` char(30) COMMENT '成绩审核申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_GRADE_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `GRADE_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_GRADE_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+  , CONSTRAINT `CK_GRADE_APPROVAL_STEP_PARENT` CHECK ((`grade_change_no` IS NOT NULL) + (`grade_check_no` IS NOT NULL) + (`review_no` IS NOT NULL) = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='成绩审批记录';
+
+CREATE TABLE `exam_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `deferral_no` char(30) NOT NULL COMMENT '缓考申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_EXAM_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `EXAM_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_EXAM_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_EXAM_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='考试审批记录';
+
+CREATE TABLE `status_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `change_no` char(30) NOT NULL COMMENT '异动单号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_STATUS_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `STATUS_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_STATUS_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_STATUS_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='学籍审批记录';
+
+CREATE TABLE `resource_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
   `step_ord` tinyint NOT NULL COMMENT '环节序号',
   `step_name` varchar(20) NOT NULL COMMENT '环节名',
   `admin_no` char(20) NOT NULL COMMENT '审批人工号',
@@ -1155,11 +1260,33 @@ CREATE TABLE `approval_step` (
   `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_APPROVAL_STEP` PRIMARY KEY (`step_id`)
-  , CONSTRAINT `APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
-  , CONSTRAINT `CK_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
-  , CONSTRAINT `CK_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='审批记录';
+  , CONSTRAINT `PK_RESOURCE_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `RESOURCE_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_RESOURCE_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_RESOURCE_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='教室审批记录';
+
+CREATE TABLE `thesis_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `topic_no` char(30) COMMENT '课题编号',
+  `material_task_no` char(30) COMMENT '提交任务号',
+  `material_req_no` int COMMENT '提交阶段号',
+  `change_no` char(30) COMMENT '变更申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_THESIS_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `THESIS_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_THESIS_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+  , CONSTRAINT `CK_THESIS_APPROVAL_STEP_PARENT` CHECK (((`material_task_no` IS NULL AND `material_req_no` IS NULL) OR (`material_task_no` IS NOT NULL AND `material_req_no` IS NOT NULL)) AND ((`topic_no` IS NOT NULL) + (`change_no` IS NOT NULL) + (`material_task_no` IS NOT NULL) = 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设审批记录';
 
 CREATE TABLE `audit_log` (
   `log_no` char(30) NOT NULL,
@@ -1175,7 +1302,7 @@ CREATE TABLE `audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志';
 
 -- ============================================================================
--- 外键约束（117 条引用）
+-- 外键约束（120 条引用）
 -- ============================================================================
 
 ALTER TABLE `major` ADD CONSTRAINT `FK_MAJOR_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1185,13 +1312,9 @@ ALTER TABLE `teacher` ADD CONSTRAINT `FK_TEACHER_COLLEGE` FOREIGN KEY (`college_
 ALTER TABLE `teacher` ADD CONSTRAINT `FK_TEACHER_COLLEGE_2` FOREIGN KEY (`teaching_college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `admin` ADD CONSTRAINT `FK_ADMIN_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `timeslot` ADD CONSTRAINT `FK_TIMESLOT_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `timeslot_occupancy` ADD CONSTRAINT `FK_TIMESLOT_OCCUPANCY_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `timeslot_occupancy` ADD CONSTRAINT `FK_TIMESLOT_OCCUPANCY_CLASS_SESSION` FOREIGN KEY (`session_no`) REFERENCES `class_session` (`session_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval` ADD CONSTRAINT `FK_APPROVAL_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval` ADD CONSTRAINT `FK_APPROVAL_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval_step` ADD CONSTRAINT `FK_APPROVAL_STEP_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval_step` ADD CONSTRAINT `FK_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `attachment` ADD CONSTRAINT `FK_ATTACHMENT_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `exemption_apply` ADD CONSTRAINT `FK_EXEMPTION_APPLY_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_review` ADD CONSTRAINT `FK_GRADE_REVIEW_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_review` ADD CONSTRAINT `FK_GRADE_REVIEW_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `course` ADD CONSTRAINT `FK_COURSE_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `program_major` ADD CONSTRAINT `FK_PROGRAM_MAJOR_PROGRAM` FOREIGN KEY (`program_no`) REFERENCES `program` (`program_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `program_major` ADD CONSTRAINT `FK_PROGRAM_MAJOR_MAJOR` FOREIGN KEY (`major_code`) REFERENCES `major` (`major_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1216,7 +1339,6 @@ ALTER TABLE `enrollment` ADD CONSTRAINT `FK_ENROLLMENT_STUDENT` FOREIGN KEY (`st
 ALTER TABLE `enrollment` ADD CONSTRAINT `FK_ENROLLMENT_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `enrollment` ADD CONSTRAINT `FK_ENROLLMENT_ENROLLMENT_WINDOW` FOREIGN KEY (`window_no`) REFERENCES `enrollment_window` (`window_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_ROOM` FOREIGN KEY (`target_building_code`, `target_room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_CLASS_SESSION` FOREIGN KEY (`session_no`) REFERENCES `class_session` (`session_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_TEACHER` FOREIGN KEY (`target_teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1229,12 +1351,10 @@ ALTER TABLE `grading_scheme` ADD CONSTRAINT `FK_GRADING_SCHEME_GPA_RULE` FOREIGN
 ALTER TABLE `grading_item` ADD CONSTRAINT `FK_GRADING_ITEM_GRADING_SCHEME` FOREIGN KEY (`open_no`) REFERENCES `grading_scheme` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADE_RECORD` FOREIGN KEY (`grade_record_no`) REFERENCES `grade_record` (`grade_record_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADING_ITEM` FOREIGN KEY (`item_no`) REFERENCES `grading_item` (`item_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADE_CHANGE` FOREIGN KEY (`prev_change_no`) REFERENCES `grade_change` (`grade_change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADE_CHECK` FOREIGN KEY (`grade_check_no`) REFERENCES `grade_check` (`grade_check_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_check` ADD CONSTRAINT `FK_GRADE_CHECK_GRADE_RECORD` FOREIGN KEY (`grade_record_no`) REFERENCES `grade_record` (`grade_record_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_check` ADD CONSTRAINT `FK_GRADE_CHECK_GRADING_ITEM` FOREIGN KEY (`item_no`) REFERENCES `grading_item` (`item_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `grade_check` ADD CONSTRAINT `FK_GRADE_CHECK_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `paper_analysis` ADD CONSTRAINT `FK_PAPER_ANALYSIS_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `paper_analysis` ADD CONSTRAINT `FK_PAPER_ANALYSIS_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `gpa_rule_band` ADD CONSTRAINT `FK_GPA_RULE_BAND_GPA_RULE` FOREIGN KEY (`gpa_rule_no`, `gpa_ver_no`) REFERENCES `gpa_rule` (`gpa_rule_no`, `gpa_ver_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1248,7 +1368,6 @@ ALTER TABLE `exam_invigilator` ADD CONSTRAINT `FK_EXAM_INVIGILATOR_EXAM_ROOM` FO
 ALTER TABLE `exam_invigilator` ADD CONSTRAINT `FK_EXAM_INVIGILATOR_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_EXAM_SCHEDULE` FOREIGN KEY (`exam_no`) REFERENCES `exam_schedule` (`exam_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_EXAM_DEFERRAL` FOREIGN KEY (`prev_deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1256,7 +1375,6 @@ ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_MAJOR` FOREIGN KE
 ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_CLASS` FOREIGN KEY (`class_no`) REFERENCES `class` (`class_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `status_change` ADD CONSTRAINT `FK_STATUS_CHANGE_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `status_change` ADD CONSTRAINT `FK_STATUS_CHANGE_CHANGE_TYPE` FOREIGN KEY (`type_code`) REFERENCES `change_type` (`type_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `status_change` ADD CONSTRAINT `FK_STATUS_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `change_rule` ADD CONSTRAINT `FK_CHANGE_RULE_CHANGE_TYPE` FOREIGN KEY (`type_code`) REFERENCES `change_type` (`type_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `family` ADD CONSTRAINT `FK_FAMILY_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grad_audit` ADD CONSTRAINT `FK_GRAD_AUDIT_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1267,11 +1385,11 @@ ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_T
 ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_COURSE` FOREIGN KEY (`course_no`) REFERENCES `course` (`course_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_batch` ADD CONSTRAINT `FK_REVIEW_BATCH_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_item` ADD CONSTRAINT `FK_REVIEW_ITEM_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_SHEET` FOREIGN KEY (`answer_no`) REFERENCES `review_sheet` (`answer_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_ITEM` FOREIGN KEY (`item_code`) REFERENCES `review_item` (`item_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER` FOREIGN KEY (`tutor_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER_2` FOREIGN KEY (`tutor_no2`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic_apply` ADD CONSTRAINT `FK_THESIS_TOPIC_APPLY_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic_apply` ADD CONSTRAINT `FK_THESIS_TOPIC_APPLY_THESIS_TOPIC` FOREIGN KEY (`topic_no`) REFERENCES `thesis_topic` (`topic_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_project` ADD CONSTRAINT `FK_THESIS_PROJECT_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1279,21 +1397,33 @@ ALTER TABLE `thesis_project` ADD CONSTRAINT `FK_THESIS_PROJECT_THESIS_TOPIC` FOR
 ALTER TABLE `thesis_project` ADD CONSTRAINT `FK_THESIS_PROJECT_THESIS_TOPIC_APPLY` FOREIGN KEY (`apply_no`) REFERENCES `thesis_topic_apply` (`apply_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_material` ADD CONSTRAINT `FK_THESIS_MATERIAL_THESIS_PROJECT` FOREIGN KEY (`task_no`) REFERENCES `thesis_project` (`project_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_material` ADD CONSTRAINT `FK_THESIS_MATERIAL_THESIS_STAGE_REQ` FOREIGN KEY (`req_no`) REFERENCES `thesis_stage_req` (`req_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `thesis_material` ADD CONSTRAINT `FK_THESIS_MATERIAL_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_change` ADD CONSTRAINT `FK_THESIS_CHANGE_THESIS_PROJECT` FOREIGN KEY (`project_no`) REFERENCES `thesis_project` (`project_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `thesis_change` ADD CONSTRAINT `FK_THESIS_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_ROOM` FOREIGN KEY (`exam_no`, `room_seq_no`) REFERENCES `exam_room` (`exam_no`, `room_seq_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_DEFERRAL` FOREIGN KEY (`deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_TEACHING_ASSIGNMENT` FOREIGN KEY (`open_no`, `teacher_no`) REFERENCES `teaching_assignment` (`open_no`, `teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_ROOM` FOREIGN KEY (`building_code`, `room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `room_booking` ADD CONSTRAINT `FK_ROOM_BOOKING_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `room_booking` ADD CONSTRAINT `FK_ROOM_BOOKING_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `room_booking` ADD CONSTRAINT `FK_ROOM_BOOKING_ROOM` FOREIGN KEY (`building_code`, `room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_major` ADD CONSTRAINT `FK_CLASS_MAJOR_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_major` ADD CONSTRAINT `FK_CLASS_MAJOR_MAJOR` FOREIGN KEY (`major_code`) REFERENCES `major` (`major_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `course_approval_step` ADD CONSTRAINT `FK_COURSE_APPROVAL_STEP_SCHEDULE_CHANGE` FOREIGN KEY (`change_no`) REFERENCES `schedule_change` (`change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `course_approval_step` ADD CONSTRAINT `FK_COURSE_APPROVAL_STEP_EXEMPTION_APPLY` FOREIGN KEY (`exempt_no`) REFERENCES `exemption_apply` (`exempt_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `course_approval_step` ADD CONSTRAINT `FK_COURSE_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_GRADE_CHANGE` FOREIGN KEY (`grade_change_no`) REFERENCES `grade_change` (`grade_change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_GRADE_CHECK` FOREIGN KEY (`grade_check_no`) REFERENCES `grade_check` (`grade_check_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_GRADE_REVIEW` FOREIGN KEY (`review_no`) REFERENCES `grade_review` (`review_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `exam_approval_step` ADD CONSTRAINT `FK_EXAM_APPROVAL_STEP_EXAM_DEFERRAL` FOREIGN KEY (`deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `exam_approval_step` ADD CONSTRAINT `FK_EXAM_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `status_approval_step` ADD CONSTRAINT `FK_STATUS_APPROVAL_STEP_STATUS_CHANGE` FOREIGN KEY (`change_no`) REFERENCES `status_change` (`change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `status_approval_step` ADD CONSTRAINT `FK_STATUS_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `resource_approval_step` ADD CONSTRAINT `FK_RESOURCE_APPROVAL_STEP_ROOM_BOOKING` FOREIGN KEY (`approval_no`) REFERENCES `room_booking` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `resource_approval_step` ADD CONSTRAINT `FK_RESOURCE_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_THESIS_TOPIC` FOREIGN KEY (`topic_no`) REFERENCES `thesis_topic` (`topic_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_THESIS_MATERIAL` FOREIGN KEY (`material_task_no`, `material_req_no`) REFERENCES `thesis_material` (`task_no`, `req_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_THESIS_CHANGE` FOREIGN KEY (`change_no`) REFERENCES `thesis_change` (`change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 SET FOREIGN_KEY_CHECKS = 1;

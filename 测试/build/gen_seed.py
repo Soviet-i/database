@@ -5,6 +5,7 @@
 覆盖成绩统计、不及格、选修学分、选课容量、时间冲突、评教排名等测试情形。
 """
 import hashlib
+import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -298,7 +299,7 @@ SPEC = [
 ]
 
 course_info = {row[0]: row for row in COURSES}
-plans, tclasses, assigns, cgroups, occ = [], [], [], [], []
+plans, tclasses, assigns, cgroups = [], [], [], []
 for (ono, pno, course, term, teacher, room, wd, p1, p2, w1, w2, cap, status, classes, assess) in SPEC:
     info = course_info[course]
     plans.append((pno, "2", 0, info[2], info[3], info[6], info[7], 1, 1,
@@ -308,12 +309,6 @@ for (ono, pno, course, term, teacher, room, wd, p1, p2, w1, w2, cap, status, cla
     assigns.append((ono, teacher, "1", info[3]))
     for c in classes:
         cgroups.append((ono, c, 1 if c == classes[0] else 0))
-    if room:
-        rid = f"{room[0]}-{room[1]}"
-        for rt, res in (("1", rid), ("2", teacher)):
-            occ.append((rt, res, term, wd, p1, p2, w1, w2, "0", "1", ono, "1"))
-        for c in classes:
-            occ.append(("3", c, term, wd, p1, p2, w1, w2, "0", "1", ono, "1"))
 
 ins(biz, "plan", ["plan_no", "status", "mismatch_flag", "credits", "total_hours",
                   "lecture_hours", "practice_hours", "planned_class_count", "confirm_flag",
@@ -329,9 +324,6 @@ sessions = [(row[1], row[0], row[4], *row[5], *row[6:11], "0", "1")
 ins(biz, "class_session", ["session_no", "open_no", "teacher_no", "building_code", "room_no",
                            "weekday", "start_period", "end_period", "start_week", "end_week",
                            "week_parity", "status"], sessions)
-ins(biz, "timeslot_occupancy", ["resource_type", "resource_id", "term_code", "weekday",
-                                "start_period", "end_period", "start_week", "end_week",
-                                "week_parity", "source_type", "source_doc_no", "status"], occ)
 
 GRADES = {
     "OP2510001": {"S2023001": 95.0, "S2023002": 88.0, "S2023003": 76.0, "S2023004": 92.0,
@@ -380,6 +372,7 @@ for ono, items in GRADING.items():
 
 enrolls, grade_rows, gis_rows = [], [], []
 enroll_no, gr_seq = 1, 1
+ENROLL_OF = {}
 
 
 def add_enrollment(student, ono, term, review):
@@ -388,6 +381,7 @@ def add_enrollment(student, ono, term, review):
     enrolls.append((enroll_no, student, ono, window, COURSE_OF[ono], term,
                     TERM_META[term][0], "1", "1", 0, review,
                     TERM_META[term][2] if review == "2" else None))
+    ENROLL_OF[(ono, student)] = enroll_no
     enroll_no += 1
     return enroll_no - 1
 
@@ -429,28 +423,11 @@ biz.append("UPDATE grade_item_score gis JOIN grade_record gr ON gr.grade_record_
            "SET gis.score = NULL WHERE e.open_no = 'OP2520004' AND e.student_no = 'S2023008';")
 biz.append("")
 
-biz.append("-- 学生时间片占用按实际教室课次复制占用（与 sp_enroll 口径一致）")
-biz.append("INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, "
-           "start_period, end_period, start_week, end_week, week_parity, source_type, "
-           "source_doc_no, status) "
-           "SELECT DISTINCT '5', e.student_no, o.term_code, o.weekday, o.start_period, o.end_period, "
-           "o.start_week, o.end_week, o.week_parity, '1', e.open_no, '1' "
-           "FROM enrollment e JOIN timeslot_occupancy o "
-           "  ON o.source_doc_no = e.open_no AND o.resource_type = '1' AND o.status = '1' "
-           "WHERE e.status = '1' AND NOT EXISTS (SELECT 1 FROM timeslot_occupancy x "
-           "  WHERE x.resource_type = '5' AND x.resource_id = e.student_no "
-           "    AND x.term_code = o.term_code AND x.weekday = o.weekday "
-           "    AND x.start_period = o.start_period);")
-biz.append("")
 biz.append("-- 已选人数与实际修读记录对齐")
 biz.append("UPDATE teaching_class tc SET selected_count = (SELECT COUNT(*) FROM enrollment e "
            "WHERE e.open_no = tc.open_no AND e.status = '1');")
 biz.append("")
 
-biz.append("""
-UPDATE timeslot_occupancy o JOIN class_session s ON s.open_no=o.source_doc_no
-SET o.session_no=s.session_no WHERE o.source_type='1';
-""")
 # ---------------------------------------------------------------- ④ 考试
 ins(biz, "exam_schedule", ["exam_no", "name", "type", "term_code", "exam_stage",
                            "exam_date", "start_period", "end_period", "status", "revision", "prev_exam_no",
@@ -470,89 +447,71 @@ ins(biz, "exam_invigilator", ["exam_no", "room_seq_no", "teacher_no", "invigilat
      ("EX20260102", "1", "T003", "1"), ("EX20260102", "1", "T007", "2"),
      ("EX20260103", "1", "T004", "1")])
 
-# ---------------------------------------------------------------- ⑨ 审批与审计
-ins(biz, "approval", ["approval_no", "biz_type", "current_step", "status", "applicant_type",
-                      "applicant_no", "open_no", "enroll_no", "apply_time", "reason",
-                      "confirm_no", "confirm_result", "confirm_time"],
-    [("AP202601000001", "8", "2", "3", "1", "T001", None, None,
-      "2026-12-01 09:00:00.000", "借用 A103 举办学术讲座", None, None, None),
-     ("AP202601000002", "4", "2", "3", "2", "S2023002", None, None,
-      "2026-01-02 09:00:00.000", "因病申请缓考", None, None, None),
-     ("AP202601000003", "5", "1", "1", "1", "T002", None, 6,
-      "2026-12-05 09:00:00.000", "登分笔误，申请更正总评", None, None, None),
-     ("AP202601000004", "1", "1", "1", "1", "T004", "OP2520001", None,
-      "2026-02-25 09:00:00.000", "实验室设备调试，申请调课", None, None, None),
-     ("AP202601000005", "7", "1", "1", "2", "S2023007", None, None,
-      "2026-11-20 09:00:00.000", "因病休学一年", None, None, None)])
+# ---------------------------------------------------------------- 审批与审计
+ins(biz, "room_booking", ["approval_no", "term_code", "building_code", "room_no", "applicant_no",
+                          "apply_time", "reason", "people_count", "weekday", "start_period",
+                          "end_period", "start_week", "end_week", "week_parity",
+                          "current_step", "approval_status"],
+    [("AP202601000001", "2026-2027-1", "A", "103", "T001", "2026-12-01 09:00:00.000",
+      "借用 A103 举办学术讲座", 60, 5, 7, 8, 1, 16, "0", "2", "3")])
 ins(biz, "schedule_change",
     ["change_no", "open_no", "change_type", "applicant_no", "apply_time", "reason",
      "target_building_code", "target_room_no", "target_weekday", "target_start_period",
-     "target_end_period", "target_start_week", "target_end_week", "target_week_parity", "approval_no", "session_no", "from_week", "through_week", "target_teacher_no"],
+     "target_end_period", "target_start_week", "target_end_week", "target_week_parity",
+     "approval_no", "session_no", "from_week", "through_week", "target_teacher_no",
+     "current_step", "approval_status"],
     [("SC2026010001", "OP2520001", "1", "T004", "2026-02-25 09:00:00.000", "实验室设备调试，申请调课",
-      "A", "103", 4, 3, 4, 1, 16, "0", "AP202601000004", 5, 1, 16, "T004")])
-ins(biz, "approval_step", ["approval_no", "step_ord", "step_name", "admin_no", "result",
-                           "opinion", "approve_time"],
+      "A", "103", 4, 3, 4, 1, 16, "0", "AP202601000004", 5, 1, 16, "T004", "1", "1")])
+ins(biz, "resource_approval_step",
+    ["approval_no", "step_ord", "step_name", "admin_no", "result", "opinion", "approve_time"],
     [("AP202601000001", 1, "院系岗初审", "A001", "1", "同意借用", "2026-12-01 10:00:00.000"),
-     ("AP202601000001", 2, "教务处岗终审", "A002", "1", "同意", "2026-12-02 10:00:00.000"),
-     ("AP202601000002", 1, "院系岗初审", "A001", "1", "情况属实", "2026-01-03 10:00:00.000"),
-     ("AP202601000002", 2, "教务处岗终审", "A002", "1", "同意缓考", "2026-01-04 10:00:00.000")])
-ins(biz, "attachment", ["attachment_no", "doc_type", "material_type", "file_name",
+     ("AP202601000001", 2, "教务处岗终审", "A002", "1", "同意", "2026-12-02 10:00:00.000")])
+ins(biz, "attachment", ["attachment_no", "doc_type", "material_type",
                         "storage_uri", "uploader_no", "upload_time", "approval_no"],
-    [(1, "1", "1", "借用申请.pdf", "oss://attach/1.pdf", "T001", "2026-12-01 09:05:00", "AP202601000001"),
-     (2, "2", "2", "诊断证明.pdf", "oss://attach/2.pdf", "S2023002", "2026-01-02 09:10:00", "AP202601000002")])
+    [(1, "8", "1", "oss://attach/1.pdf", "T001", "2026-12-01 09:05:00", "AP202601000001"),
+     (2, "4", "2", "oss://attach/2.pdf", "S2023002", "2026-01-02 09:10:00", "AP202601000002")])
 
 ins(biz, "grade_change", ["grade_change_no", "grade_record_no", "item_no", "term_code",
-                          "old_score", "new_score", "reason", "evidence_ref", "apply_time",
-                          "effect_time", "approval_no", "prev_change_no", "grade_check_no"],
+                          "old_score", "new_score", "reason", "evidence_ref", "applicant_no",
+                          "apply_time", "effect_time", "approval_no", "prev_change_no",
+                          "grade_check_no", "current_step", "approval_status"],
     [("GC202601000001", "GR000006", None, "2025-2026-1", 58.0, 62.0, "登分笔误，实际为 62 分",
-      None, "2026-12-05 09:00:00.000", None, "AP202601000003", None, None)])
+      None, "T002", "2026-12-05 09:00:00.000", None, "AP202601000003", None, None, "1", "1")])
 
 ins(biz, "exam_deferral", ["deferral_no", "reason", "material_ref", "apply_date", "enroll_no",
-                           "exam_no", "approval_no", "prev_deferral_no"],
+                           "exam_no", "approval_no", "current_step", "approval_status",
+                           "prev_deferral_no"],
     [("DF2026001", "因病无法参加期末考试", "oss://attach/2.pdf", "2026-01-02", 2,
-      "EX20260101", "AP202601000002", None)])
+      "EX20260101", "AP202601000002", "2", "3", None)])
+ins(biz, "exam_approval_step",
+    ["approval_no", "step_ord", "step_name", "admin_no", "result", "opinion", "approve_time",
+     "deferral_no"],
+    [("AP202601000002", 1, "院系岗初审", "A001", "1", "情况属实", "2026-01-03 10:00:00.000",
+      "DF2026001"),
+     ("AP202601000002", 2, "教务处岗终审", "A002", "1", "同意缓考", "2026-01-04 10:00:00.000",
+      "DF2026001")])
 
-# 从已发布安排恢复实际占用，保留分配时人数快照，剔除已获准缓考的学生。
+# 从已发布安排恢复应考分配，保留分配时人数快照。
 biz.append("""
 INSERT INTO exam_assignment (exam_no,enroll_no,room_seq_no,alloc_time)
 SELECT ec.exam_no,e.enroll_no,r.room_seq_no,r.alloc_time FROM exam_class ec
 JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN exam_room r ON r.exam_no=ec.exam_no;
-
-INSERT INTO timeslot_occupancy
-    (resource_type, resource_id, term_code, weekday, start_period, end_period,
-     start_week, end_week, week_parity, source_type, source_doc_no, status)
-WITH resources AS (
-    SELECT exam_no, '1' AS kind, CONCAT(building_code, '-', room_no) AS id FROM exam_room
-    UNION ALL
-    SELECT exam_no, '2', teacher_no FROM exam_invigilator
-    UNION ALL
-    SELECT DISTINCT ec.exam_no, '5', e.student_no
-    FROM exam_class ec JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
-    WHERE NOT EXISTS (
-        SELECT 1 FROM exam_deferral d JOIN approval a ON a.approval_no=d.approval_no
-        WHERE d.enroll_no=e.enroll_no AND d.exam_no=ec.exam_no AND a.status='3'
-    )
-)
-SELECT r.kind, r.id, x.term_code, WEEKDAY(x.exam_date)+1, x.start_period, x.end_period,
-       1 + DATEDIFF(x.exam_date, t.start_date) DIV 7, 1 + DATEDIFF(x.exam_date, t.start_date) DIV 7,
-       '0', '2', x.exam_no, '1'
-FROM resources r JOIN exam_schedule x USING (exam_no) JOIN term t USING (term_code)
-WHERE x.status='2';
 """)
 
-ins(biz, "status_change", ["change_no", "student_no", "type_code", "apply_time",
-                           "effect_term", "old_snapshot", "new_value", "reason",
-                           "effect_status", "effect_time", "effect_operator", "approval_no"],
-    [("SC2026001", "S2023007", "CT01", "2026-11-20 09:00:00.000", "2026-2027-1",
-      "学院=C01;专业=M001;班级=K2302;年级=4;状态=1", "状态=2", "因病休学一年", "1", None, None,
-      "AP202601000005")])
+ins(biz, "status_change", ["change_no", "student_no", "type_code", "applicant_type",
+                           "applicant_no", "apply_time", "effect_term", "old_snapshot",
+                           "new_value", "reason", "effect_status", "effect_time",
+                           "effect_operator", "approval_no", "current_step", "approval_status"],
+    [("SC2026001", "S2023007", "CT01", "2", "S2023007", "2026-11-20 09:00:00.000",
+      "2026-2027-1", "学院=C01;专业=M001;班级=K2302;年级=4;状态=1", "状态=2", "因病休学一年",
+      "1", None, None, "AP202601000005", "1", "1")])
 
 ins(biz, "audit_log", ["log_no", "obj_type", "obj_id", "operator_no", "event", "oper_time",
                        "source_ip"],
     [("LG202601000001", "enrollment", "1", "S2023001", "选课", "2025-09-05 09:00:00", "10.0.0.11"),
      ("LG202601000002", "grade_record", "GR000001", "T002", "登分", "2025-12-20 10:00:00", "10.0.0.12"),
-     ("LG202601000003", "approval", "AP202601000001", "A001", "审批", "2026-12-01 10:00:00", "10.0.0.13")])
+     ("LG202601000003", "room_booking", "AP202601000001", "A001", "审批", "2026-12-01 10:00:00", "10.0.0.13")])
 
 # ---------------------------------------------------------------- ⑦ 毕业设计
 TOPICS = [("TP2027001", "教务管理系统数据库设计与实现", "T001"),
@@ -592,22 +551,22 @@ ins(biz, "thesis_project", ["project_no", "student_no", "topic_no", "apply_no", 
       "2027-06-10 10:00:00.000", "2027-06-15 10:00:00.000", None)])
 
 ins(biz, "thesis_material", ["task_no", "req_no", "submit_time", "audit_result",
-                             "audit_opinion", "auditor_no", "file_name", "storage_uri",
-                             "checksum", "audit_time", "approval_no"],
-    [("PJ2027001", 1, "2026-11-01 09:00:00.000", "2", "同意开题", "T001", "开题报告.pdf",
-      "oss://thesis/PJ2027001/1.pdf", h("PJ1")[:32], "2026-11-05 10:00:00", None),
-     ("PJ2027002", 1, "2026-11-02 09:00:00.000", "2", "同意开题", "T002", "开题报告.pdf",
-      "oss://thesis/PJ2027002/1.pdf", h("PJ2")[:32], "2026-11-06 10:00:00", None),
-     ("PJ2027003", 1, "2026-11-03 09:00:00.000", "1", "待审", "T003", "开题报告.pdf",
-      "oss://thesis/PJ2027003/1.pdf", h("PJ3")[:32], None, None)])
+                             "audit_opinion", "auditor_no", "storage_uri",
+                             "audit_time", "approval_no"],
+    [("PJ2027001", 1, "2026-11-01 09:00:00.000", "2", "同意开题", "T001",
+      "oss://thesis/PJ2027001/1.pdf", "2026-11-05 10:00:00", None),
+     ("PJ2027002", 1, "2026-11-02 09:00:00.000", "2", "同意开题", "T002",
+      "oss://thesis/PJ2027002/1.pdf", "2026-11-06 10:00:00", None),
+     ("PJ2027003", 1, "2026-11-03 09:00:00.000", "1", "待审", "T003",
+      "oss://thesis/PJ2027003/1.pdf", None, None)])
 
 ins(biz, "thesis_change", ["change_no", "type", "effect_time", "old_value", "new_value",
                            "reason", "project_no", "approval_no"], [])
 
-# ---------------------------------------------------------------- ⑧ 评教答卷
+# ---------------------------------------------------------------- ⑧ 评教结果
 TEACHER_SCORE = {"OP2510001": 4.8, "OP2510002": 4.2, "OP2510003": 4.6, "OP2510004": 4.0,
                  "OP2520001": 3.6, "OP2520002": 3.2, "OP2520003": 4.4, "OP2520004": 4.1}
-sheets, answers = [], []
+results = []
 teacher_of = {row[0]: row[4] for row in SPEC}
 for ono, per in GRADES.items():
     term = TERM_OF[ono]
@@ -615,19 +574,22 @@ for ono, per in GRADES.items():
     if REVIEWED.get(ono) != "2":
         continue
     for student_index, student in enumerate(per):
-        ans_no = h(f"sample-{ono}-{student_index}")[:30]
-        sheets.append((ans_no, batch, ono, teacher_of[ono], TERM_META[term][2][:10]))
+        items = []
         for k, (code, _) in enumerate(REVIEW_ITEMS):
             # 每题正负扰动各四次，题目间的均值有差异，便于核对逐题统计。
             delta = (0.1 if student_index % 2 else -0.1) + (k - 2) * 0.1
             score = max(1.0, min(5.0, round(TEACHER_SCORE.get(ono, 4.0) + delta, 1)))
-            answers.append((ans_no, f"{batch}-{code}", score, None, None))
-ins(biz, "review_sheet", ["answer_no", "batch_no", "open_no", "teacher_no", "submit_time"], sheets)
-ins(biz, "review_answer", ["answer_no", "item_code", "num_score", "opt_answer", "text_answer"], answers)
+            items.append({"item_code": f"{batch}-{code}", "num_score": score,
+                          "opt_answer": None, "text_answer": None})
+        total = round(sum(x["num_score"] for x in items) / len(items), 1)
+        results.append((ENROLL_OF[(ono, student)], teacher_of[ono], batch,
+                        TERM_META[term][2][:10], json.dumps(items, ensure_ascii=False), total))
+ins(biz, "review_result",
+    ["enroll_no", "teacher_no", "batch_no", "submit_time", "answers", "total_score"], results)
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "10_seed.sql").write_text("\n".join(seed), encoding="utf-8")
 (OUT / "11_scenario.sql").write_text("\n".join(biz), encoding="utf-8")
 print(f"10_seed.sql：{sum(1 for x in seed if x.startswith('INSERT'))} 条 INSERT")
 print(f"11_scenario.sql：{sum(1 for x in biz if x.startswith('INSERT'))} 条 INSERT")
-print(f"选课 {len(enrolls)}、成绩 {len(grade_rows)}、明细 {len(gis_rows)}、答卷 {len(answers)}")
+print(f"选课 {len(enrolls)}、成绩 {len(grade_rows)}、明细 {len(gis_rows)}、评教结果 {len(results)}")

@@ -17,21 +17,20 @@ VALUES ('EXTEST01', 'OP2520002'), ('EXTEST02', 'OP2520003');
 
 CALL t_case('KS-01', '考试', 'C16', '考试-安排考试',
     '给某学期的一门课程安排考试',
-    '考场与监考写入，考试状态转为已发布，教室、监考教师各一条及 8 位学生占用');
+    '考场与监考写入，考试状态转为已发布，教室、监考教师各一条及 8 位学生应考分配');
 CALL sp_exam_arrange('EXTEST01', '1', 'B', '201', 'T006', 3, 4);
 CALL p_assert_eq('KS-01',
     (SELECT CONCAT(
         (SELECT status FROM exam_schedule WHERE exam_no = 'EXTEST01'), '/',
         (SELECT COUNT(*) FROM exam_room WHERE exam_no = 'EXTEST01'), '/',
         (SELECT COUNT(*) FROM exam_invigilator WHERE exam_no = 'EXTEST01'), '/',
-        (SELECT COUNT(*) FROM timeslot_occupancy
-          WHERE source_doc_no = 'EXTEST01' AND status = '1'))),
-    '2/1/1/10', '一场一室、一名监考、八名学生');
+        (SELECT COUNT(*) FROM exam_assignment WHERE exam_no = 'EXTEST01'))),
+    '2/1/1/8', '一场一室、一名监考、八名学生');
 
 CALL t_case('KS-02', '考试', 'C15', '考试-安排考试',
     '同一时段把另一场考试排进已被占用的教室',
     '被拒绝，考场时间冲突');
-CALL p_assert_error('KS-02', 1644, 'SP_OCCUPY',
+CALL p_assert_error('KS-02', 1644, 'SP_EXAM',
     'CALL sp_exam_arrange(''EXTEST02'', ''1'', ''B'', ''201'', ''T002'', 3, 4)',
     'B201 在同一日期同一节次已被 EXTEST01 占用');
 
@@ -39,7 +38,7 @@ CALL t_case('KS-03', '考试', 'C15', '考试-安排考试',
     '考场空闲但监考教师在同一时段已有监考',
     '被拒绝，监考教师冲突');
 SAVEPOINT sp_exam_teacher;
-CALL p_assert_error('KS-03', 1644, 'SP_OCCUPY',
+CALL p_assert_error('KS-03', 1644, 'SP_EXAM',
     'CALL sp_exam_arrange(''EXTEST02'', ''1'', ''A'', ''103'', ''T006'', 3, 4)',
     '周海涛同一时段已在 B201 监考');
 ROLLBACK TO SAVEPOINT sp_exam_teacher;
@@ -53,18 +52,18 @@ CALL p_assert_error('KS-04', 1644, '容量不足',
 
 CALL t_case('KS-05', '考试', '', '考试-排考事务失败',
     '排考在第二步失败时整笔回滚',
-    '考场占用不落库，考试仍是草稿状态');
+    '应考分配与考场不落库，考试仍是草稿状态');
 SAVEPOINT sp_exam_fail;
 CALL p_try('CALL sp_exam_arrange(''EXTEST02'', ''1'', ''A'', ''103'', ''T006'', 3, 4)', @ks05a);
 ROLLBACK TO SAVEPOINT sp_exam_fail;
 CALL p_assert_eq('KS-05',
     CONCAT(@ks05a, '/',
            (SELECT CONCAT(
-               (SELECT COUNT(*) FROM timeslot_occupancy
-                 WHERE source_doc_no = 'EXTEST02' AND status = '1'), '/',
+               (SELECT COUNT(*) FROM exam_assignment
+                 WHERE exam_no = 'EXTEST02'), '/',
                (SELECT COUNT(*) FROM exam_room WHERE exam_no = 'EXTEST02'), '/',
                (SELECT status FROM exam_schedule WHERE exam_no = 'EXTEST02')))),
-    '1/0/0/1', '监考教师冲突导致排考失败，回滚后无占用与考场残留，考试仍为草稿');
+    '1/0/0/1', '监考教师冲突导致排考失败，回滚后无应考分配与考场残留，考试仍为草稿');
 
 -- ---------------------------------------------------------------- 考表与名单
 CALL t_case('KS-06', '考试', '', '考试-学生考表',
@@ -99,21 +98,21 @@ SET @app_role='admin', @app_login_no='A002';
 
 CALL t_case('KS-09', '考试', '', '考试-缓考名单',
     '教务员查询某个学期的所有缓考名单',
-    '2025-2026-1 有 1 条缓考申请，挂已通过的审批单');
+    '2025-2026-1 有 1 条缓考申请，审批状态已通过');
 CALL p_assert_eq('KS-09',
-    (SELECT CONCAT(COUNT(*), '/', MAX(d.approval_no), '/', MAX(a.status))
-       FROM exam_deferral d JOIN approval a ON a.approval_no = d.approval_no
+    (SELECT CONCAT(COUNT(*), '/', MAX(d.approval_no), '/', MAX(d.approval_status))
+       FROM exam_deferral d
        JOIN exam_schedule ex ON ex.exam_no = d.exam_no
       WHERE ex.term_code = '2025-2026-1'),
     '1/AP202601000002/3', '一条缓考且审批已通过');
 
 CALL t_case('KS-10', '考试', 'C07', '',
-    '缓考申请挂一个不存在的审批单',
+    '缓考申请挂一个不存在的考试安排',
     '被外键拒绝');
-CALL p_assert_error('KS-10', 1452, 'FK_EXAM_DEFERRAL_APPROVAL',
+CALL p_assert_error('KS-10', 1452, 'FK_EXAM_DEFERRAL_EXAM_SCHEDULE',
     'INSERT INTO exam_deferral (deferral_no, reason, material_ref, apply_date, enroll_no, exam_no, approval_no) '
-    'VALUES (''DFTEST'', ''测试'', ''oss://x'', ''2026-01-03'', 2, ''EX20260101'', ''APNOTEXIST'')',
-    '审批单号不存在');
+    'VALUES (''DFTEST'', ''测试'', ''oss://x'', ''2026-01-03'', 2, ''EXNOTEXIST'', ''APNOTEXIST'')',
+    '考试安排号不存在');
 
 -- ---------------------------------------------------------------- 评教
 CALL t_case('PJ-01', '评教', '', '评教-发起评教',
@@ -136,7 +135,7 @@ CALL p_assert_eq('PJ-01',
 SET @app_role='teacher', @app_login_no='T002';
 CALL t_case('PJ-02', '评教', '', '评教-课程详细结果',
     '教师查询某一门课程的详细评教结果',
-    '软件工程课程返回 5 个指标项，每项由 8 份答卷平均');
+    '软件工程课程返回 5 个指标项，每项由 8 条评教结果平均');
 CALL p_assert_eq('PJ-02',
     (SELECT GROUP_CONCAT(CONCAT(sample_count,':',ROUND(mean_score,2)) ORDER BY item_code)
        FROM v_review_indicators WHERE batch_no='RB2025A' AND open_no='OP2520003'),
@@ -167,7 +166,7 @@ CALL p_assert_eq('PJ-04',
 
 CALL t_case('PJ-05', '评教', 'C29', '评教-学生评分',
     '学生为单教师教学班提交课程评分',
-    '答卷写入 5 条，修读行的评教状态由应评转已评并记时间');
+    '评教结果写入 1 行、含 5 项答案，修读行的评教状态由应评转已评并记时间');
 SET @app_role='student', @app_login_no='S2023006';
 CALL sp_submit_review(71,'RBTEST01',JSON_ARRAY(
     JSON_OBJECT('teacher','T005','item','RBTEST01-I01','score',5),
@@ -178,30 +177,37 @@ CALL sp_submit_review(71,'RBTEST01',JSON_ARRAY(
 SET @app_role='admin', @app_login_no=NULL;
 CALL p_assert_eq('PJ-05',
     (SELECT CONCAT(
-        (SELECT COUNT(*) FROM review_answer JOIN review_sheet USING(answer_no) WHERE batch_no='RBTEST01' AND open_no='OP2610003'), '/',
+        (SELECT CONCAT(COUNT(*), '/', IFNULL(MAX(JSON_LENGTH(answers)), 0))
+           FROM review_result WHERE batch_no='RBTEST01'), '/',
         (SELECT review_flag FROM enrollment WHERE student_no = 'S2023006' AND open_no = 'OP2610003'))),
-    '5/2', '1 份答卷 5 条答案，评教状态转为已评');
+    '1/5/2', '1 行评教结果含 5 项答案，评教状态转为已评');
 
 CALL t_case('PJ-06', '评教', 'C22', '评教-学生评分',
-    '检查评教结果表里是否存了身份信息',
-    'review_answer 只有答卷号与指标代码，没有学号列与选课记录列');
-CALL p_assert_eq('PJ-06',
-    (SELECT COUNT(*) FROM information_schema.columns
-      WHERE table_schema = DATABASE() AND table_name IN ('review_answer','review_sheet')
-        AND column_name IN ('student_no', 'enroll_no')),
-    '0', '匿名性由表结构保证，不靠查询时过滤');
+    '重复写入同一修读对同一教师的评教结果',
+    '被主键拒绝，一师一行');
+CALL p_assert_error('PJ-06',1062,'PRIMARY',
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers,total_score)
+     SELECT enroll_no,teacher_no,batch_no,submit_time,answers,total_score
+     FROM review_result WHERE batch_no=''RBTEST01'' LIMIT 1',
+    '同一修读对同一教师只留一条评教结果');
 
 CALL t_case('PJ-07', '评教', 'C17', '评教-学生评分',
     '提交一个超出题目 1-5 分制的评分',
     '被拒绝，得分须落在该指标声明的分制内');
-INSERT INTO review_sheet(answer_no,batch_no,open_no,teacher_no,submit_time)
-VALUES ('RATEST0002','RBTEST01','OP2610003','T005',CURDATE());
 CALL p_assert_error('PJ-07',1644,'分制',
-    'INSERT INTO review_answer(answer_no,item_code,num_score) VALUES (''RATEST0002'',''RBTEST01-I01'',9)',
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers)
+     SELECT e.enroll_no,ta.teacher_no,''RBTEST01'',CURDATE(),
+            JSON_ARRAY(JSON_OBJECT(''item_code'',''RBTEST01-I01'',''num_score'',9))
+     FROM enrollment e JOIN teaching_assignment ta ON ta.open_no=e.open_no
+     WHERE e.student_no=''S2023001'' AND e.open_no=''OP2610001'' AND ta.teacher_no=''T006'' LIMIT 1',
     '1～5 分题不接受 9 分');
 CALL t_case('PJ-08','评教','C17','评教-学生评分','提交 101 分的评分','由指标分制校验拒绝');
 CALL p_assert_error('PJ-08',1644,'分制',
-    'INSERT INTO review_answer(answer_no,item_code,num_score) VALUES (''RATEST0002'',''RBTEST01-I01'',101)',
+    'INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers)
+     SELECT e.enroll_no,ta.teacher_no,''RBTEST01'',CURDATE(),
+            JSON_ARRAY(JSON_OBJECT(''item_code'',''RBTEST01-I01'',''num_score'',101))
+     FROM enrollment e JOIN teaching_assignment ta ON ta.open_no=e.open_no
+     WHERE e.student_no=''S2023001'' AND e.open_no=''OP2610001'' AND ta.teacher_no=''T006'' LIMIT 1',
     '1～5 分题不接受 101 分');
 
 -- ---------------------------------------------------------------- 毕业设计
@@ -260,31 +266,33 @@ CALL p_assert_eq('BS-05',
 
 CALL t_case('BS-06', '毕设', 'C21', '毕设-学生选题',
     '覆盖已审通过的阶段提交文件',
-    '触发器拒绝改写文件名与校验值');
+    '触发器拒绝改写存储路径');
 CALL p_assert_error('BS-06', 1644, '已审阶段提交',
-    'UPDATE thesis_material SET file_name = ''替换版.pdf'' WHERE task_no = ''PJ2027001'' AND req_no = 1',
+    'UPDATE thesis_material SET storage_uri = ''oss://thesis/PJ2027001/替换版.pdf'' WHERE task_no = ''PJ2027001'' AND req_no = 1',
     '该阶段提交已审通过');
 
 -- ---------------------------------------------------------------- 教室
 CALL t_case('JS-01', '教室', 'C15', '教室-借用',
     '借用一间教室举办讲座',
-    '借用写入一条占用，来源类型为借用；同一时段再借被拒绝');
+    '借用写入一条待审申请，终审通过后进入教室安排；同一时段再借被拒绝');
 CALL sp_apply_booking('T001','2026-2027-1','A','103',80,5,5,6,16,16,'0','讲座',@booking);
 CALL sp_approve(@booking,'A001','1','同意');
-SET @held=(SELECT COUNT(*) FROM timeslot_occupancy WHERE source_doc_no=@booking);
+SET @held=(SELECT COUNT(*) FROM v_room_schedule
+           WHERE term_code='2026-2027-1' AND room_id='A-103' AND weekday=5
+             AND start_period=5 AND source_type='3' AND source_doc_no=@booking);
 CALL sp_approve(@booking,'A002','1','同意');
 CALL p_assert_eq('JS-01',
     (SELECT CONCAT(@held,'/',COUNT(*), '/', MAX(source_type))
-       FROM timeslot_occupancy
-      WHERE resource_type = '1' AND resource_id = 'A-103' AND status = '1'
-        AND term_code = '2026-2027-1' AND weekday = 5 AND start_period = 5),
-    '0/1/3', '初审前后无占用，终审按原申请占用');
+       FROM v_room_schedule
+      WHERE term_code='2026-2027-1' AND room_id='A-103' AND weekday=5
+        AND start_period=5 AND source_doc_no=@booking),
+    '0/1/3', '初审前后教室安排无记录，终审通过后按原申请生效');
 
 CALL t_case('JS-02', '教室', 'C15', '教室-借用',
     '同一教室同一时段重复借用',
-    '被拒绝，时间资源冲突');
-CALL p_assert_error('JS-02', 1644, 'SP_OCCUPY',
-    'CALL sp_occupy(''1'', ''A-103'', ''2026-2027-1'', 5, 5, 6, 16, 16, ''0'', ''3'', ''AP202601000001'', ''A'')',
+    '被拒绝，借用预检发现时间冲突');
+CALL p_assert_error('JS-02', 1644, 'SP_PRECHECK',
+    'CALL sp_apply_booking(''T002'',''2026-2027-1'',''A'',''103'',80,5,5,6,16,16,''0'',''重复借用'',@booking2)',
     '该时段已被借用占用');
 
 CALL t_case('JS-03', '教室', '', '教室-空闲查询',

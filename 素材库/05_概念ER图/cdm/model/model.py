@@ -32,14 +32,14 @@ weak_ref(源, 目标, 说明)                            多态弱引用：不�
 6. 多态引用（操作日志的"对象类型＋对象标识"）用 weak_refs 声明，
    不建强联系——这是 7.4.2 R-SP-09、R-OP-10 的口径。
 
-规模：9 个域 / 59 个实体 / 405 个属性 / 115 条联系 / 11 张图。
+规模：9 个域 / 63 个实体 / 468 个属性 / 112 条联系 / 11 张图。
 =========================================================================
 """
 
 MODEL = dict(
     name="教务系统概念数据模型",
     code="EDU_GLOBAL_CDM",
-    comment="九域集成的全局概念模型：59 个实体、115 条联系；含弱实体（识别联系）、码表、"
+    comment="九域集成的全局概念模型：63 个实体、112 条联系；含弱实体（识别联系）、码表、"
             "明细与审计类实体，可直接生成逻辑模型、物理模型与建库 DDL。",
     output="../教务系统概念模型.cdm",
     auto_diagrams=False,
@@ -52,7 +52,7 @@ MODEL = dict(
         dict(code="KC", name="课程与选课域", no="②", fill="#FFF2CC", panel=(0, 1)),
         dict(code="KS", name="考试域", no="④", fill="#E4DFEC", panel=(0, 2)),
         dict(code="XJ", name="学籍域", no="⑤", fill="#E2EFDA", panel=(1, 0)),
-        dict(code="HUB", name="共享枢纽（跨域）", no="⑨", fill="#F2F2F2", panel=(1, 1)),
+        dict(code="HUB", name="审批与审计域", no="⑨", fill="#F2F2F2", panel=(1, 1)),
         dict(code="CJ", name="成绩域", no="③", fill="#DDEBF7", panel=(1, 2)),
         dict(code="BS", name="毕业设计域", no="⑦", fill="#FCE4D6", panel=(2, 0)),
         dict(code="PJ", name="评教与审计域", no="⑧", fill="#FBE2E2", panel=(2, 1)),
@@ -60,7 +60,7 @@ MODEL = dict(
     ],
 
     # ------------------------------------------------------------------
-    # 实体（59 个）
+    # 实体（63 个）
     # ------------------------------------------------------------------
     entities=[
         # ================= ① 组织与人员（8） =================
@@ -149,8 +149,10 @@ MODEL = dict(
             ("状态生效学期", "EFFECT_TERM", "VA12"),
             ("预计毕业日期", "EXPECT_GRAD_DATE", "D"),
         ]),
-        dict(code="STATUS_CHANGE", name="学籍异动", domain="XJ", note="只追加；保留原值快照与目标值，审批走统一审批单", attrs=[
+        dict(code="STATUS_CHANGE", name="学籍异动", domain="XJ", note="只追加；保留原值快照与目标值，审批状态记在本单，审批环节另存学籍审批记录", attrs=[
             ("异动单号", "NO", "A30", "PK", "XJ-YYYYMM-NNN"),
+            ("申请人类型", "APPLICANT_TYPE", "A1", "NN", "1 教师代提/2 学生本人"),
+            ("申请人编号", "APPLICANT_NO", "A20", "NN", "教师工号或学号，弱引用"),
             ("申请时间", "APPLY_TIME", "DT", "NN"),
             ("生效学期", "EFFECT_TERM", "VA12"),
             ("原值快照", "OLD_SNAPSHOT", "TXT", "", "学院/专业/班级/年级/状态"),
@@ -159,6 +161,9 @@ MODEL = dict(
             ("生效状态", "EFFECT_STATUS", "A1", "NN", "1 待生效/2 已生效/3 冲突待裁决"),
             ("生效时间", "EFFECT_TIME", "DT"),
             ("生效人", "EFFECT_OPERATOR", "A20"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
         dict(code="CHANGE_TYPE", name="异动类别", domain="XJ", note="异动种类字典；13 类", attrs=[
             ("类别编号", "CODE", "A20", "PK", "如 SUSPEND/TRANSFER"),
@@ -302,7 +307,7 @@ MODEL = dict(
             ("单双周", "WEEK_PARITY", "A1", "NN"),
             ("状态", "STATUS", "A1", "NN"),
         ]),
-        dict(code="SCHEDULE_CHANGE", name="调课单", domain="KC", note="调课与停课的申请单；目标时段与目标教室记在本单，审批结论仍在审批单", attrs=[
+        dict(code="SCHEDULE_CHANGE", name="调课单", domain="KC", note="调课与停课的申请单；目标时段与目标教室记在本单，审批状态记在本单，审批环节另存课程审批记录", attrs=[
             ("调课单号", "NO", "A30", "PK"),
             ("变更类型", "CHANGE_TYPE", "A1", "NN", "1 调课/2 停课"),
             ("申请人工号", "APPLICANT_NO", "A20", "NN", "教师工号，弱引用"),
@@ -317,15 +322,29 @@ MODEL = dict(
             ("目标星期", "TARGET_WEEKDAY", "TI"),
             ("目标起始节", "TARGET_START_PERIOD", "TI"),
             ("目标结束节", "TARGET_END_PERIOD", "TI"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
-        dict(code="ATTACHMENT", name="附件", domain="KC", note="申请随附的证明材料；随审批所需材料入库（R-KC-25）", attrs=[
+        dict(code="EXEMPTION_APPLY", name="免听申请", domain="KC", note="免听申请单；申请人由选课记录带出，审批状态记在本单，审批环节另存课程审批记录", attrs=[
+            ("免听申请号", "NO", "A30", "PK"),
+            ("申请事由", "REASON", "TXT"),
+            ("申请时间", "APPLY_TIME", "DT", "NN"),
+            ("教师确认人工号", "CONFIRM_NO", "A20", "", "免听前置确认，不是审批环节"),
+            ("教师确认结果", "CONFIRM_RESULT", "A1", "", "1 同意/2 不同意"),
+            ("教师确认时间", "CONFIRM_TIME", "DT"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
+        ]),
+        dict(code="ATTACHMENT", name="附件", domain="KC", note="申请随附的证明材料；按单据类型与审批单号逻辑引用业务单（R-KC-25）", attrs=[
             ("附件编号", "ID", "I", "PK"),
-            ("所属单据类型", "DOC_TYPE", "A2", "NN"),
+            ("所属单据类型", "DOC_TYPE", "A2", "NN", "1 调课/2 停课/3 免听/4 缓考/5 改分/6 查卷/7 学籍异动/8 借用/9 毕设/10 成绩审核"),
             ("材料类型", "MATERIAL_TYPE", "A1"),
-            ("文件名", "FILE_NAME", "VA200", "NN"),
             ("存储路径", "STORAGE_URI", "VA200"),
             ("上传人工号", "UPLOADER_NO", "A20"),
             ("上传时间", "UPLOAD_TIME", "DT", "NN"),
+            ("审批单号", "APPROVAL_NO", "A30", "", "逻辑引用对应业务单，不建外键"),
         ]),
 
         # ================= ③ 成绩（9） =================
@@ -356,22 +375,38 @@ MODEL = dict(
             ("得分", "SCORE", "N5,1", "", "0~100，未录为空"),
             ("录入方式", "ENTRY_MODE", "A1", "", "单录/导入"),
         ]),
-        dict(code="GRADE_CHANGE", name="改分申请", domain="CJ", note="对已发布成绩的一次拟更正；原值与新值都留在本单上", attrs=[
+        dict(code="GRADE_CHANGE", name="改分申请", domain="CJ", note="对已发布成绩的一次拟更正；原值与新值都留在本单上，审批状态记在本单，审批环节另存成绩审批记录", attrs=[
             ("改分申请号", "NO", "A30", "PK"),
             ("申请学期码", "TERM_CODE", "VA12"),
             ("原成绩", "OLD_SCORE", "N5,1", "", "申请时该总评或成绩项的值"),
             ("新成绩", "NEW_SCORE", "N5,1", "", "审批通过后写入成绩的值"),
             ("变更原因", "REASON", "TXT"),
             ("凭据引用", "EVIDENCE_REF", "VA200"),
+            ("申请人工号", "APPLICANT_NO", "A20", "NN", "教师工号，弱引用"),
             ("申请时间", "APPLY_TIME", "DT", "NN"),
             ("生效时间", "EFFECT_TIME", "DT", "", "审批通过并写入成绩记录的时间"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
-        dict(code="GRADE_CHECK", name="查卷申请", domain="CJ", note="只核查不改分；查出错误后另起改分申请", attrs=[
+        dict(code="GRADE_CHECK", name="查卷申请", domain="CJ", note="只核查不改分；查出错误后另起改分申请，审批状态记在本单，审批环节另存成绩审批记录", attrs=[
             ("查卷申请号", "NO", "A30", "PK"),
             ("申请原因", "REASON", "TXT"),
             ("目标类别", "TARGET_TYPE", "A1", "NN", "1 总评/2 成绩项"),
             ("查卷结论", "CHECK_CONCLUSION", "VA200"),
             ("申请时间", "APPLY_TIME", "DT", "NN"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
+        ]),
+        dict(code="GRADE_REVIEW", name="成绩审核申请", domain="CJ", note="整班成绩提交或补缓考成绩的个人审核单；审批状态记在本单，审批环节另存成绩审批记录", attrs=[
+            ("成绩审核申请号", "NO", "A30", "PK"),
+            ("申请事由", "REASON", "TXT"),
+            ("申请人工号", "APPLICANT_NO", "A20", "NN", "教师工号，弱引用"),
+            ("申请时间", "APPLY_TIME", "DT", "NN"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
         dict(code="PAPER_ANALYSIS", name="试卷分析", domain="CJ", note="授课教师对该教学班的试卷分析；弱实体（教学班）", attrs=[
             ("分析正文", "BODY", "TXT"),
@@ -415,15 +450,22 @@ MODEL = dict(
         dict(code="EXAM_ASSIGNMENT", name="应考分配", domain="KS", note="同一考试中每条应考修读唯一归室", attrs=[
             ("分配时间", "ALLOC_TIME", "DT", "NN"),
         ]),
-        dict(code="EXAM_DEFERRAL", name="缓考申请", domain="KS", note="针对一次选课记录的某场考试提出缓考；审批走统一审批单", attrs=[
+        dict(code="EXAM_DEFERRAL", name="缓考申请", domain="KS", note="针对一次选课记录的某场考试提出缓考；审批状态记在本单，审批环节另存考试审批记录", attrs=[
             ("缓考申请号", "NO", "A30", "PK"),
             ("申请原因", "REASON", "TXT"),
             ("证明材料引用", "MATERIAL_REF", "VA200"),
             ("申请日期", "APPLY_DATE", "D", "NN"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
 
         # ================= ⑥ 资源与场地（5） =================
-        dict(code="ROOM_BOOKING", name="教室借用单", domain="ZY", note="借用审批对应的目标教室、人数和时段", attrs=[
+        dict(code="ROOM_BOOKING", name="教室借用单", domain="ZY", note="借用审批对应的目标教室、人数和时段；申请人、事由与审批进度都记在本单", attrs=[
+            ("借用单号", "APPROVAL_NO", "A30", "PK", "与审批单号同值"),
+            ("申请人工号", "APPLICANT_NO", "A20", "NN", "教师工号，弱引用"),
+            ("申请时间", "APPLY_TIME", "DT", "NN"),
+            ("申请事由", "REASON", "TXT"),
             ("使用人数", "PEOPLE_COUNT", "I", "NN"),
             ("星期", "WEEKDAY", "TI", "NN"),
             ("起始节", "START_PERIOD", "TI", "NN"),
@@ -431,6 +473,8 @@ MODEL = dict(
             ("起始周", "START_WEEK", "TI", "NN"),
             ("结束周", "END_WEEK", "TI", "NN"),
             ("单双周", "WEEK_PARITY", "A1", "NN"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
         dict(code="BUILDING", name="教学楼", domain="ZY", note="教室所在楼栋；教室是它的弱实体", attrs=[
             ("教学楼号", "CODE", "A8", "PK", "如 教一"),
@@ -459,35 +503,57 @@ MODEL = dict(
             ("每节时长", "PERIOD_MINUTES", "I", "NN", "可变参数，默认 45 分钟"),
             ("课间时长", "BREAK_MINUTES", "I", "NN", "可变参数，默认 10 分钟"),
         ]),
-        dict(code="TIMESLOT_OCCUPANCY", name="时间片占用", domain="ZY", note="资源在区间内被占用；排课/排考/借用/调课/选课共用同一张表判冲突", attrs=[
-            ("资源类型", "RESOURCE_TYPE", "A1", "PK", "1 教室/2 教师/3 班级/4 考场/5 学生"),
-            ("资源标识", "RESOURCE_ID", "VA60", "PK"),
-            ("星期", "WEEKDAY", "TI", "PK", "1~7"),
-            ("起始节", "START_PERIOD", "TI", "PK", "1~14"),
-            ("结束节", "END_PERIOD", "TI", "NN"),
-            ("起始周", "START_WEEK", "TI", "PK", "1~26"),
-            ("结束周", "END_WEEK", "TI", "PK", "1~26"),
-            ("单双周", "WEEK_PARITY", "A1", "PK", "0 全周/1 单周/2 双周"),
-            ("来源类型", "SOURCE_TYPE", "A1", "NN", "1 排课/2 排考/3 借用/4 调课/5 停课"),
-            ("来源单据号", "SOURCE_DOC_NO", "VA30"),
-            ("状态", "STATUS", "A1", "NN", "1 有效/0 已作废"),
-        ]),
 
-        # ================= ⑨ 审批与审计（3） =================
-        dict(code="APPROVAL", name="审批单", domain="HUB", note="十类申请的统一单据；只存当前环节，历史落审批记录", attrs=[
-            ("单据号", "NO", "A30", "PK", "如 TK-202611-001"),
-            ("业务类型", "BIZ_TYPE", "A2", "NN", "1 调课/2 停课/3 免听/4 缓考/5 改分/6 查卷/7 学籍异动/8 借用/9 毕设变更/10 成绩审核"),
-            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
-            ("状态", "STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
-            ("申请时间", "APPLY_TIME", "DT", "NN"),
-            ("申请事由", "REASON", "TXT"),
-            ("教师确认人工号", "CONFIRM_NO", "A20", "", "免听前置确认，不是审批环节"),
-            ("教师确认结果", "CONFIRM_RESULT", "A1", "", "1 同意/2 不同意"),
-            ("教师确认时间", "CONFIRM_TIME", "DT"),
-        ]),
-        dict(code="APPROVAL_STEP", name="审批记录", domain="HUB", note="环节流水，只追加、不可改删", attrs=[
+        # ================= ⑨ 审批与审计（8） =================
+        dict(code="COURSE_APPROVAL_STEP", name="课程审批记录", domain="HUB", note="调课、停课与免听的环节流水，按业务域分表存放，只追加、不可改删", attrs=[
             ("记录号", "ID", "I", "PK"),
-            ("环节序号", "STEP_NO", "TI", "NN"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "审批记录按此号归集"),
+            ("环节序号", "STEP_ORD", "TI", "NN UQ", "1、2 两环"),
+            ("环节名", "STEP_NAME", "VA20", "NN", "院系岗初审/教务处岗终审"),
+            ("审批结果", "RESULT", "A1", "NN", "1 同意/2 退回"),
+            ("审批意见", "OPINION", "TXT"),
+            ("审批时间", "APPROVE_TIME", "DT", "NN"),
+        ]),
+        dict(code="GRADE_APPROVAL_STEP", name="成绩审批记录", domain="HUB", note="改分、查卷与成绩审核的环节流水，按业务域分表存放，只追加、不可改删", attrs=[
+            ("记录号", "ID", "I", "PK"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "审批记录按此号归集"),
+            ("环节序号", "STEP_ORD", "TI", "NN UQ", "1、2 两环"),
+            ("环节名", "STEP_NAME", "VA20", "NN", "院系岗初审/教务处岗终审"),
+            ("审批结果", "RESULT", "A1", "NN", "1 同意/2 退回"),
+            ("审批意见", "OPINION", "TXT"),
+            ("审批时间", "APPROVE_TIME", "DT", "NN"),
+        ]),
+        dict(code="EXAM_APPROVAL_STEP", name="考试审批记录", domain="HUB", note="缓考申请的环节流水，按业务域分表存放，只追加、不可改删", attrs=[
+            ("记录号", "ID", "I", "PK"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "审批记录按此号归集"),
+            ("环节序号", "STEP_ORD", "TI", "NN UQ", "1、2 两环"),
+            ("环节名", "STEP_NAME", "VA20", "NN", "院系岗初审/教务处岗终审"),
+            ("审批结果", "RESULT", "A1", "NN", "1 同意/2 退回"),
+            ("审批意见", "OPINION", "TXT"),
+            ("审批时间", "APPROVE_TIME", "DT", "NN"),
+        ]),
+        dict(code="STATUS_APPROVAL_STEP", name="学籍审批记录", domain="HUB", note="学籍异动申请的环节流水，按业务域分表存放，只追加、不可改删", attrs=[
+            ("记录号", "ID", "I", "PK"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "审批记录按此号归集"),
+            ("环节序号", "STEP_ORD", "TI", "NN UQ", "1、2 两环"),
+            ("环节名", "STEP_NAME", "VA20", "NN", "院系岗初审/教务处岗终审"),
+            ("审批结果", "RESULT", "A1", "NN", "1 同意/2 退回"),
+            ("审批意见", "OPINION", "TXT"),
+            ("审批时间", "APPROVE_TIME", "DT", "NN"),
+        ]),
+        dict(code="RESOURCE_APPROVAL_STEP", name="教室审批记录", domain="HUB", note="教室借用申请的环节流水，按业务域分表存放，只追加、不可改删", attrs=[
+            ("记录号", "ID", "I", "PK"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "对应教室借用单，审批记录按此号归集"),
+            ("环节序号", "STEP_ORD", "TI", "NN UQ", "1、2 两环"),
+            ("环节名", "STEP_NAME", "VA20", "NN", "院系岗初审/教务处岗终审"),
+            ("审批结果", "RESULT", "A1", "NN", "1 同意/2 退回"),
+            ("审批意见", "OPINION", "TXT"),
+            ("审批时间", "APPROVE_TIME", "DT", "NN"),
+        ]),
+        dict(code="THESIS_APPROVAL_STEP", name="毕设审批记录", domain="HUB", note="毕设课题、阶段提交与变更申请的环节流水，按业务域分表存放，只追加、不可改删", attrs=[
+            ("记录号", "ID", "I", "PK"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "审批记录按此号归集"),
+            ("环节序号", "STEP_ORD", "TI", "NN UQ", "1、2 两环"),
             ("环节名", "STEP_NAME", "VA20", "NN", "院系岗初审/教务处岗终审"),
             ("审批结果", "RESULT", "A1", "NN", "1 同意/2 退回"),
             ("审批意见", "OPINION", "TXT"),
@@ -524,18 +590,14 @@ MODEL = dict(
             ("权重", "WEIGHT", "N4,1"),
             ("展示顺序", "SORT_NO", "I"),
         ]),
-        dict(code="REVIEW_SHEET", name="匿名答卷", domain="PJ", note="每位被评教师一份匿名答卷", attrs=[
-            ("答卷号", "ANSWER_NO", "A30", "PK"),
-            ("提交日期", "SUBMIT_TIME", "DT", "NN"),
-        ]),
-        dict(code="REVIEW_ANSWER", name="评教答案", domain="PJ", note="每份答卷每题一条", attrs=[
-            ("数值得分", "NUM_SCORE", "N5,1"),
-            ("选项答案", "OPT_ANSWER", "A1"),
-            ("文本答案", "TEXT_ANSWER", "TXT"),
+        dict(code="REVIEW_RESULT", name="评教结果", domain="PJ", note="一名学生一门课对一位教师的评教结果；一师一行，问卷答案按题存 JSON", attrs=[
+            ("提交时间", "SUBMIT_TIME", "DT", "NN"),
+            ("问卷答案", "ANSWERS", "JSON", "NN"),
+            ("总评分", "TOTAL_SCORE", "N5,1"),
         ]),
 
         # ================= ⑦ 毕业设计（6） =================
-        dict(code="THESIS_TOPIC", name="毕设课题", domain="BS", note="题目目录；题名与内容直接存本表，不再分版本", attrs=[
+        dict(code="THESIS_TOPIC", name="毕设课题", domain="BS", note="题目目录；题名与内容直接存本表，不再分版本，审批状态与发布状态各记各的", attrs=[
             ("课题编号", "NO", "A30", "PK"),
             ("届别", "GRAD_YEAR", "I", "NN"),
             ("中文题目", "TITLE_CN", "VA100", "NN"),
@@ -551,6 +613,10 @@ MODEL = dict(
             ("申报上限", "APPLY_LIMIT", "I"),
             ("发布状态", "PUB_STATUS", "A1", "NN", "1 草拟/2 待审/3 已发布"),
             ("限选范围", "SCOPE", "TXT"),
+            ("申请时间", "APPLY_TIME", "DT"),
+            ("审批单号", "APPROVAL_NO", "A30", "UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
         dict(code="THESIS_TOPIC_APPLY", name="选题申请", domain="BS", note="学生对课题的申请；一名学生可多次申请", attrs=[
             ("选题申请号", "NO", "A30", "PK"),
@@ -582,24 +648,29 @@ MODEL = dict(
             ("必需标记", "REQUIRED_FLAG", "A1", "NN"),
             ("前置规则", "PRE_RULE", "TXT"),
         ]),
-        dict(code="THESIS_MATERIAL", name="毕设阶段提交", domain="BS", note="一个任务在一个阶段只留最终版；弱实体（毕设任务＋阶段）", attrs=[
+        dict(code="THESIS_MATERIAL", name="毕设阶段提交", domain="BS", note="一个任务在一个阶段只留最终版；弱实体（毕设任务＋阶段），审批状态在提交行上", attrs=[
             ("阶段", "STAGE", "A10", "PK", "所交材料的阶段，取自该届的阶段要求"),
-            ("文件名", "FILE_NAME", "VA200"),
             ("存储路径", "STORAGE_URI", "VA200"),
-            ("文件校验值", "CHECKSUM", "A64"),
             ("提交时间", "SUBMIT_TIME", "DT"),
             ("审核结论", "AUDIT_RESULT", "A1", "", "已提交/通过/退回"),
             ("审核意见", "AUDIT_OPINION", "TXT"),
             ("审核人工号", "AUDITOR_NO", "A20"),
             ("审核时间", "AUDIT_TIME", "DT"),
+            ("审批单号", "APPROVAL_NO", "A30", "UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
-        dict(code="THESIS_CHANGE", name="毕设变更申请", domain="BS", note="题目/导师变更；保留原值与拟值", attrs=[
+        dict(code="THESIS_CHANGE", name="毕设变更申请", domain="BS", note="题目/导师变更；保留原值与拟值，审批状态记在本单，审批环节另存毕设审批记录", attrs=[
             ("变更申请号", "NO", "A30", "PK"),
             ("变更类型", "TYPE", "A1", "NN", "题名修订/导师及课题调整"),
             ("原值快照", "OLD_VALUE", "TXT"),
             ("拟值快照", "NEW_VALUE", "TXT"),
             ("原因", "REASON", "TXT"),
+            ("申请时间", "APPLY_TIME", "DT", "NN"),
             ("生效时间", "EFFECT_TIME", "DT"),
+            ("审批单号", "APPROVAL_NO", "A30", "NN UQ", "一单一张，不建外键"),
+            ("当前环节", "CURRENT_STEP", "A1", "NN", "1 院系岗初审/2 教务处岗终审"),
+            ("审批状态", "APPROVAL_STATUS", "A1", "NN", "0 草稿/1 待审/2 审核中/3 通过/4 退回/5 归档"),
         ]),
     ],
 
@@ -629,7 +700,6 @@ MODEL = dict(
         ("STUDENT_STATUS", "COLLEGE", "当前学院", "n:1"),
         ("STUDENT_STATUS", "MAJOR", "当前专业", "n:1"),
         ("STUDENT_STATUS", "CLASS", "当前班级", "n:1"),
-        ("STATUS_CHANGE", "APPROVAL", "统一审批", "n:1"),
 
         # ---------- ② 课程与选课：R-KC-01～25 ----------
         ("PROGRAM", "MAJOR", "适用", "m:n"),
@@ -654,15 +724,12 @@ MODEL = dict(
         ("ENROLLMENT", "TEACHING_CLASS", "选入", "n:1"),
         ("ENROLLMENT", "ENROLLMENT_WINDOW", "参选", "n:1"),
         ("TEACHING_CLASS", "CLASS_SESSION", "编排", "1:n"),
-        ("CLASS_SESSION", "TIMESLOT_OCCUPANCY", "排课占用", "0..1:n"),
         ("TEACHER", "CLASS_SESSION", "实际授课", "1:n"),
         ("ROOM", "CLASS_SESSION", "上课地点", "1:n"),
         ("CLASS_SESSION", "SCHEDULE_CHANGE", "原安排", "0..1:n"),
         ("TEACHER", "SCHEDULE_CHANGE", "调后任课", "0..1:n"),
-        ("TERM", "TIMESLOT_OCCUPANCY", "登记在学期下", "1:n", True),
         ("TEACHING_CLASS", "SCHEDULE_CHANGE", "发起调课", "1:n"),
-        ("ENROLLMENT", "TIMESLOT_OCCUPANCY", "选课占用", "0..1:n"),
-        ("APPROVAL", "ATTACHMENT", "附", "1:n"),
+        ("ENROLLMENT", "EXEMPTION_APPLY", "申请免听", "1:n"),
 
         # ---------- ③ 成绩：R-CJ-01～29 ----------
         ("TEACHING_CLASS", "GRADING_SCHEME", "配置计分方案", "1:0..1", True),
@@ -672,11 +739,11 @@ MODEL = dict(
         ("GRADE_ITEM_SCORE", "GRADING_ITEM", "对应成绩项", "n:1", "from"),
         ("GRADE_RECORD", "GRADE_CHANGE", "被更正", "1:n"),
         ("GRADE_CHANGE", "GRADING_ITEM", "更正的成绩项", "n:0..1"),
-        ("GRADE_CHANGE", "APPROVAL", "改分审批", "0..1:1"),
         ("GRADE_RECORD", "GRADE_CHECK", "被查卷", "1:n"),
         ("GRADE_CHECK", "GRADING_ITEM", "核对成绩项", "0..n:0..1"),
-        ("GRADE_CHECK", "APPROVAL", "查卷审核", "0..1:1"),
         ("GRADE_CHECK", "GRADE_CHANGE", "提供改分依据", "0..1:0..n"),
+        ("TEACHING_CLASS", "GRADE_REVIEW", "提交成绩审核", "1:n"),
+        ("ENROLLMENT", "GRADE_REVIEW", "针对（个人补缓考）", "0..1:n"),
         ("TEACHING_CLASS", "PAPER_ANALYSIS", "附试卷分析", "1:0..1", True),
         ("GRADING_SCHEME", "GPA_RULE", "采用绩点规则", "0..n:1"),
         ("EXAM_DEFERRAL", "GRADE_RECORD", "支撑缓考标记", "0..1:0..n"),
@@ -695,36 +762,40 @@ MODEL = dict(
         ("EXAM_SCHEDULE", "GRADE_RECORD", "成绩来源", "0..1:n"),
         ("EXAM_DEFERRAL", "ENROLLMENT", "缓考对应修读", "n:1"),
         ("EXAM_DEFERRAL", "EXAM_SCHEDULE", "缓考对应考试", "n:1"),
-        ("EXAM_DEFERRAL", "APPROVAL", "提交审批", "0..1:1"),
-        ("EXAM_SCHEDULE", "TIMESLOT_OCCUPANCY", "登记资源占用", "0..1:0..n"),
         ("EXAM_SCHEDULE", "EXAM_SCHEDULE", "替换旧安排", "0..n:0..1"),
         ("EXAM_DEFERRAL", "EXAM_DEFERRAL", "重提自旧申请", "0..n:0..1"),
 
         # ---------- ⑥ 资源与场地：R-ZY-01～07 ----------
         ("ROOM", "BUILDING", "坐落", "n:1", "from"),
         ("ROOM", "ROOM_TYPE", "属于", "n:1"),
-        ("TIMESLOT_OCCUPANCY", "ROOM", "占用", "n:0..1"),
-        ("APPROVAL", "ROOM_BOOKING", "借用审批", "1:0..1", True),
         ("TERM", "ROOM_BOOKING", "借用学期", "1:n"),
         ("ROOM", "ROOM_BOOKING", "借用地点", "1:n"),
         ("ROOM", "SCHEDULE_CHANGE", "调至", "0..1:0..n"),
 
         # ---------- ⑨ 审批与审计：R-SP-01～08 ----------
-        ("TEACHER", "APPROVAL", "申请", "0..1:n"),
-        ("STUDENT", "APPROVAL", "申请", "0..1:n"),
-        ("APPROVAL", "TEACHING_CLASS", "针对（教学班）", "n:0..1"),
-        ("APPROVAL", "ENROLLMENT", "针对（选课记录）", "n:0..1"),
-        ("SCHEDULE_CHANGE", "APPROVAL", "调课审批", "0..1:1"),
-        ("APPROVAL", "APPROVAL_STEP", "流水", "1:n"),
-        ("ADMIN", "APPROVAL_STEP", "审批", "1:n"),
+        ("SCHEDULE_CHANGE", "COURSE_APPROVAL_STEP", "调课审批记录", "0..1:n"),
+        ("EXEMPTION_APPLY", "COURSE_APPROVAL_STEP", "免听审批记录", "0..1:n"),
+        ("ADMIN", "COURSE_APPROVAL_STEP", "审批", "1:n"),
+        ("GRADE_CHANGE", "GRADE_APPROVAL_STEP", "改分审批记录", "0..1:n"),
+        ("GRADE_CHECK", "GRADE_APPROVAL_STEP", "查卷审批记录", "0..1:n"),
+        ("GRADE_REVIEW", "GRADE_APPROVAL_STEP", "成绩审核审批记录", "0..1:n"),
+        ("ADMIN", "GRADE_APPROVAL_STEP", "审批", "1:n"),
+        ("EXAM_DEFERRAL", "EXAM_APPROVAL_STEP", "缓考审批记录", "1:n"),
+        ("ADMIN", "EXAM_APPROVAL_STEP", "审批", "1:n"),
+        ("STATUS_CHANGE", "STATUS_APPROVAL_STEP", "学籍审批记录", "1:n"),
+        ("ADMIN", "STATUS_APPROVAL_STEP", "审批", "1:n"),
+        ("ROOM_BOOKING", "RESOURCE_APPROVAL_STEP", "借用审批记录", "1:n"),
+        ("ADMIN", "RESOURCE_APPROVAL_STEP", "审批", "1:n"),
+        ("THESIS_TOPIC", "THESIS_APPROVAL_STEP", "课题审批记录", "0..1:n"),
+        ("THESIS_MATERIAL", "THESIS_APPROVAL_STEP", "材料审批记录", "0..1:n"),
+        ("THESIS_CHANGE", "THESIS_APPROVAL_STEP", "变更审批记录", "0..1:n"),
+        ("ADMIN", "THESIS_APPROVAL_STEP", "审批", "1:n"),
 
-        # ---------- ⑧ 评教：R-PJ-01～11 ----------
+        # ---------- ⑧ 评教：R-PJ-01～04 ----------
         ("REVIEW_BATCH", "REVIEW_ITEM", "采用问卷指标", "1:n", True),
-        ("REVIEW_BATCH", "REVIEW_SHEET", "组织", "1:n"),
-        ("TEACHING_CLASS", "REVIEW_SHEET", "评价课程", "1:n"),
-        ("TEACHER", "REVIEW_SHEET", "被评教师", "1:n"),
-        ("REVIEW_SHEET", "REVIEW_ANSWER", "包含答案", "1:n", True),
-        ("REVIEW_ITEM", "REVIEW_ANSWER", "约束答案", "1:n", True),
+        ("REVIEW_BATCH", "REVIEW_RESULT", "组织", "1:n"),
+        ("ENROLLMENT", "REVIEW_RESULT", "产生评教结果", "1:n", True),
+        ("TEACHER", "REVIEW_RESULT", "被评教师", "1:n", True),
 
         # ---------- ⑦ 毕业设计：R-BS-01～17 ----------
         ("TEACHER", "THESIS_TOPIC", "申报课题", "1:n"),
@@ -736,9 +807,6 @@ MODEL = dict(
         ("THESIS_STAGE_REQ", "THESIS_MATERIAL", "要求", "1:n"),
         ("THESIS_PROJECT", "THESIS_MATERIAL", "提交材料", "1:n", True),
         ("THESIS_PROJECT", "THESIS_CHANGE", "发生变更", "1:n"),
-        ("THESIS_CHANGE", "APPROVAL", "变更审批", "0..1:1"),
-        ("THESIS_TOPIC", "APPROVAL", "课题审核", "0..n:0..1"),
-        ("THESIS_MATERIAL", "APPROVAL", "材料审核", "0..n:0..1"),
 
         # ---------- ③ 成绩：规则与档位（追加在末尾，不改变既有连线的序号） ----------
         ("GPA_RULE", "GPA_RULE_BAND", "分段", "1:n", True),
@@ -746,7 +814,8 @@ MODEL = dict(
 
     # 多态弱引用：只写进报告，不生成联系对象（图上也画不出确定的线）
     weak_refs=[
-        ("AUDIT_LOG", "APPROVAL", "操作日志按「对象类型＋对象标识」弱引用业务对象（R-SP-09）"),
+        ("AUDIT_LOG", "STATUS_CHANGE", "操作日志按「对象类型＋对象标识」弱引用各业务单据，不建强联系（R-SP-09）"),
+        ("ATTACHMENT", "EXEMPTION_APPLY", "附件按单据类型与审批单号逻辑引用业务单，不建强联系（R-KC-25）"),
     ],
 
     # ------------------------------------------------------------------
@@ -761,30 +830,34 @@ MODEL = dict(
             "PROGRAM", "PROGRAM_ITEM", "COURSE", "STUDY_REQUIREMENT", "ASSESSMENT_TYPE", "PLAN", "TEACHING_CLASS", "TERM"],
             context=["COLLEGE", "MAJOR", "CLASS", "TEACHER", "ADMIN"]),
         dict(code="D_KC_B", name="图 7-2 课程与选课（选课侧）", entities=[
-            "ENROLLMENT", "CLASS_SESSION", "SCHEDULE_CHANGE", "ENROLLMENT_WINDOW", "TIMESLOT", "TIMESLOT_OCCUPANCY", "APPROVAL", "APPROVAL_STEP"],
+            "ENROLLMENT", "CLASS_SESSION", "SCHEDULE_CHANGE", "EXEMPTION_APPLY", "ENROLLMENT_WINDOW",
+            "TIMESLOT", "COURSE_APPROVAL_STEP"],
             context=["STUDENT", "TEACHER", "ADMIN", "TEACHING_CLASS", "TERM"]),
         dict(code="D_CJ", name="图 7-5 成绩", entities=[
             "GRADING_SCHEME", "GRADING_ITEM", "GRADE_RECORD", "GRADE_ITEM_SCORE", "GRADE_CHANGE", "GRADE_CHECK",
-            "PAPER_ANALYSIS", "GPA_RULE", "GPA_RULE_BAND"],
-            context=["TEACHING_CLASS", "ENROLLMENT", "APPROVAL", "TEACHER", "EXAM_DEFERRAL"]),
+            "GRADE_REVIEW", "GRADE_APPROVAL_STEP", "PAPER_ANALYSIS", "GPA_RULE", "GPA_RULE_BAND"],
+            context=["TEACHING_CLASS", "ENROLLMENT", "TEACHER", "EXAM_DEFERRAL", "ADMIN"]),
         dict(code="D_KS", name="图 7-6 考试", entities=[
-            "EXAM_SCHEDULE", "EXAM_ROOM", "EXAM_ASSIGNMENT", "EXAM_DEFERRAL"],
-            context=["TEACHING_CLASS", "ROOM", "TEACHER", "ENROLLMENT", "APPROVAL", "TIMESLOT_OCCUPANCY"]),
+            "EXAM_SCHEDULE", "EXAM_ROOM", "EXAM_ASSIGNMENT", "EXAM_DEFERRAL", "EXAM_APPROVAL_STEP"],
+            context=["TEACHING_CLASS", "ROOM", "TEACHER", "ENROLLMENT", "ADMIN"]),
         dict(code="D_XJ", name="图 7-7 学籍", entities=[
-            "STUDENT_STATUS", "STATUS_CHANGE", "CHANGE_TYPE", "CHANGE_RULE", "FAMILY", "GRAD_AUDIT"],
-            context=["STUDENT", "COLLEGE", "MAJOR", "CLASS", "APPROVAL"]),
+            "STUDENT_STATUS", "STATUS_CHANGE", "STATUS_APPROVAL_STEP", "CHANGE_TYPE", "CHANGE_RULE", "FAMILY", "GRAD_AUDIT"],
+            context=["STUDENT", "COLLEGE", "MAJOR", "CLASS", "ADMIN"]),
         dict(code="D_ZY", name="图 7-3 教室与借用", entities=[
-            "BUILDING", "ROOM_TYPE", "ROOM", "ROOM_BOOKING", "TIMESLOT", "TIMESLOT_OCCUPANCY"],
-            context=["TEACHING_CLASS", "TEACHER", "CLASS", "APPROVAL", "APPROVAL_STEP", "EXAM_SCHEDULE", "ENROLLMENT"]),
+            "BUILDING", "ROOM_TYPE", "ROOM", "ROOM_BOOKING", "RESOURCE_APPROVAL_STEP", "TIMESLOT"],
+            context=["TEACHING_CLASS", "TEACHER", "CLASS", "ADMIN", "EXAM_SCHEDULE", "ENROLLMENT"]),
         dict(code="D_BS", name="图 7-8 毕业设计", entities=[
-            "THESIS_TOPIC", "THESIS_TOPIC_APPLY", "THESIS_PROJECT", "THESIS_STAGE_REQ", "THESIS_MATERIAL", "THESIS_CHANGE"],
-            context=["STUDENT", "TEACHER", "APPROVAL"]),
+            "THESIS_TOPIC", "THESIS_TOPIC_APPLY", "THESIS_PROJECT", "THESIS_STAGE_REQ", "THESIS_MATERIAL",
+            "THESIS_CHANGE", "THESIS_APPROVAL_STEP"],
+            context=["STUDENT", "TEACHER", "ADMIN"]),
         dict(code="D_PJ", name="图 7-9a 评教", entities=[
-            "REVIEW_BATCH", "REVIEW_ITEM", "REVIEW_SHEET", "REVIEW_ANSWER"],
+            "REVIEW_BATCH", "REVIEW_ITEM", "REVIEW_RESULT"],
             context=["STUDENT", "TEACHING_CLASS", "TEACHER", "ENROLLMENT"]),
         dict(code="D_SP", name="图 7-9b 审批与审计", entities=[
-            "APPROVAL", "APPROVAL_STEP", "AUDIT_LOG"],
-            context=["TEACHING_CLASS", "ENROLLMENT", "TIMESLOT_OCCUPANCY", "STATUS_CHANGE", "GRADE_CHANGE", "GRADE_CHECK", "EXAM_DEFERRAL",
-                     "THESIS_CHANGE", "THESIS_MATERIAL", "THESIS_TOPIC", "SCHEDULE_CHANGE", "TEACHER", "STUDENT"]),
+            "COURSE_APPROVAL_STEP", "GRADE_APPROVAL_STEP", "EXAM_APPROVAL_STEP",
+            "STATUS_APPROVAL_STEP", "RESOURCE_APPROVAL_STEP", "THESIS_APPROVAL_STEP", "AUDIT_LOG"],
+            context=["SCHEDULE_CHANGE", "EXEMPTION_APPLY", "GRADE_CHANGE", "GRADE_CHECK", "GRADE_REVIEW",
+                     "EXAM_DEFERRAL", "STATUS_CHANGE", "ROOM_BOOKING", "THESIS_TOPIC", "THESIS_MATERIAL",
+                     "THESIS_CHANGE", "ADMIN"]),
     ],
 )

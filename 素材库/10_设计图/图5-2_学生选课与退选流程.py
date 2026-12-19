@@ -22,9 +22,7 @@ LANES = ["学生", "业务服务层", "数据访问层"]
 A_LOCK = "锁教学班行，判余量"
 A_INC = "已选人数 +1"
 A_REC = "写选课记录\n（状态＝已选）"
-A_OCCLOCK = "取占用行锁\n（规范键升序）"
-A_WRITE = "写学生时间片占用（S2）"
-A_OCC = "作废该修读名下的\n时间片占用（S2）"
+A_WLOCK = "锁教学班与选课记录"
 A_DEC = "已选人数 −1（S3）"
 
 BODY = [
@@ -46,8 +44,6 @@ BODY = [
     ], 2),
     ("act", A_INC, 2),
     ("act", A_REC, 2),
-    ("act", A_OCCLOCK, 2),
-    ("act", A_WRITE, 2),
     ("act", "提交选课事务", 1),
     ("act", "提示「选课成功」", 0),
     ("act", "学生对已选课程\n发起退选", 0),
@@ -55,7 +51,7 @@ BODY = [
         ("是", []),
         ("否", [("act", "提示「退选窗口已关闭」", 1), ("end",)]),
     ], 1),
-    ("act", A_OCC, 2),
+    ("act", A_WLOCK, 2),
     ("act", A_DEC, 2),
     ("act", "提交退选事务", 1),
     ("act", "提示「退选成功」", 0),
@@ -64,7 +60,7 @@ BODY = [
 
 TXNS = [
     dict(label="选课事务", start=A_LOCK, end="提交选课事务", fill="#EAF2FB"),
-    dict(label="退选事务", start=A_OCC, end="提交退选事务", fill="#F3F7FC"),
+    dict(label="退选事务", start=A_WLOCK, end="提交退选事务", fill="#F3F7FC"),
 ]
 
 if __name__ == "__main__":

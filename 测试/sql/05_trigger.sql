@@ -7,6 +7,18 @@ SET NAMES utf8mb4;
 
 DROP TRIGGER IF EXISTS trg_approval_step_no_update;
 DROP TRIGGER IF EXISTS trg_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_course_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_course_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_grade_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_grade_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_exam_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_exam_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_status_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_status_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_resource_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_resource_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_thesis_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_thesis_approval_step_no_delete;
 DROP TRIGGER IF EXISTS trg_grade_record_pub_lock;
 DROP TRIGGER IF EXISTS trg_thesis_material_audited;
 DROP TRIGGER IF EXISTS trg_thesis_change_final;
@@ -14,7 +26,7 @@ DROP TRIGGER IF EXISTS trg_teaching_class_redundancy;
 DROP TRIGGER IF EXISTS trg_grade_check_no_dup;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis_upd;
-DROP TRIGGER IF EXISTS trg_review_answer_item_range;
+DROP TRIGGER IF EXISTS trg_review_result_validate;
 
 DROP TRIGGER IF EXISTS trg_plan_identity;
 DROP TRIGGER IF EXISTS trg_class_plan_insert;
@@ -22,7 +34,7 @@ DROP TRIGGER IF EXISTS trg_enrollment_identity;
 DROP TRIGGER IF EXISTS trg_enrollment_update;
 DROP TRIGGER IF EXISTS trg_topic_eligibility;
 DROP TRIGGER IF EXISTS trg_project_eligibility;
-DROP TRIGGER IF EXISTS trg_review_answer_immutable;
+DROP TRIGGER IF EXISTS trg_review_result_immutable;
 DELIMITER $$
 
 -- C19：同一成绩记录（同一成绩项）至多一条在办查卷申请
@@ -35,10 +47,9 @@ BEGIN
     SELECT grade_record_no INTO v_record FROM grade_record WHERE grade_record_no=NEW.grade_record_no FOR UPDATE;
     SELECT COUNT(*) INTO v_dup
       FROM grade_check gc
-      JOIN approval a ON a.approval_no = gc.approval_no
      WHERE gc.grade_record_no = NEW.grade_record_no
        AND IFNULL(gc.item_no, -1) = IFNULL(NEW.item_no, -1)
-       AND a.status IN ('1', '2');
+       AND gc.approval_status IN ('1', '2');
     IF v_dup > 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'TRG: 同一成绩项已有在办的查卷申请，至多一项进行中';
@@ -54,11 +65,9 @@ BEGIN
     IF NEW.grade_mark = '4' THEN
         SELECT COUNT(*) INTO v_ok
           FROM exam_deferral d
-          JOIN approval a ON a.approval_no = d.approval_no
-         JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
+          JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
           JOIN exam_class ec ON ec.exam_no=d.exam_no AND ec.open_no=e.open_no
-         WHERE d.enroll_no=NEW.enroll_no AND a.biz_type='4' AND a.status='3'
-           AND a.applicant_no=e.student_no;
+         WHERE d.enroll_no=NEW.enroll_no AND d.approval_status='3';
         IF v_ok = 0 THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'TRG: 缓考标记须有获准的缓考申请，不得单独落库';
@@ -75,11 +84,9 @@ BEGIN
     IF NEW.grade_mark = '4' AND NOT (NEW.grade_mark <=> OLD.grade_mark) THEN
         SELECT COUNT(*) INTO v_ok_u
           FROM exam_deferral d
-          JOIN approval a ON a.approval_no = d.approval_no
-         JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
+          JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
           JOIN exam_class ec ON ec.exam_no=d.exam_no AND ec.open_no=e.open_no
-         WHERE d.enroll_no=NEW.enroll_no AND a.biz_type='4' AND a.status='3'
-           AND a.applicant_no=e.student_no;
+         WHERE d.enroll_no=NEW.enroll_no AND d.approval_status='3';
         IF v_ok_u = 0 THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'TRG: 缓考标记须有获准的缓考申请，不得单独落库';
@@ -87,69 +94,182 @@ BEGIN
     END IF;
 END$$
 
--- C17：数值型评教得分落在该指标声明的分制内（review_item.value_range 形如 1-5）
-CREATE TRIGGER trg_review_answer_item_range
-BEFORE INSERT ON review_answer
+-- C17／C22：评教结果逐题校验题型、分制与选项，并核对修读、教师、批次和必答指标
+CREATE TRIGGER trg_review_result_validate
+BEFORE INSERT ON review_result
 FOR EACH ROW
 BEGIN
-    DECLARE v_range VARCHAR(10);
-    DECLARE v_low   DECIMAL(5,1);
-    DECLARE v_high  DECIMAL(5,1);
-    DECLARE v_options TEXT;
-    DECLARE v_type CHAR(1);
-    SELECT i.item_type INTO v_type
-    FROM review_sheet h JOIN review_item i ON i.batch_no=h.batch_no AND i.item_code=NEW.item_code
-    JOIN review_batch b ON b.batch_no=h.batch_no JOIN teaching_class tc ON tc.open_no=h.open_no
-    WHERE h.answer_no=NEW.answer_no AND tc.term_code=b.term_code
-      AND DATE(h.submit_time) BETWEEN b.start_date AND b.end_date;
-    IF v_type IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答卷的指标、批次、时间或教学班不匹配';
+    DECLARE v_status CHAR(1);
+    DECLARE v_open CHAR(10);
+    DECLARE v_term VARCHAR(12);
+    SELECT e.status,e.open_no,e.term_code INTO v_status,v_open,v_term
+    FROM enrollment e WHERE e.enroll_no=NEW.enroll_no;
+    IF v_status IS NULL OR v_status<>'1' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
     END IF;
-    IF (NEW.num_score IS NOT NULL)+(NEW.opt_answer IS NOT NULL)+(NEW.text_answer IS NOT NULL)<>1
-       OR (v_type='1' AND NEW.num_score IS NULL) OR (v_type='2' AND NEW.opt_answer IS NULL)
-       OR (v_type='3' AND COALESCE(TRIM(NEW.text_answer),'')='') THEN
+    IF NOT EXISTS (SELECT 1 FROM teaching_assignment ta
+                   WHERE ta.open_no=v_open AND ta.teacher_no=NEW.teacher_no)
+       OR NOT EXISTS (SELECT 1 FROM review_batch b
+                      WHERE b.batch_no=NEW.batch_no AND b.type='1' AND b.term_code=v_term
+                        AND DATE(NEW.submit_time) BETWEEN b.start_date AND b.end_date) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
+    END IF;
+    IF NEW.answers IS NULL OR JSON_TYPE(NEW.answers)<>'ARRAY' OR JSON_LENGTH(NEW.answers)=0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少逐题答案';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        LEFT JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE i.item_code IS NULL
+    ) OR EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        GROUP BY j.item_code HAVING COUNT(*)>1
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次或题目归属不匹配';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score',
+            opt_answer VARCHAR(100) PATH '$.opt_answer',
+            text_answer TEXT PATH '$.text_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE (j.num_score IS NOT NULL)+(j.opt_answer IS NOT NULL)+(j.text_answer IS NOT NULL)<>1
+           OR (i.item_type='1' AND j.num_score IS NULL)
+           OR (i.item_type='2' AND j.opt_answer IS NULL)
+           OR (i.item_type='3' AND COALESCE(TRIM(j.text_answer),'')='')
+    ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答案与题型不符';
     END IF;
-    IF NEW.num_score IS NOT NULL THEN
-        SELECT value_range INTO v_range FROM review_item WHERE item_code = NEW.item_code;
-        IF v_range LIKE '%-%' THEN
-            SET v_low  = CAST(SUBSTRING_INDEX(v_range, '-', 1) AS DECIMAL(5,1));
-            SET v_high = CAST(SUBSTRING_INDEX(v_range, '-', -1) AS DECIMAL(5,1));
-            IF NEW.num_score < v_low OR NEW.num_score > v_high THEN
-                SIGNAL SQLSTATE '45000'
-                    SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
-            END IF;
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.num_score IS NOT NULL AND i.value_range LIKE '%-%'
+          AND (j.num_score < CAST(SUBSTRING_INDEX(i.value_range,'-',1) AS DECIMAL(5,1))
+            OR j.num_score > CAST(SUBSTRING_INDEX(i.value_range,'-',-1) AS DECIMAL(5,1)))
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
     END IF;
     -- 选项答案的取值随问卷而定，写死值域没有意义，按指标声明的选项集合校验
-    IF NEW.opt_answer IS NOT NULL THEN
-        SELECT options INTO v_options FROM review_item WHERE item_code = NEW.item_code;
-        IF v_options IS NOT NULL
-           AND LOCATE(CONCAT('|',NEW.opt_answer,'|'),CONCAT('|',v_options,'|'))=0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            opt_answer VARCHAR(100) PATH '$.opt_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.opt_answer IS NOT NULL AND i.options IS NOT NULL
+          AND LOCATE(CONCAT('|',j.opt_answer,'|'),CONCAT('|',i.options,'|'))=0
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM review_item i
+        WHERE i.batch_no=NEW.batch_no AND i.required_flag='1'
+          AND NOT EXISTS (
+            SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+                item_code VARCHAR(64) PATH '$.item_code')) j
+            WHERE j.item_code=i.item_code)
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少必答指标';
     END IF;
 END$$
 
--- C20：审批记录只追加不可改删
-CREATE TRIGGER trg_review_answer_immutable BEFORE UPDATE ON review_answer FOR EACH ROW
+-- C22：已提交的评教结果不得覆盖
+CREATE TRIGGER trg_review_result_immutable BEFORE UPDATE ON review_result FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交答卷不得覆盖';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交评教结果不得覆盖';
 END$$
 
-CREATE TRIGGER trg_approval_step_no_update
-BEFORE UPDATE ON approval_step
+CREATE TRIGGER trg_course_approval_step_no_update
+BEFORE UPDATE ON course_approval_step
 FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 审批记录只可追加，不允许修改';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
 END$$
 
-CREATE TRIGGER trg_approval_step_no_delete
-BEFORE DELETE ON approval_step
+CREATE TRIGGER trg_course_approval_step_no_delete
+BEFORE DELETE ON course_approval_step
 FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 审批记录只可追加，不允许删除';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_grade_approval_step_no_update
+BEFORE UPDATE ON grade_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_grade_approval_step_no_delete
+BEFORE DELETE ON grade_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_exam_approval_step_no_update
+BEFORE UPDATE ON exam_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_exam_approval_step_no_delete
+BEFORE DELETE ON exam_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_status_approval_step_no_update
+BEFORE UPDATE ON status_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_status_approval_step_no_delete
+BEFORE DELETE ON status_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_resource_approval_step_no_update
+BEFORE UPDATE ON resource_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_resource_approval_step_no_delete
+BEFORE DELETE ON resource_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_thesis_approval_step_no_update
+BEFORE UPDATE ON thesis_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_thesis_approval_step_no_delete
+BEFORE DELETE ON thesis_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
 END$$
 
 -- C21：已发布成绩的身份列与发布时间不得改写（总评由改分过程按审批结果写入，不拦）
@@ -176,9 +296,7 @@ BEFORE UPDATE ON thesis_material
 FOR EACH ROW
 BEGIN
     IF OLD.audit_result = '2' THEN
-        IF NOT (NEW.storage_uri <=> OLD.storage_uri)
-           OR NOT (NEW.checksum <=> OLD.checksum)
-           OR NOT (NEW.file_name <=> OLD.file_name) THEN
+        IF NOT (NEW.storage_uri <=> OLD.storage_uri) THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已审阶段提交的文件不得覆盖，需重新提交';
         END IF;
     END IF;
@@ -189,9 +307,7 @@ CREATE TRIGGER trg_thesis_change_final
 BEFORE UPDATE ON thesis_change
 FOR EACH ROW
 BEGIN
-    DECLARE v_approval CHAR(1) DEFAULT NULL;
-    SELECT status INTO v_approval FROM approval WHERE approval_no = OLD.approval_no;
-    IF v_approval = '3' AND NOT (NEW.old_value <=> OLD.old_value) THEN
+    IF OLD.approval_status = '3' AND NOT (NEW.old_value <=> OLD.old_value) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已终审变更单的原值列不可改写';
     END IF;
 END$$
@@ -222,9 +338,9 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 教学班不能更换课程、学期或引用不匹配的计划';
     END IF;
     IF NEW.capacity>OLD.capacity AND EXISTS (
-        SELECT 1 FROM timeslot_occupancy o JOIN room r ON o.resource_id=CONCAT(r.building_code,'-',r.room_no)
-        WHERE o.source_doc_no=OLD.open_no AND o.term_code=OLD.term_code AND o.resource_type='1'
-          AND o.status='1' AND o.source_type IN ('1','4') AND r.capacity<NEW.capacity FOR SHARE
+        SELECT 1 FROM class_session s JOIN room r
+          ON r.building_code=s.building_code AND r.room_no=s.room_no
+        WHERE s.open_no=OLD.open_no AND s.status='1' AND r.capacity<NEW.capacity FOR SHARE
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 扩容超过现有教室容量';
     END IF;

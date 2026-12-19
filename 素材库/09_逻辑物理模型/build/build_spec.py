@@ -23,6 +23,8 @@ def physical(marker: str) -> tuple[str, int | None, int | None]:
     text = (marker or '').strip().upper()
     if text == 'TXT':
         return 'TEXT', None, None
+    if text == 'JSON':
+        return 'JSON', None, None
     if text == 'I':
         return 'INT', None, None
     if text == 'TI':
@@ -56,7 +58,7 @@ def logical(base: str, length: int | None, scale: int | None) -> str:
         return f'N{length},{scale}' if scale else f'N{length}'
     if base == 'TINYINT':
         return 'BL' if length == 1 else 'TI'
-    return {'INT': 'I', 'DATE': 'D', 'TIME': 'TM', 'DATETIME': 'DT', 'TEXT': 'TXT'}[base]
+    return {'INT': 'I', 'DATE': 'D', 'TIME': 'TM', 'DATETIME': 'DT', 'TEXT': 'TXT', 'JSON': 'JSON'}[base]
 
 
 def type_text(base: str, length: int | None, scale: int | None) -> str:
@@ -108,6 +110,17 @@ EXTRA_TYPES = {
 RENAME = {
     ('STUDENT', 'ID_CARD'): ('id_card_hash', '证件号哈希', 'A64'),
     ('TEACHER', 'ID_CARD'): ('id_card_hash', '证件号哈希', 'A64'),
+}
+
+# 毕设课题与阶段提交可以先存在、后发起审批，这些关键字段允许为空
+NULLABLE_KEY_FIELDS = {
+    ('thesis_topic', 'apply_time'),
+    ('thesis_topic', 'approval_no'),
+    ('thesis_topic', 'current_step'),
+    ('thesis_topic', 'approval_status'),
+    ('thesis_material', 'approval_no'),
+    ('thesis_material', 'current_step'),
+    ('thesis_material', 'approval_status'),
 }
 
 
@@ -168,7 +181,8 @@ def main() -> int:
                     warnings.append(f'{code}.{field} 缺类型，按 VARCHAR(50) 处理')
                     marker = 'VA50'
                 base, length, scale = physical(marker)
-                own(field, name=field, base=base, length=length, scale=scale, nullable=False)
+                own(field, name=field, base=base, length=length, scale=scale,
+                    nullable=(code, field) in NULLABLE_KEY_FIELDS)
 
         if not detail and entity in entities:
             for attr in entities[entity]['attrs']:
@@ -196,7 +210,7 @@ def main() -> int:
     by_code = {table['code']: table for table in tables}
 
     # 核心表给的列类型是准绳：非核心表里的键列取核心表的类型，外键连接不会类型错位。
-    # 非键列各按自己的属性标记取类型——同名的非键列（结论、时刻、文件名一类）语义不同，
+    # 非键列各按自己的属性标记取类型——同名的非键列（结论、时刻、存储路径一类）语义不同，
     # 一律按核心表拉平会把 TEXT 式的自由文本塞给编码列。
     preferred = {}
     for row in doc['schema']:

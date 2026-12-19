@@ -4,12 +4,12 @@
 -- 目标环境：MySQL 8.0，字符集 utf8mb4，存储引擎 InnoDB
 --
 -- 本脚本按顺序建立：
---   1. 66 张基表（含主键、候选键唯一约束、外键、检查约束、生成列）
---   2. 12 条二级索引
---   3. 19 个视图（行级可见范围按会话身份裁剪）
+--   1. 70 张基表（含主键、候选键唯一约束、外键、检查约束、生成列）
+--   2. 16 条二级索引
+--   3. 20 个视图（行级可见范围按会话身份裁剪）
 --   4. 28 个存储过程（受控写入口与业务封装）
 --   5. 10 个函数（3 个计算函数、7 个视图行级判定函数）
---   6. 17 个触发器（不可改写、依据校验、冗余一致性）
+--   6. 27 个触发器（不可改写、依据校验、冗余一致性）
 --
 -- 运行方式：mysql -u <用户> -p < 03-建库脚本.sql
 -- 脚本自带建库与 USE 语句，重复执行会重建同名库中的全部对象。
@@ -22,17 +22,23 @@ USE `edu_system`;
 
 -- 高校教务管理系统 建库脚本
 -- 由 build/gen_ddl.py 从物理模型（教务系统物理模型.pdm）与补充定义生成，请勿手工修改
--- 共 66 张表、540 个模型列，另加 created_at 与 updated_at
+-- 共 70 张表、603 个模型列，另加 created_at 与 updated_at
 -- 目标 MySQL 8.0，utf8mb4 / utf8mb4_0900_ai_ci，全部 InnoDB
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `timeslot_occupancy`;
+DROP TABLE IF EXISTS `thesis_approval_step`;
+DROP TABLE IF EXISTS `resource_approval_step`;
+DROP TABLE IF EXISTS `status_approval_step`;
+DROP TABLE IF EXISTS `exam_approval_step`;
+DROP TABLE IF EXISTS `grade_approval_step`;
+DROP TABLE IF EXISTS `course_approval_step`;
 DROP TABLE IF EXISTS `class_major`;
 DROP TABLE IF EXISTS `room_booking`;
 DROP TABLE IF EXISTS `class_session`;
-DROP TABLE IF EXISTS `review_sheet`;
 DROP TABLE IF EXISTS `exam_assignment`;
 DROP TABLE IF EXISTS `thesis_change`;
 DROP TABLE IF EXISTS `thesis_material`;
@@ -40,7 +46,7 @@ DROP TABLE IF EXISTS `thesis_stage_req`;
 DROP TABLE IF EXISTS `thesis_project`;
 DROP TABLE IF EXISTS `thesis_topic_apply`;
 DROP TABLE IF EXISTS `thesis_topic`;
-DROP TABLE IF EXISTS `review_answer`;
+DROP TABLE IF EXISTS `review_result`;
 DROP TABLE IF EXISTS `review_item`;
 DROP TABLE IF EXISTS `review_batch`;
 DROP TABLE IF EXISTS `teaching_qualification`;
@@ -84,9 +90,8 @@ DROP TABLE IF EXISTS `program`;
 DROP TABLE IF EXISTS `course`;
 DROP TABLE IF EXISTS `attachment`;
 DROP TABLE IF EXISTS `audit_log`;
-DROP TABLE IF EXISTS `approval_step`;
-DROP TABLE IF EXISTS `approval`;
-DROP TABLE IF EXISTS `timeslot_occupancy`;
+DROP TABLE IF EXISTS `grade_review`;
+DROP TABLE IF EXISTS `exemption_apply`;
 DROP TABLE IF EXISTS `timeslot`;
 DROP TABLE IF EXISTS `term`;
 DROP TABLE IF EXISTS `admin`;
@@ -96,7 +101,7 @@ DROP TABLE IF EXISTS `class`;
 DROP TABLE IF EXISTS `major`;
 DROP TABLE IF EXISTS `college`;
 
--- 建表：按九个域分块，共 66 张
+-- 建表：按九个域分块，共 70 张
 
 -- ============================================================================
 -- ① 组织与人员（8 张）
@@ -229,7 +234,7 @@ CREATE TABLE `teaching_qualification` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='授课资格';
 
 -- ============================================================================
--- ② 课程与选课（18 张）
+-- ② 课程与选课（19 张）
 -- ============================================================================
 
 CREATE TABLE `term` (
@@ -510,10 +515,14 @@ CREATE TABLE `schedule_change` (
   `through_week` tinyint COMMENT '原结束周',
   `target_teacher_no` char(20) COMMENT '目标任课工号',
   `effect_time` datetime(3) COMMENT '生效时间',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_SCHEDULE_CHANGE` PRIMARY KEY (`change_no`)
   , CONSTRAINT `SCHEDULE_CHANGE_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_SCHEDULE_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_SCHEDULE_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_SCHEDULE_CHANGE_CHANGE_TYPE` CHECK (`change_type` IN ('1', '2'))
   , CONSTRAINT `CK_SCHEDULE_CHANGE_TARGET_WEEK_PARITY` CHECK (`target_week_parity` IN ('0', '1', '2'))
   , CONSTRAINT `CK_SCHEDULE_CHANGE_TARGET_WEEKDAY` CHECK (`target_weekday` BETWEEN 1 AND 7)
@@ -523,22 +532,42 @@ CREATE TABLE `schedule_change` (
   , CONSTRAINT `CK_SCHEDULE_CHANGE_TARGET_END_WEEK` CHECK (`target_end_week` BETWEEN 1 AND 26 AND `target_end_week` >= `target_start_week`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='调课单';
 
+CREATE TABLE `exemption_apply` (
+  `exempt_no` char(30) NOT NULL COMMENT '免听申请号',
+  `enroll_no` int NOT NULL COMMENT '选课记录号',
+  `reason` text COMMENT '申请事由',
+  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
+  `confirm_no` char(20) COMMENT '教师确认人工号',
+  `confirm_result` char(1) COMMENT '教师确认结果',
+  `confirm_time` datetime(3) COMMENT '教师确认时间',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_EXEMPTION_APPLY` PRIMARY KEY (`exempt_no`)
+  , CONSTRAINT `EXEMPTION_APPLY_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_EXEMPTION_APPLY_CONFIRM_RESULT` CHECK (`confirm_result` IN ('1', '2'))
+  , CONSTRAINT `CK_EXEMPTION_APPLY_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_EXEMPTION_APPLY_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='免听申请';
+
 CREATE TABLE `attachment` (
   `attachment_no` int NOT NULL AUTO_INCREMENT,
   `doc_type` char(2) NOT NULL,
   `material_type` char(1) NOT NULL,
-  `file_name` varchar(200) NOT NULL,
   `storage_uri` varchar(200) NOT NULL,
+  `approval_no` char(30) NOT NULL,
   `uploader_no` char(20),
   `upload_time` datetime(3) NOT NULL,
-  `approval_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_ATTACHMENT` PRIMARY KEY (`attachment_no`)
+  , CONSTRAINT `CK_ATTACHMENT_DOC_TYPE` CHECK (`doc_type` IN ('1', '2', '3', '4', '5', '6', '7', '8', '9', '10'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='附件';
 
 -- ============================================================================
--- ③ 成绩（9 张）
+-- ③ 成绩（10 张）
 -- ============================================================================
 
 CREATE TABLE `gpa_rule` (
@@ -639,15 +668,20 @@ CREATE TABLE `grade_change` (
   `new_score` decimal(5,1) COMMENT '新成绩',
   `reason` text COMMENT '变更原因',
   `evidence_ref` varchar(200) COMMENT '凭据引用',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人工号',
   `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
   `effect_time` datetime(3) COMMENT '生效时间',
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `prev_change_no` char(30) COMMENT '重提前序单号',
   `grade_check_no` char(30) COMMENT '查卷申请号',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_GRADE_CHANGE` PRIMARY KEY (`grade_change_no`)
   , CONSTRAINT `GRADE_CHANGE_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_GRADE_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_GRADE_CHANGE_OLD_SCORE` CHECK (`old_score` BETWEEN 0 AND 100)
   , CONSTRAINT `CK_GRADE_CHANGE_NEW_SCORE` CHECK (`new_score` BETWEEN 0 AND 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='改分申请';
@@ -661,12 +695,34 @@ CREATE TABLE `grade_check` (
   `check_conclusion` varchar(200) COMMENT '查卷结论',
   `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_GRADE_CHECK` PRIMARY KEY (`grade_check_no`)
   , CONSTRAINT `GRADE_CHECK_UK1` UNIQUE (`approval_no`)
   , CONSTRAINT `CK_GRADE_CHECK_TARGET_TYPE` CHECK (`target_type` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_CHECK_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_CHECK_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='查卷申请';
+
+CREATE TABLE `grade_review` (
+  `review_no` char(30) NOT NULL COMMENT '成绩审核申请号',
+  `open_no` char(10) NOT NULL COMMENT '开课编号',
+  `enroll_no` int COMMENT '选课记录号',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人工号',
+  `reason` text COMMENT '申请事由',
+  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_GRADE_REVIEW` PRIMARY KEY (`review_no`)
+  , CONSTRAINT `GRADE_REVIEW_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_GRADE_REVIEW_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_REVIEW_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='成绩审核申请';
 
 CREATE TABLE `paper_analysis` (
   `open_no` char(10) NOT NULL,
@@ -741,15 +797,19 @@ CREATE TABLE `exam_deferral` (
   `deferral_no` char(30) NOT NULL,
   `reason` text NOT NULL,
   `material_ref` varchar(200) NOT NULL,
+  `approval_no` char(30) NOT NULL,
+  `current_step` char(1) NOT NULL DEFAULT '1',
+  `approval_status` char(1) NOT NULL DEFAULT '1',
   `apply_date` date NOT NULL,
   `enroll_no` int NOT NULL,
   `exam_no` char(30) NOT NULL,
-  `approval_no` char(30) NOT NULL,
   `prev_deferral_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_EXAM_DEFERRAL` PRIMARY KEY (`deferral_no`)
   , CONSTRAINT `EXAM_DEFERRAL_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_EXAM_DEFERRAL_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_EXAM_DEFERRAL_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='缓考申请';
 
 CREATE TABLE `exam_assignment` (
@@ -814,6 +874,8 @@ CREATE TABLE `status_change` (
   `change_no` char(30) NOT NULL COMMENT '异动单号',
   `student_no` char(20) NOT NULL COMMENT '学号',
   `type_code` char(20) NOT NULL COMMENT '异动类别',
+  `applicant_type` char(1) NOT NULL DEFAULT '2' COMMENT '申请人类型',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人编号',
   `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
   `effect_term` varchar(12) COMMENT '生效学期',
   `old_snapshot` text NOT NULL COMMENT '原值快照',
@@ -823,10 +885,16 @@ CREATE TABLE `status_change` (
   `effect_time` datetime(3) COMMENT '生效时间',
   `effect_operator` char(20) COMMENT '生效人工号',
   `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_STATUS_CHANGE` PRIMARY KEY (`change_no`)
+  , CONSTRAINT `STATUS_CHANGE_UK1` UNIQUE (`approval_no`)
   , CONSTRAINT `CK_STATUS_CHANGE_EFFECT_STATUS` CHECK (`effect_status` IN ('1', '2', '3'))
+  , CONSTRAINT `CK_STATUS_CHANGE_APPLICANT_TYPE` CHECK (`applicant_type` IN ('1', '2'))
+  , CONSTRAINT `CK_STATUS_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_STATUS_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='学籍异动';
 
 CREATE TABLE `family` (
@@ -859,7 +927,7 @@ CREATE TABLE `grad_audit` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕业资格审核';
 
 -- ============================================================================
--- ⑥ 教室与时间资源（6 张）
+-- ⑥ 教室与时间资源（5 张）
 -- ============================================================================
 
 CREATE TABLE `building` (
@@ -912,39 +980,14 @@ CREATE TABLE `timeslot` (
   , CONSTRAINT `PK_TIMESLOT` PRIMARY KEY (`term_code`, `period_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='节次基准';
 
-CREATE TABLE `timeslot_occupancy` (
-  `resource_type` char(1) NOT NULL COMMENT '资源类型',
-  `resource_id` varchar(60) NOT NULL COMMENT '资源标识',
-  `term_code` varchar(12) NOT NULL COMMENT '学年学期码',
-  `weekday` tinyint NOT NULL COMMENT '星期',
-  `start_period` tinyint NOT NULL COMMENT '起始节',
-  `start_week` tinyint NOT NULL COMMENT '起始周',
-  `end_week` tinyint NOT NULL COMMENT '结束周',
-  `week_parity` char(1) NOT NULL DEFAULT '0' COMMENT '单双周',
-  `end_period` tinyint NOT NULL COMMENT '结束节',
-  `source_type` char(1) NOT NULL COMMENT '来源类型',
-  `source_doc_no` varchar(30) COMMENT '来源单据号',
-  `status` char(1) NOT NULL DEFAULT '1' COMMENT '状态',
-  `session_no` int COMMENT '上课安排号',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_TIMESLOT_OCCUPANCY` PRIMARY KEY (`resource_type`, `resource_id`, `term_code`, `weekday`, `start_period`, `start_week`, `end_week`, `week_parity`)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_RESOURCE_TYPE` CHECK (`resource_type` IN ('1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_WEEK_PARITY` CHECK (`week_parity` IN ('0', '1', '2'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_SOURCE_TYPE` CHECK (`source_type` IN ('1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_STATUS` CHECK (`status` IN ('1', '0'))
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_WEEKDAY` CHECK (`weekday` BETWEEN 1 AND 7)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_START_PERIOD` CHECK (`start_period` BETWEEN 1 AND 14)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_END_PERIOD` CHECK (`end_period` BETWEEN 1 AND 14 AND `end_period` >= `start_period`)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_START_WEEK` CHECK (`start_week` BETWEEN 1 AND 26)
-  , CONSTRAINT `CK_TIMESLOT_OCCUPANCY_END_WEEK` CHECK (`end_week` BETWEEN 1 AND 26 AND `end_week` >= `start_week`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='时间片占用';
-
 CREATE TABLE `room_booking` (
-  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `approval_no` char(30) NOT NULL COMMENT '借用单号',
   `term_code` varchar(12) NOT NULL COMMENT '学年学期码',
   `building_code` char(8) NOT NULL COMMENT '教学楼号',
   `room_no` char(10) NOT NULL COMMENT '教室号',
+  `applicant_no` char(20) NOT NULL COMMENT '申请人工号',
+  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
+  `reason` text COMMENT '申请事由',
   `people_count` int NOT NULL COMMENT '使用人数',
   `weekday` tinyint NOT NULL COMMENT '星期',
   `start_period` tinyint NOT NULL COMMENT '起始节',
@@ -952,10 +995,14 @@ CREATE TABLE `room_booking` (
   `start_week` tinyint NOT NULL COMMENT '起始周',
   `end_week` tinyint NOT NULL COMMENT '结束周',
   `week_parity` char(1) NOT NULL COMMENT '周型',
+  `current_step` char(1) NOT NULL DEFAULT '1' COMMENT '当前环节',
+  `approval_status` char(1) NOT NULL DEFAULT '1' COMMENT '审批状态',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_ROOM_BOOKING` PRIMARY KEY (`approval_no`)
   , CONSTRAINT `CK_ROOM_BOOKING_WEEK_PARITY` CHECK (`week_parity` IN ('0', '1', '2'))
+  , CONSTRAINT `CK_ROOM_BOOKING_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_ROOM_BOOKING_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_ROOM_BOOKING_PEOPLE_COUNT` CHECK (`people_count` > 0)
   , CONSTRAINT `CK_ROOM_BOOKING_WEEKDAY` CHECK (`weekday` BETWEEN 1 AND 7)
   , CONSTRAINT `CK_ROOM_BOOKING_END_PERIOD` CHECK (`start_period` BETWEEN 1 AND 14 AND `end_period` BETWEEN `start_period` AND 14)
@@ -975,6 +1022,10 @@ CREATE TABLE `thesis_topic` (
   `tutor_outside` varchar(60) NOT NULL,
   `capacity` int NOT NULL,
   `pub_status` char(1) NOT NULL DEFAULT '1',
+  `apply_time` datetime(3),
+  `approval_no` char(30),
+  `current_step` char(1),
+  `approval_status` char(1),
   `source` char(1),
   `type` char(1),
   `research_dir` varchar(60),
@@ -982,10 +1033,12 @@ CREATE TABLE `thesis_topic` (
   `scope` text,
   `tutor_no` char(20) NOT NULL,
   `tutor_no2` char(20),
-  `approval_no` char(30),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_THESIS_TOPIC` PRIMARY KEY (`topic_no`)
+  , CONSTRAINT `THESIS_TOPIC_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_THESIS_TOPIC_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_TOPIC_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_THESIS_TOPIC_PUB_STATUS` CHECK (`pub_status` IN ('1', '2', '3'))
   , CONSTRAINT `CK_THESIS_TOPIC_CAPACITY` CHECK (`capacity` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设课题';
@@ -1048,38 +1101,46 @@ CREATE TABLE `thesis_stage_req` (
 CREATE TABLE `thesis_material` (
   `task_no` char(30) NOT NULL,
   `req_no` int NOT NULL,
+  `storage_uri` varchar(200) NOT NULL,
   `submit_time` datetime(3) NOT NULL,
   `audit_result` char(1) NOT NULL,
   `audit_opinion` text NOT NULL,
   `auditor_no` char(20) NOT NULL,
-  `file_name` varchar(200),
-  `storage_uri` varchar(200),
-  `checksum` char(64),
-  `audit_time` datetime(3),
   `approval_no` char(30),
+  `current_step` char(1),
+  `approval_status` char(1),
+  `audit_time` datetime(3),
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_THESIS_MATERIAL` PRIMARY KEY (`task_no`, `req_no`)
+  , CONSTRAINT `THESIS_MATERIAL_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_THESIS_MATERIAL_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_MATERIAL_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
   , CONSTRAINT `CK_THESIS_MATERIAL_AUDIT_RESULT` CHECK (`audit_result` IN ('1', '2', '3'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设阶段提交';
 
 CREATE TABLE `thesis_change` (
   `change_no` char(30) NOT NULL,
   `type` char(1) NOT NULL,
+  `apply_time` datetime(3) NOT NULL,
   `effect_time` datetime(3) NOT NULL,
+  `approval_no` char(30) NOT NULL,
+  `current_step` char(1) NOT NULL DEFAULT '1',
+  `approval_status` char(1) NOT NULL DEFAULT '1',
   `old_value` text,
   `new_value` text,
   `reason` text,
   `project_no` char(30) NOT NULL,
-  `approval_no` char(30) NOT NULL,
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
   , CONSTRAINT `PK_THESIS_CHANGE` PRIMARY KEY (`change_no`)
   , CONSTRAINT `THESIS_CHANGE_UK1` UNIQUE (`approval_no`)
+  , CONSTRAINT `CK_THESIS_CHANGE_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_CHANGE_APPROVAL_STATUS` CHECK (`approval_status` IN ('0', '1', '2', '3', '4', '5'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设变更申请';
 
 -- ============================================================================
--- ⑧ 评教（4 张）
+-- ⑧ 评教（3 张）
 -- ============================================================================
 
 CREATE TABLE `review_batch` (
@@ -1116,59 +1177,103 @@ CREATE TABLE `review_item` (
   , CONSTRAINT `CK_REVIEW_ITEM_REQUIRED_FLAG` CHECK (`required_flag` IN ('1', '0'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='问卷指标';
 
-CREATE TABLE `review_sheet` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
+CREATE TABLE `review_result` (
+  `enroll_no` int NOT NULL COMMENT '选课记录号',
+  `teacher_no` char(20) NOT NULL COMMENT '被评教师工号',
   `batch_no` char(30) NOT NULL COMMENT '批次号',
-  `open_no` char(10) NOT NULL COMMENT '开课编号',
-  `teacher_no` char(20) NOT NULL COMMENT '被评教师',
   `submit_time` datetime(3) NOT NULL COMMENT '提交时间',
+  `answers` json NOT NULL COMMENT '问卷答案',
+  `total_score` decimal(5,1) COMMENT '总评分',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_SHEET` PRIMARY KEY (`answer_no`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='匿名答卷';
-
-CREATE TABLE `review_answer` (
-  `answer_no` char(30) NOT NULL COMMENT '答卷号',
-  `item_code` char(20) NOT NULL COMMENT '指标代码',
-  `num_score` decimal(5,1) COMMENT '数值得分',
-  `opt_answer` char(1) COMMENT '选项答案',
-  `text_answer` text COMMENT '文本答案',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_REVIEW_ANSWER` PRIMARY KEY (`answer_no`, `item_code`)
-  , CONSTRAINT `CK_REVIEW_ANSWER_NUM_SCORE` CHECK (`num_score` BETWEEN 0 AND 100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教答案';
+  , CONSTRAINT `PK_REVIEW_RESULT` PRIMARY KEY (`enroll_no`, `teacher_no`)
+  , CONSTRAINT `CK_REVIEW_RESULT_TOTAL_SCORE` CHECK (`total_score` BETWEEN 0 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='评教结果';
 
 -- ============================================================================
--- ⑨ 审批与审计（3 张）
+-- ⑨ 审批与审计（7 张）
 -- ============================================================================
 
-CREATE TABLE `approval` (
-  `approval_no` char(30) NOT NULL COMMENT '单据号',
-  `biz_type` char(2) NOT NULL COMMENT '业务类型',
-  `current_step` char(1) NOT NULL COMMENT '当前环节',
-  `status` char(1) NOT NULL COMMENT '状态',
-  `applicant_type` char(1) NOT NULL COMMENT '申请人类型',
-  `applicant_no` char(20) NOT NULL COMMENT '申请人编号',
-  `open_no` char(10) COMMENT '教学班编号',
-  `enroll_no` int COMMENT '选课记录号',
-  `apply_time` datetime(3) NOT NULL COMMENT '申请时间',
-  `reason` text COMMENT '申请事由',
-  `confirm_no` char(20) COMMENT '教师确认人工号',
-  `confirm_result` char(1) COMMENT '教师确认结果',
-  `confirm_time` datetime(3) COMMENT '教师确认时间',
-  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
-  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_APPROVAL` PRIMARY KEY (`approval_no`)
-  , CONSTRAINT `CK_APPROVAL_BIZ_TYPE` CHECK (`biz_type` IN ('1', '2', '3', '4', '5', '6', '7', '8', '9', '10'))
-  , CONSTRAINT `CK_APPROVAL_CURRENT_STEP` CHECK (`current_step` IN ('1', '2'))
-  , CONSTRAINT `CK_APPROVAL_STATUS` CHECK (`status` IN ('0', '1', '2', '3', '4', '5'))
-  , CONSTRAINT `CK_APPROVAL_CONFIRM_RESULT` CHECK (`confirm_result` IN ('1', '2'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='审批单';
-
-CREATE TABLE `approval_step` (
+CREATE TABLE `course_approval_step` (
   `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
-  `approval_no` char(30) NOT NULL COMMENT '单据号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `change_no` char(30) COMMENT '调课单号',
+  `exempt_no` char(30) COMMENT '免听申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_COURSE_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `COURSE_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_COURSE_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_COURSE_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+  , CONSTRAINT `CK_COURSE_APPROVAL_STEP_PARENT` CHECK ((`change_no` IS NOT NULL) + (`exempt_no` IS NOT NULL) = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='课程审批记录';
+
+CREATE TABLE `grade_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `grade_change_no` char(30) COMMENT '改分申请号',
+  `grade_check_no` char(30) COMMENT '查卷申请号',
+  `review_no` char(30) COMMENT '成绩审核申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_GRADE_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `GRADE_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_GRADE_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_GRADE_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+  , CONSTRAINT `CK_GRADE_APPROVAL_STEP_PARENT` CHECK ((`grade_change_no` IS NOT NULL) + (`grade_check_no` IS NOT NULL) + (`review_no` IS NOT NULL) = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='成绩审批记录';
+
+CREATE TABLE `exam_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `deferral_no` char(30) NOT NULL COMMENT '缓考申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_EXAM_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `EXAM_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_EXAM_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_EXAM_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='考试审批记录';
+
+CREATE TABLE `status_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `change_no` char(30) NOT NULL COMMENT '异动单号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_STATUS_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `STATUS_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_STATUS_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_STATUS_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='学籍审批记录';
+
+CREATE TABLE `resource_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
   `step_ord` tinyint NOT NULL COMMENT '环节序号',
   `step_name` varchar(20) NOT NULL COMMENT '环节名',
   `admin_no` char(20) NOT NULL COMMENT '审批人工号',
@@ -1177,11 +1282,33 @@ CREATE TABLE `approval_step` (
   `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
   `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
   `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
-  , CONSTRAINT `PK_APPROVAL_STEP` PRIMARY KEY (`step_id`)
-  , CONSTRAINT `APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
-  , CONSTRAINT `CK_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
-  , CONSTRAINT `CK_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='审批记录';
+  , CONSTRAINT `PK_RESOURCE_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `RESOURCE_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_RESOURCE_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_RESOURCE_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='教室审批记录';
+
+CREATE TABLE `thesis_approval_step` (
+  `step_id` int NOT NULL AUTO_INCREMENT COMMENT '记录号',
+  `approval_no` char(30) NOT NULL COMMENT '审批单号',
+  `step_ord` tinyint NOT NULL COMMENT '环节序号',
+  `step_name` varchar(20) NOT NULL COMMENT '环节名',
+  `admin_no` char(20) NOT NULL COMMENT '审批人工号',
+  `result` char(1) NOT NULL COMMENT '审批结果',
+  `opinion` text COMMENT '审批意见',
+  `approve_time` datetime(3) NOT NULL COMMENT '审批时间',
+  `topic_no` char(30) COMMENT '课题编号',
+  `material_task_no` char(30) COMMENT '提交任务号',
+  `material_req_no` int COMMENT '提交阶段号',
+  `change_no` char(30) COMMENT '变更申请号',
+  `created_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+  `updated_at` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间'
+  , CONSTRAINT `PK_THESIS_APPROVAL_STEP` PRIMARY KEY (`step_id`)
+  , CONSTRAINT `THESIS_APPROVAL_STEP_UK1` UNIQUE (`approval_no`, `step_ord`)
+  , CONSTRAINT `CK_THESIS_APPROVAL_STEP_RESULT` CHECK (`result` IN ('1', '2'))
+  , CONSTRAINT `CK_THESIS_APPROVAL_STEP_STEP_ORD` CHECK (`step_ord` BETWEEN 1 AND 2)
+  , CONSTRAINT `CK_THESIS_APPROVAL_STEP_PARENT` CHECK (((`material_task_no` IS NULL AND `material_req_no` IS NULL) OR (`material_task_no` IS NOT NULL AND `material_req_no` IS NOT NULL)) AND ((`topic_no` IS NOT NULL) + (`change_no` IS NOT NULL) + (`material_task_no` IS NOT NULL) = 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='毕设审批记录';
 
 CREATE TABLE `audit_log` (
   `log_no` char(30) NOT NULL,
@@ -1197,7 +1324,7 @@ CREATE TABLE `audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='操作日志';
 
 -- ============================================================================
--- 外键约束（117 条引用）
+-- 外键约束（120 条引用）
 -- ============================================================================
 
 ALTER TABLE `major` ADD CONSTRAINT `FK_MAJOR_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1207,13 +1334,9 @@ ALTER TABLE `teacher` ADD CONSTRAINT `FK_TEACHER_COLLEGE` FOREIGN KEY (`college_
 ALTER TABLE `teacher` ADD CONSTRAINT `FK_TEACHER_COLLEGE_2` FOREIGN KEY (`teaching_college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `admin` ADD CONSTRAINT `FK_ADMIN_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `timeslot` ADD CONSTRAINT `FK_TIMESLOT_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `timeslot_occupancy` ADD CONSTRAINT `FK_TIMESLOT_OCCUPANCY_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `timeslot_occupancy` ADD CONSTRAINT `FK_TIMESLOT_OCCUPANCY_CLASS_SESSION` FOREIGN KEY (`session_no`) REFERENCES `class_session` (`session_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval` ADD CONSTRAINT `FK_APPROVAL_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval` ADD CONSTRAINT `FK_APPROVAL_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval_step` ADD CONSTRAINT `FK_APPROVAL_STEP_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `approval_step` ADD CONSTRAINT `FK_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `attachment` ADD CONSTRAINT `FK_ATTACHMENT_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `exemption_apply` ADD CONSTRAINT `FK_EXEMPTION_APPLY_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_review` ADD CONSTRAINT `FK_GRADE_REVIEW_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_review` ADD CONSTRAINT `FK_GRADE_REVIEW_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `course` ADD CONSTRAINT `FK_COURSE_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `program_major` ADD CONSTRAINT `FK_PROGRAM_MAJOR_PROGRAM` FOREIGN KEY (`program_no`) REFERENCES `program` (`program_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `program_major` ADD CONSTRAINT `FK_PROGRAM_MAJOR_MAJOR` FOREIGN KEY (`major_code`) REFERENCES `major` (`major_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1238,7 +1361,6 @@ ALTER TABLE `enrollment` ADD CONSTRAINT `FK_ENROLLMENT_STUDENT` FOREIGN KEY (`st
 ALTER TABLE `enrollment` ADD CONSTRAINT `FK_ENROLLMENT_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `enrollment` ADD CONSTRAINT `FK_ENROLLMENT_ENROLLMENT_WINDOW` FOREIGN KEY (`window_no`) REFERENCES `enrollment_window` (`window_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_ROOM` FOREIGN KEY (`target_building_code`, `target_room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_CLASS_SESSION` FOREIGN KEY (`session_no`) REFERENCES `class_session` (`session_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `schedule_change` ADD CONSTRAINT `FK_SCHEDULE_CHANGE_TEACHER` FOREIGN KEY (`target_teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1251,12 +1373,10 @@ ALTER TABLE `grading_scheme` ADD CONSTRAINT `FK_GRADING_SCHEME_GPA_RULE` FOREIGN
 ALTER TABLE `grading_item` ADD CONSTRAINT `FK_GRADING_ITEM_GRADING_SCHEME` FOREIGN KEY (`open_no`) REFERENCES `grading_scheme` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADE_RECORD` FOREIGN KEY (`grade_record_no`) REFERENCES `grade_record` (`grade_record_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADING_ITEM` FOREIGN KEY (`item_no`) REFERENCES `grading_item` (`item_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADE_CHANGE` FOREIGN KEY (`prev_change_no`) REFERENCES `grade_change` (`grade_change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_change` ADD CONSTRAINT `FK_GRADE_CHANGE_GRADE_CHECK` FOREIGN KEY (`grade_check_no`) REFERENCES `grade_check` (`grade_check_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_check` ADD CONSTRAINT `FK_GRADE_CHECK_GRADE_RECORD` FOREIGN KEY (`grade_record_no`) REFERENCES `grade_record` (`grade_record_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grade_check` ADD CONSTRAINT `FK_GRADE_CHECK_GRADING_ITEM` FOREIGN KEY (`item_no`) REFERENCES `grading_item` (`item_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `grade_check` ADD CONSTRAINT `FK_GRADE_CHECK_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `paper_analysis` ADD CONSTRAINT `FK_PAPER_ANALYSIS_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `paper_analysis` ADD CONSTRAINT `FK_PAPER_ANALYSIS_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `gpa_rule_band` ADD CONSTRAINT `FK_GPA_RULE_BAND_GPA_RULE` FOREIGN KEY (`gpa_rule_no`, `gpa_ver_no`) REFERENCES `gpa_rule` (`gpa_rule_no`, `gpa_ver_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1270,7 +1390,6 @@ ALTER TABLE `exam_invigilator` ADD CONSTRAINT `FK_EXAM_INVIGILATOR_EXAM_ROOM` FO
 ALTER TABLE `exam_invigilator` ADD CONSTRAINT `FK_EXAM_INVIGILATOR_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_EXAM_SCHEDULE` FOREIGN KEY (`exam_no`) REFERENCES `exam_schedule` (`exam_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_deferral` ADD CONSTRAINT `FK_EXAM_DEFERRAL_EXAM_DEFERRAL` FOREIGN KEY (`prev_deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_COLLEGE` FOREIGN KEY (`college_code`) REFERENCES `college` (`college_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1278,7 +1397,6 @@ ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_MAJOR` FOREIGN KE
 ALTER TABLE `student_status` ADD CONSTRAINT `FK_STUDENT_STATUS_CLASS` FOREIGN KEY (`class_no`) REFERENCES `class` (`class_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `status_change` ADD CONSTRAINT `FK_STATUS_CHANGE_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `status_change` ADD CONSTRAINT `FK_STATUS_CHANGE_CHANGE_TYPE` FOREIGN KEY (`type_code`) REFERENCES `change_type` (`type_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `status_change` ADD CONSTRAINT `FK_STATUS_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `change_rule` ADD CONSTRAINT `FK_CHANGE_RULE_CHANGE_TYPE` FOREIGN KEY (`type_code`) REFERENCES `change_type` (`type_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `family` ADD CONSTRAINT `FK_FAMILY_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `grad_audit` ADD CONSTRAINT `FK_GRAD_AUDIT_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1289,11 +1407,11 @@ ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_T
 ALTER TABLE `teaching_qualification` ADD CONSTRAINT `FK_TEACHING_QUALIFICATION_COURSE` FOREIGN KEY (`course_no`) REFERENCES `course` (`course_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_batch` ADD CONSTRAINT `FK_REVIEW_BATCH_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `review_item` ADD CONSTRAINT `FK_REVIEW_ITEM_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_SHEET` FOREIGN KEY (`answer_no`) REFERENCES `review_sheet` (`answer_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_answer` ADD CONSTRAINT `FK_REVIEW_ANSWER_REVIEW_ITEM` FOREIGN KEY (`item_code`) REFERENCES `review_item` (`item_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `review_result` ADD CONSTRAINT `FK_REVIEW_RESULT_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER` FOREIGN KEY (`tutor_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_TEACHER_2` FOREIGN KEY (`tutor_no2`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `thesis_topic` ADD CONSTRAINT `FK_THESIS_TOPIC_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic_apply` ADD CONSTRAINT `FK_THESIS_TOPIC_APPLY_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_topic_apply` ADD CONSTRAINT `FK_THESIS_TOPIC_APPLY_THESIS_TOPIC` FOREIGN KEY (`topic_no`) REFERENCES `thesis_topic` (`topic_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_project` ADD CONSTRAINT `FK_THESIS_PROJECT_STUDENT` FOREIGN KEY (`student_no`) REFERENCES `student` (`student_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1301,39 +1419,61 @@ ALTER TABLE `thesis_project` ADD CONSTRAINT `FK_THESIS_PROJECT_THESIS_TOPIC` FOR
 ALTER TABLE `thesis_project` ADD CONSTRAINT `FK_THESIS_PROJECT_THESIS_TOPIC_APPLY` FOREIGN KEY (`apply_no`) REFERENCES `thesis_topic_apply` (`apply_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_material` ADD CONSTRAINT `FK_THESIS_MATERIAL_THESIS_PROJECT` FOREIGN KEY (`task_no`) REFERENCES `thesis_project` (`project_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_material` ADD CONSTRAINT `FK_THESIS_MATERIAL_THESIS_STAGE_REQ` FOREIGN KEY (`req_no`) REFERENCES `thesis_stage_req` (`req_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `thesis_material` ADD CONSTRAINT `FK_THESIS_MATERIAL_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `thesis_change` ADD CONSTRAINT `FK_THESIS_CHANGE_THESIS_PROJECT` FOREIGN KEY (`project_no`) REFERENCES `thesis_project` (`project_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `thesis_change` ADD CONSTRAINT `FK_THESIS_CHANGE_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_ROOM` FOREIGN KEY (`exam_no`, `room_seq_no`) REFERENCES `exam_room` (`exam_no`, `room_seq_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_ENROLLMENT` FOREIGN KEY (`enroll_no`) REFERENCES `enrollment` (`enroll_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `exam_assignment` ADD CONSTRAINT `FK_EXAM_ASSIGNMENT_EXAM_DEFERRAL` FOREIGN KEY (`deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_REVIEW_BATCH` FOREIGN KEY (`batch_no`) REFERENCES `review_batch` (`batch_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `review_sheet` ADD CONSTRAINT `FK_REVIEW_SHEET_TEACHING_ASSIGNMENT` FOREIGN KEY (`open_no`, `teacher_no`) REFERENCES `teaching_assignment` (`open_no`, `teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_TEACHER` FOREIGN KEY (`teacher_no`) REFERENCES `teacher` (`teacher_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_session` ADD CONSTRAINT `FK_CLASS_SESSION_ROOM` FOREIGN KEY (`building_code`, `room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `room_booking` ADD CONSTRAINT `FK_ROOM_BOOKING_APPROVAL` FOREIGN KEY (`approval_no`) REFERENCES `approval` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `room_booking` ADD CONSTRAINT `FK_ROOM_BOOKING_TERM` FOREIGN KEY (`term_code`) REFERENCES `term` (`term_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `room_booking` ADD CONSTRAINT `FK_ROOM_BOOKING_ROOM` FOREIGN KEY (`building_code`, `room_no`) REFERENCES `room` (`building_code`, `room_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_major` ADD CONSTRAINT `FK_CLASS_MAJOR_TEACHING_CLASS` FOREIGN KEY (`open_no`) REFERENCES `teaching_class` (`open_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `class_major` ADD CONSTRAINT `FK_CLASS_MAJOR_MAJOR` FOREIGN KEY (`major_code`) REFERENCES `major` (`major_code`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `course_approval_step` ADD CONSTRAINT `FK_COURSE_APPROVAL_STEP_SCHEDULE_CHANGE` FOREIGN KEY (`change_no`) REFERENCES `schedule_change` (`change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `course_approval_step` ADD CONSTRAINT `FK_COURSE_APPROVAL_STEP_EXEMPTION_APPLY` FOREIGN KEY (`exempt_no`) REFERENCES `exemption_apply` (`exempt_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `course_approval_step` ADD CONSTRAINT `FK_COURSE_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_GRADE_CHANGE` FOREIGN KEY (`grade_change_no`) REFERENCES `grade_change` (`grade_change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_GRADE_CHECK` FOREIGN KEY (`grade_check_no`) REFERENCES `grade_check` (`grade_check_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_GRADE_REVIEW` FOREIGN KEY (`review_no`) REFERENCES `grade_review` (`review_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `grade_approval_step` ADD CONSTRAINT `FK_GRADE_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `exam_approval_step` ADD CONSTRAINT `FK_EXAM_APPROVAL_STEP_EXAM_DEFERRAL` FOREIGN KEY (`deferral_no`) REFERENCES `exam_deferral` (`deferral_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `exam_approval_step` ADD CONSTRAINT `FK_EXAM_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `status_approval_step` ADD CONSTRAINT `FK_STATUS_APPROVAL_STEP_STATUS_CHANGE` FOREIGN KEY (`change_no`) REFERENCES `status_change` (`change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `status_approval_step` ADD CONSTRAINT `FK_STATUS_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `resource_approval_step` ADD CONSTRAINT `FK_RESOURCE_APPROVAL_STEP_ROOM_BOOKING` FOREIGN KEY (`approval_no`) REFERENCES `room_booking` (`approval_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `resource_approval_step` ADD CONSTRAINT `FK_RESOURCE_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_THESIS_TOPIC` FOREIGN KEY (`topic_no`) REFERENCES `thesis_topic` (`topic_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_THESIS_MATERIAL` FOREIGN KEY (`material_task_no`, `material_req_no`) REFERENCES `thesis_material` (`task_no`, `req_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_THESIS_CHANGE` FOREIGN KEY (`change_no`) REFERENCES `thesis_change` (`change_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `thesis_approval_step` ADD CONSTRAINT `FK_THESIS_APPROVAL_STEP_ADMIN` FOREIGN KEY (`admin_no`) REFERENCES `admin` (`staff_no`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
-
--- =====================================================================
--- 二、索引
--- =====================================================================
-
 -- 索引设计（表 6-8）
--- 第 4、7 条由候选键生成唯一键，已随建表脚本建立，此处是其余 12 条
+-- 第 4、7 条由候选键生成唯一键，已随建表脚本建立，此处是其余 16 条
 SET NAMES utf8mb4;
 
--- sp_occupy 冲突复验
-CREATE INDEX `IDX_OCC_CONFLICT` ON `timeslot_occupancy` (resource_type, resource_id, term_code, weekday, start_period, status);
+-- 上课安排与四类课表
+CREATE INDEX `IDX_SESSION_OPEN_STATUS` ON `class_session` (open_no, status);
 
--- 学生／教师／教室课表
-CREATE INDEX `IDX_OCC_TERM_RES` ON `timeslot_occupancy` (term_code, resource_type, resource_id, weekday);
+-- 教室冲突复验与教室课表
+CREATE INDEX `IDX_SESSION_ROOM_TIME` ON `class_session` (building_code, room_no, weekday, start_period, status);
+
+-- 教师冲突复验与教师课表
+CREATE INDEX `IDX_SESSION_TEACHER_TIME` ON `class_session` (teacher_no, weekday, start_period, status);
+
+-- 已发布考试与考表查询
+CREATE INDEX `IDX_EXAM_TERM_STATUS` ON `exam_schedule` (term_code, status, exam_date);
+
+-- 考场教室冲突复验
+CREATE INDEX `IDX_EXAM_ROOM_SLOT` ON `exam_room` (building_code, room_no, exam_no);
+
+-- 监考教师冲突复验
+CREATE INDEX `IDX_EXAM_INVIGILATOR_TEACHER` ON `exam_invigilator` (teacher_no, exam_no);
+
+-- 教室借用冲突复验
+CREATE INDEX `IDX_BOOKING_ROOM_TIME` ON `room_booking` (building_code, room_no, term_code, weekday, start_period);
 
 -- 教学班选课名单
 CREATE INDEX `IDX_ENROLL_OPEN_STATUS` ON `enrollment` (open_no, status);
@@ -1341,8 +1481,8 @@ CREATE INDEX `IDX_ENROLL_OPEN_STATUS` ON `enrollment` (open_no, status);
 -- 登分待办与待发布
 CREATE INDEX `IDX_GRADE_ENTRY_PUB` ON `grade_record` (entry_status, pub_time);
 
--- 待办审批列表
-CREATE INDEX `IDX_APPROVAL_TODO` ON `approval` (current_step, status, apply_time);
+-- 成绩审核待办列表
+CREATE INDEX `IDX_GRADE_REVIEW_TODO` ON `grade_review` (approval_status, current_step, apply_time);
 
 -- 缓考待安排
 CREATE INDEX `IDX_DEFERRAL_EXAM` ON `exam_deferral` (exam_no, enroll_no);
@@ -1356,19 +1496,11 @@ CREATE INDEX `IDX_ENROLL_STUDENT_OPEN` ON `enrollment` (student_no, open_no, rev
 -- 待审阶段提交
 CREATE INDEX `IDX_MATERIAL_AUDIT` ON `thesis_material` (audit_result, submit_time);
 
--- 资源占用统计
-CREATE INDEX `IDX_OCC_TERM_SOURCE` ON `timeslot_occupancy` (term_code, source_type);
-
 -- 按对象查审计
 CREATE INDEX `IDX_LOG_OBJ` ON `audit_log` (obj_type, obj_id, oper_time);
 
 -- 评教结果归档汇总
-CREATE INDEX `IDX_REVIEW_BATCH_OPEN` ON `review_sheet` (batch_no, open_no);
-
-
--- =====================================================================
--- 三、视图
--- =====================================================================
+CREATE INDEX `IDX_REVIEW_RESULT_BATCH` ON `review_result` (batch_no, teacher_no);
 
 -- =====================================================================
 -- 视图：把多表连接的读模型固化成权限边界（设计说明书 6.1.5、表 6-4）
@@ -1464,7 +1596,7 @@ END$$
 -- 待办审批范围：院系岗看初审环节、教务处岗看终审环节，并按归属学院收窄；
 -- 归属取不到的单据（借用这类不挂教学班也不挂修读的）按岗位放行，否则初审无法发起
 CREATE FUNCTION f_approval_visible(p_open_no VARCHAR(10), p_enroll_no INT, p_step CHAR(1),
-                                  p_kind CHAR(1), p_applicant CHAR(20))
+                                  p_kind CHAR(1), p_applicant CHAR(20), p_college VARCHAR(10))
     RETURNS TINYINT
     NOT DETERMINISTIC READS SQL DATA
 BEGIN
@@ -1479,6 +1611,7 @@ BEGIN
             RETURN 0;
         END IF;
         SET v_college = COALESCE(
+            p_college,
             (SELECT p.college_code FROM teaching_class tc
                JOIN plan p ON p.plan_no = tc.plan_no
               WHERE tc.open_no = p_open_no),
@@ -1488,7 +1621,7 @@ BEGIN
             (SELECT college_code FROM student_status WHERE p_kind='2' AND student_no=p_applicant),
             (SELECT college_code FROM teacher WHERE p_kind='1' AND teacher_no=p_applicant));
         IF v_college IS NULL THEN
-            RETURN 0;
+            RETURN 1;
         END IF;
         RETURN IF(v_college = IFNULL(@app_college_code, ''), 1, 0);
     END IF;
@@ -1629,86 +1762,338 @@ SELECT tc.open_no,
        p.college_code,
        cl.name        AS college_name,
        (SELECT COUNT(*) FROM class_group cg WHERE cg.open_no = tc.open_no) AS class_count,
-       (SELECT COUNT(*) FROM timeslot_occupancy o
-         WHERE o.source_doc_no = tc.open_no AND o.term_code = tc.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1') AS room_slot_count
+       (SELECT COUNT(*) FROM class_session s
+         WHERE s.open_no = tc.open_no AND s.status = '1') AS session_count
 FROM teaching_class tc
 JOIN plan p ON p.plan_no = tc.plan_no
 JOIN course co ON co.course_no = tc.course_no
 JOIN college cl ON cl.college_code = p.college_code
 WHERE f_scope_college(p.college_code) = 1;
 
--- 4. 教室 × 节次的占用网格（教室取"楼-教室号"）
+-- 4. 教室 × 节次的安排网格：由上课安排、已发布考试与获批借用联合得到
 CREATE OR REPLACE VIEW v_room_schedule AS
-SELECT o.term_code,
-       o.resource_id                                   AS room_id,
-       r.name                                          AS room_name,
-       r.capacity,
-       rt.name                                         AS room_type_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.source_type,
-       o.source_doc_no,
-       o.status
-FROM timeslot_occupancy o
-LEFT JOIN room r
-       ON CONCAT(r.building_code, '-', r.room_no) = o.resource_id
-LEFT JOIN room_type rt ON rt.room_type_no = r.room_type_no
-WHERE o.resource_type = '1'
-  AND f_role_allowed('admin,dept,teacher,report') = 1;
+SELECT *
+FROM (
+    SELECT tc.term_code,
+           CONCAT(s.building_code, '-', s.room_no) AS room_id,
+           r.name                                  AS room_name,
+           r.capacity,
+           rt.name                                 AS room_type_name,
+           s.weekday,
+           s.start_period,
+           s.end_period,
+           s.start_week,
+           s.end_week,
+           s.week_parity,
+           '1'                                     AS source_type,
+           s.open_no                               AS source_doc_no,
+           '1'                                     AS status
+    FROM class_session s
+    JOIN teaching_class tc ON tc.open_no = s.open_no
+    JOIN room r ON r.building_code = s.building_code AND r.room_no = s.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE s.status = '1'
+    UNION ALL
+    SELECT x.term_code,
+           CONCAT(er.building_code, '-', er.room_no),
+           r.name,
+           r.capacity,
+           rt.name,
+           WEEKDAY(x.exam_date) + 1,
+           x.start_period,
+           x.end_period,
+           1 + FLOOR(DATEDIFF(x.exam_date, t.start_date) / 7),
+           1 + FLOOR(DATEDIFF(x.exam_date, t.start_date) / 7),
+           '0',
+           '2',
+           x.exam_no,
+           '1'
+    FROM exam_schedule x
+    JOIN term t ON t.term_code = x.term_code
+    JOIN exam_room er ON er.exam_no = x.exam_no
+    JOIN room r ON r.building_code = er.building_code AND r.room_no = er.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE x.status = '2'
+    UNION ALL
+    SELECT rb.term_code,
+           CONCAT(rb.building_code, '-', rb.room_no),
+           r.name,
+           r.capacity,
+           rt.name,
+           rb.weekday,
+           rb.start_period,
+           rb.end_period,
+           rb.start_week,
+           rb.end_week,
+           rb.week_parity,
+           '3',
+           rb.approval_no,
+           '1'
+    FROM room_booking rb
+    JOIN room r ON r.building_code = rb.building_code AND r.room_no = rb.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE rb.approval_status = '3'
+) AS room_usage
+WHERE f_role_allowed('admin,dept,teacher,report') = 1;
 
--- 5. 待办审批列表：按岗位与环节过滤
+-- 5. 十类业务单据的审批投影：把各业务单上的审批状态拼成统一的只读视图
+--    审批状态记在业务单上，审批环节落在各域审批记录表；本视图不落表
+CREATE OR REPLACE VIEW v_approval AS
+SELECT sc.approval_no,
+       CAST(sc.change_type AS CHAR(2)) AS biz_type,
+       sc.current_step,
+       sc.approval_status,
+       '1' AS applicant_type,
+       sc.applicant_no,
+       sc.open_no,
+       CAST(NULL AS SIGNED) AS enroll_no,
+       sc.apply_time,
+       sc.reason,
+       CAST(NULL AS CHAR(20)) AS confirm_no,
+       CAST(NULL AS CHAR(1)) AS confirm_result,
+       CAST(NULL AS DATETIME(3)) AS confirm_time,
+       'schedule_change' AS source_table,
+       p.college_code
+FROM schedule_change sc
+JOIN teaching_class tc ON tc.open_no = sc.open_no
+JOIN plan p ON p.plan_no = tc.plan_no
+UNION ALL
+SELECT x.approval_no,
+       '3',
+       x.current_step,
+       x.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       x.enroll_no,
+       x.apply_time,
+       x.reason,
+       x.confirm_no,
+       x.confirm_result,
+       x.confirm_time,
+       'exemption_apply',
+       ss.college_code
+FROM exemption_apply x
+JOIN enrollment e ON e.enroll_no = x.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT d.approval_no,
+       '4',
+       d.current_step,
+       d.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       d.enroll_no,
+       d.apply_date,
+       d.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'exam_deferral',
+       ss.college_code
+FROM exam_deferral d
+JOIN enrollment e ON e.enroll_no = d.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT c.approval_no,
+       '5',
+       c.current_step,
+       c.approval_status,
+       '1',
+       c.applicant_no,
+       tc.open_no,
+       gr.enroll_no,
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_change',
+       ss.college_code
+FROM grade_change c
+JOIN grade_record gr ON gr.grade_record_no = c.grade_record_no
+JOIN enrollment e ON e.enroll_no = gr.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT c.approval_no,
+       '6',
+       c.current_step,
+       c.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       gr.enroll_no,
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_check',
+       ss.college_code
+FROM grade_check c
+JOIN grade_record gr ON gr.grade_record_no = c.grade_record_no
+JOIN enrollment e ON e.enroll_no = gr.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT sc.approval_no,
+       '7',
+       sc.current_step,
+       sc.approval_status,
+       sc.applicant_type,
+       sc.applicant_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       sc.apply_time,
+       sc.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'status_change',
+       ss.college_code
+FROM status_change sc
+JOIN student_status ss ON ss.student_no = sc.student_no
+UNION ALL
+SELECT rb.approval_no,
+       '8',
+       rb.current_step,
+       rb.approval_status,
+       '1',
+       rb.applicant_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       rb.apply_time,
+       rb.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'room_booking',
+       t.college_code
+FROM room_booking rb
+LEFT JOIN teacher t ON t.teacher_no = rb.applicant_no
+UNION ALL
+SELECT c.approval_no,
+       '9',
+       c.current_step,
+       c.approval_status,
+       '2',
+       tp.student_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_change',
+       ss.college_code
+FROM thesis_change c
+JOIN thesis_project tp ON tp.project_no = c.project_no
+JOIN student_status ss ON ss.student_no = tp.student_no
+UNION ALL
+SELECT tp.approval_no,
+       '9',
+       tp.current_step,
+       tp.approval_status,
+       '1',
+       tp.tutor_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       tp.apply_time,
+       CAST(NULL AS CHAR) AS reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_topic',
+       t.college_code
+FROM thesis_topic tp
+LEFT JOIN teacher t ON t.teacher_no = tp.tutor_no
+WHERE tp.approval_no IS NOT NULL
+UNION ALL
+SELECT tm.approval_no,
+       '9',
+       tm.current_step,
+       tm.approval_status,
+       '2',
+       tp.student_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       tm.submit_time,
+       CAST(NULL AS CHAR) AS reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_material',
+       ss.college_code
+FROM thesis_material tm
+JOIN thesis_project tp ON tp.project_no = tm.task_no
+JOIN student_status ss ON ss.student_no = tp.student_no
+WHERE tm.approval_no IS NOT NULL
+UNION ALL
+SELECT r.approval_no,
+       '10',
+       r.current_step,
+       r.approval_status,
+       '1',
+       r.applicant_no,
+       r.open_no,
+       r.enroll_no,
+       r.apply_time,
+       r.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_review',
+       p.college_code
+FROM grade_review r
+JOIN teaching_class tc ON tc.open_no = r.open_no
+JOIN plan p ON p.plan_no = tc.plan_no;
+
+-- 6. 待办审批列表：按岗位与环节过滤
 CREATE OR REPLACE VIEW v_pending_approval AS
 SELECT a.approval_no,
        a.biz_type,
        a.current_step,
-       a.status,
+       a.approval_status AS status,
        a.applicant_type,
        a.applicant_no,
        a.open_no,
        a.enroll_no,
        a.apply_time,
        a.reason
-FROM approval a
-WHERE a.status IN ('1', '2')
-  AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no) = 1;
+FROM v_approval a
+WHERE a.approval_status IN ('1', '2')
+  AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no,a.college_code) = 1;
 
--- 6. 班级课表：把占用还原成周次 × 星期 × 节次网格
+-- 6. 班级课表：由教学班的上课安排关联出周次 × 星期 × 节次网格
 CREATE OR REPLACE VIEW v_class_schedule AS
-SELECT o.term_code,
-       o.resource_id                                   AS class_no,
+SELECT tc.term_code,
+       cg.class_no,
        k.name                                          AS class_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
        tc.open_no,
        tc.course_no,
        co.name                                         AS course_name,
-       (SELECT GROUP_CONCAT(t.name ORDER BY t.name)
-          FROM timeslot_occupancy o2
-          JOIN teacher t ON t.teacher_no = o2.resource_id
-         WHERE o2.resource_type = '2' AND o2.source_doc_no = tc.open_no
-           AND o2.term_code = o.term_code AND o2.weekday = o.weekday
-           AND o2.start_period = o.start_period AND o2.status = '1' AND o2.session_no <=> o.session_no) AS teacher_names,
-       (SELECT GROUP_CONCAT(r2.name ORDER BY r2.name)
-          FROM timeslot_occupancy o3
-          JOIN room r2 ON CONCAT(r2.building_code, '-', r2.room_no) = o3.resource_id
-         WHERE o3.resource_type = '1' AND o3.source_doc_no = tc.open_no
-           AND o3.term_code = o.term_code AND o3.weekday = o.weekday
-           AND o3.start_period = o.start_period AND o3.status = '1' AND o3.session_no <=> o.session_no) AS room_names
-FROM timeslot_occupancy o
-JOIN teaching_class tc ON tc.open_no=o.source_doc_no AND tc.term_code=o.term_code AND o.source_type IN ('1','4')
+       t.name                                          AS teacher_names,
+       r.name                                          AS room_names
+FROM class_session s
+JOIN teaching_class tc ON tc.open_no = s.open_no
+JOIN class_group cg ON cg.open_no = s.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN class k ON k.class_no = o.resource_id
-WHERE o.resource_type = '3' AND o.status = '1'
-  AND f_class_visible(o.resource_id, tc.open_no) = 1;
+JOIN class k ON k.class_no = cg.class_no
+LEFT JOIN teacher t ON t.teacher_no = s.teacher_no
+LEFT JOIN room r ON r.building_code = s.building_code AND r.room_no = s.room_no
+WHERE s.status = '1'
+  AND f_class_visible(cg.class_no, tc.open_no) = 1;
 
 -- ---------------------------------------------------------------------
 -- 以下 4 个视图按业务清单补充：业务清单要求学生／教师课表、考表与成绩分布
@@ -1722,23 +2107,22 @@ SELECT e.student_no,
        co.course_no,
        co.name                                         AS course_name,
        co.credits,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.resource_id                                   AS room_id,
-       (SELECT GROUP_CONCAT(t.name ORDER BY t.name)
-          FROM teaching_assignment ta JOIN teacher t ON t.teacher_no = ta.teacher_no
-         WHERE ta.open_no=e.open_no AND (o.session_no IS NULL OR EXISTS (
-               SELECT 1 FROM class_session cs WHERE cs.session_no=o.session_no AND cs.teacher_no=t.teacher_no))) AS teacher_names
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
+       CONCAT(s.building_code, '-', s.room_no)         AS room_id,
+       CASE WHEN s.session_no IS NULL THEN (
+                SELECT GROUP_CONCAT(t.name ORDER BY t.name)
+                  FROM teaching_assignment ta JOIN teacher t ON t.teacher_no = ta.teacher_no
+                 WHERE ta.open_no = e.open_no)
+            ELSE (SELECT t.name FROM teacher t WHERE t.teacher_no = s.teacher_no) END AS teacher_names
 FROM enrollment e
 JOIN teaching_class tc ON tc.open_no = e.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN timeslot_occupancy o
-       ON o.source_doc_no = e.open_no AND o.term_code = e.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1'
+LEFT JOIN class_session s ON s.open_no = e.open_no AND s.status = '1'
 WHERE e.status = '1'
   AND f_scope_self('student', e.student_no) = 1;
 
@@ -1749,24 +2133,25 @@ SELECT ta.teacher_no,
        tc.open_no,
        co.course_no,
        co.name                                         AS course_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.resource_id                                   AS room_id,
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
+       CONCAT(s.building_code, '-', s.room_no)         AS room_id,
        (SELECT GROUP_CONCAT(k.name ORDER BY k.name)
           FROM class_group cg JOIN class k ON k.class_no = cg.class_no
          WHERE cg.open_no = tc.open_no)               AS class_names
 FROM teaching_assignment ta
 JOIN teaching_class tc ON tc.open_no = ta.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN timeslot_occupancy o
-       ON o.source_doc_no = tc.open_no AND o.term_code = tc.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1'
-WHERE f_scope_self('teacher', ta.teacher_no)=1 AND (o.session_no IS NULL OR EXISTS (
-    SELECT 1 FROM class_session s WHERE s.session_no=o.session_no AND s.teacher_no=ta.teacher_no));
+LEFT JOIN class_session s
+       ON s.open_no = tc.open_no AND s.status = '1' AND s.teacher_no = ta.teacher_no
+WHERE f_scope_self('teacher', ta.teacher_no) = 1
+  AND (s.session_no IS NOT NULL
+       OR NOT EXISTS (SELECT 1 FROM class_session s2
+                       WHERE s2.open_no = tc.open_no AND s2.status = '1'));
 
 -- 常规考试取有效修读。补考仅收本次修读存在已发布不及格成绩且尚未达标的学生。
 -- 缓考由原修读的获准申请定位，已分配的申请不得再次使用。
@@ -1777,8 +2162,8 @@ JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN teaching_class tc ON tc.open_no=e.open_no
 LEFT JOIN (
     SELECT df.enroll_no,df.deferral_no FROM exam_deferral df
-    JOIN approval a ON a.approval_no=df.approval_no AND a.biz_type='4' AND a.status='3'
-    WHERE NOT EXISTS (SELECT 1 FROM exam_assignment ea WHERE ea.deferral_no=df.deferral_no)
+    WHERE df.approval_status='3'
+      AND NOT EXISTS (SELECT 1 FROM exam_assignment ea WHERE ea.deferral_no=df.deferral_no)
 ) d ON x.type='3' AND d.enroll_no=e.enroll_no
 WHERE (x.type='1' AND e.term_code=x.term_code)
    OR (x.type='2' AND EXISTS (
@@ -1796,8 +2181,8 @@ SELECT ea.exam_no,ea.room_seq_no,ea.enroll_no,e.student_no,e.open_no,ea.deferral
 FROM exam_assignment ea JOIN enrollment e USING(enroll_no)
 JOIN exam_schedule x ON x.exam_no=ea.exam_no AND x.status='2'
 WHERE NOT EXISTS (
-    SELECT 1 FROM exam_deferral d JOIN approval a USING(approval_no)
-    WHERE d.enroll_no=ea.enroll_no AND d.exam_no=ea.exam_no AND a.biz_type='4' AND a.status='3'
+    SELECT 1 FROM exam_deferral d
+    WHERE d.enroll_no=ea.enroll_no AND d.exam_no=ea.exam_no AND d.approval_status='3'
 );
 
 CREATE OR REPLACE VIEW v_exam_roster AS
@@ -1846,31 +2231,30 @@ LEFT JOIN v_ranked_grade gr
 WHERE f_open_visible(g.open_no) = 1
 GROUP BY g.open_no, tc.term_code, tc.course_no, b.band_name, b.band_no;
 
--- 匿名答卷按实际教师与指标聚合，按题执行最小样本限制。
+-- 评教结果按实际教师与逐题答案聚合，按题执行最小样本限制。
 CREATE OR REPLACE VIEW v_review_indicators AS
-SELECT h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,
-       i.weight,COUNT(DISTINCT h.answer_no) AS sample_count,AVG(a.num_score) AS mean_score
-FROM review_sheet h JOIN review_answer a USING(answer_no)
-JOIN review_batch b ON b.batch_no=h.batch_no
-JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=h.batch_no
-JOIN teaching_class tc ON tc.open_no=h.open_no AND tc.term_code=b.term_code
+SELECT r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,
+       i.weight,COUNT(DISTINCT r.enroll_no) AS sample_count,AVG(a.num_score) AS mean_score
+FROM review_result r
+JOIN review_batch b ON b.batch_no=r.batch_no
+JOIN enrollment e ON e.enroll_no=r.enroll_no
+JOIN teaching_class tc ON tc.open_no=e.open_no AND tc.term_code=b.term_code
+JOIN JSON_TABLE(r.answers,'$[*]' COLUMNS(
+        item_code VARCHAR(64) PATH '$.item_code',
+        num_score DECIMAL(5,1) PATH '$.num_score')) a
+JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=r.batch_no
 WHERE b.type='1' AND b.status='4' AND b.pub_time IS NOT NULL AND b.pub_time<=NOW(3)
   AND a.num_score IS NOT NULL AND f_role_allowed('teacher,dept,admin,report')=1
-  AND f_open_visible(h.open_no)=1
-  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',h.teacher_no)=1)
-GROUP BY h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,i.weight
-HAVING COUNT(DISTINCT h.answer_no)>=MAX(b.min_sample);
+  AND f_open_visible(e.open_no)=1
+  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',r.teacher_no)=1)
+GROUP BY r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,i.weight
+HAVING COUNT(DISTINCT r.enroll_no)>=MAX(b.min_sample);
 
 CREATE OR REPLACE VIEW v_review_course AS
 SELECT term_code,teacher_no,course_no,
        ROUND(SUM(mean_score*sample_count*weight)/NULLIF(SUM(sample_count*weight),0),2) AS score
 FROM v_review_indicators
 GROUP BY term_code,teacher_no,course_no;
-
-
--- =====================================================================
--- 四、存储过程与函数
--- =====================================================================
 
 -- =====================================================================
 -- 受控写入口：需要并发判定或跨表一致的写入收敛为存储过程（设计说明书 6.1.6）
@@ -1883,6 +2267,7 @@ SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
 DROP PROCEDURE IF EXISTS sp_require_transaction;
 DROP PROCEDURE IF EXISTS sp_audit;
 DROP PROCEDURE IF EXISTS sp_precheck_slot;
+DROP PROCEDURE IF EXISTS sp_check_slot_conflict;
 DROP PROCEDURE IF EXISTS sp_occupy;
 DROP PROCEDURE IF EXISTS sp_install_session;
 DROP PROCEDURE IF EXISTS sp_apply_session_change;
@@ -1976,7 +2361,7 @@ BEGIN
       FROM room r JOIN room_type rt USING(room_type_no)
       JOIN building b USING(building_code)
      WHERE r.building_code=p_building AND r.room_no=p_room
-       AND b.status='1' AND r.status='1' AND rt.schedulable_flag=1 FOR SHARE;
+       AND b.status='1' AND r.status='1' AND rt.schedulable_flag=1 FOR UPDATE OF r;
     IF seats IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SCHEDULE: 教室不可用或该类型不允许排课';
     END IF;
@@ -2007,7 +2392,163 @@ BEGIN
 END$$
 
 -- ---------------------------------------------------------------------
--- 1. sp_precheck_slot 申请阶段的预检：只回答"当前能否提交"，不写占用、不加锁（4.2）
+-- 1. sp_check_slot_conflict 冲突判定：直接查上课安排、已发布考试与获批借用，
+--    只检查调用方给出的资源；冲突时以调用方前缀报错（4.2）
+-- ---------------------------------------------------------------------
+CREATE PROCEDURE sp_check_slot_conflict(
+    IN p_prefix          VARCHAR(20),
+    IN p_term            VARCHAR(12),
+    IN p_weekday         INT,
+    IN p_start_period    INT,
+    IN p_end_period      INT,
+    IN p_start_week      INT,
+    IN p_end_week        INT,
+    IN p_week_parity     CHAR(1),
+    IN p_building        CHAR(8),
+    IN p_room            CHAR(10),
+    IN p_teacher         CHAR(20),
+    IN p_class_no        VARCHAR(30),
+    IN p_student         CHAR(20),
+    IN p_ignore_session  INT,
+    IN p_ignore_booking  CHAR(30)
+)
+BEGIN
+    DECLARE v_conflict INT DEFAULT 0;
+    DECLARE v_msg VARCHAR(128);
+
+    IF p_building IS NOT NULL AND p_room IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM class_session s JOIN teaching_class tc ON tc.open_no = s.open_no
+        WHERE s.status = '1' AND tc.term_code = p_term
+          AND s.building_code = p_building AND s.room_no = p_room
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF s;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM exam_schedule x JOIN exam_room er ON er.exam_no = x.exam_no
+            JOIN term t ON t.term_code = x.term_code
+            WHERE x.status = '2' AND x.term_code = p_term
+              AND er.building_code = p_building AND er.room_no = p_room
+              AND WEEKDAY(x.exam_date) + 1 = p_weekday
+              AND x.start_period <= p_end_period AND x.end_period >= p_start_period
+              AND f_week_overlap(p_start_week,p_end_week,p_week_parity,
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
+            FOR SHARE OF er;
+        END IF;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM room_booking rb
+            WHERE rb.approval_status = '3' AND rb.term_code = p_term
+              AND rb.building_code = p_building AND rb.room_no = p_room
+              AND rb.weekday = p_weekday
+              AND rb.start_period <= p_end_period AND rb.end_period >= p_start_period
+              AND f_week_overlap(rb.start_week,rb.end_week,rb.week_parity,
+                                 p_start_week,p_end_week,p_week_parity)
+              AND (p_ignore_booking IS NULL OR rb.approval_no <> p_ignore_booking)
+            FOR SHARE OF rb;
+        END IF;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，教室在该时段已被占用');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+
+    IF p_teacher IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM class_session s JOIN teaching_class tc ON tc.open_no = s.open_no
+        WHERE s.status = '1' AND tc.term_code = p_term
+          AND s.teacher_no = p_teacher
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF s;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM exam_invigilator ei
+            JOIN exam_schedule x ON x.exam_no = ei.exam_no
+            JOIN term t ON t.term_code = x.term_code
+            WHERE x.status = '2' AND x.term_code = p_term
+              AND ei.teacher_no = p_teacher
+              AND WEEKDAY(x.exam_date) + 1 = p_weekday
+              AND x.start_period <= p_end_period AND x.end_period >= p_start_period
+              AND f_week_overlap(p_start_week,p_end_week,p_week_parity,
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
+            FOR SHARE OF ei;
+        END IF;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，教师在该时段已有安排');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+
+    IF p_class_no IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM class_session s
+        JOIN teaching_class tc ON tc.open_no = s.open_no
+        JOIN class_group cg ON cg.open_no = s.open_no
+        WHERE s.status = '1' AND tc.term_code = p_term
+          AND cg.class_no = p_class_no
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF s;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，班级在该时段已有安排');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+
+    IF p_student IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_conflict
+        FROM enrollment e
+        JOIN class_session s ON s.open_no = e.open_no AND s.status = '1'
+        JOIN teaching_class tc ON tc.open_no = s.open_no
+        WHERE e.student_no = p_student AND e.status = '1' AND e.term_code = p_term
+          AND tc.term_code = p_term
+          AND s.weekday = p_weekday
+          AND s.start_period <= p_end_period AND s.end_period >= p_start_period
+          AND f_week_overlap(s.start_week,s.end_week,s.week_parity,
+                             p_start_week,p_end_week,p_week_parity)
+          AND (p_ignore_session IS NULL OR s.session_no <> p_ignore_session)
+        FOR SHARE OF e, s;
+        IF v_conflict = 0 THEN
+            SELECT COUNT(*) INTO v_conflict
+            FROM exam_assignment ea
+            JOIN enrollment e ON e.enroll_no = ea.enroll_no
+            JOIN exam_schedule x ON x.exam_no = ea.exam_no
+            JOIN term t ON t.term_code = x.term_code
+            WHERE x.status = '2' AND x.term_code = p_term
+              AND e.student_no = p_student AND e.status = '1'
+              AND WEEKDAY(x.exam_date) + 1 = p_weekday
+              AND x.start_period <= p_end_period AND x.end_period >= p_start_period
+              AND f_week_overlap(p_start_week,p_end_week,p_week_parity,
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),
+                                 1 + FLOOR(DATEDIFF(x.exam_date,t.start_date) / 7),'0')
+              AND NOT EXISTS (
+                  SELECT 1 FROM exam_deferral d
+                  WHERE d.enroll_no = ea.enroll_no AND d.exam_no = ea.exam_no
+                    AND d.approval_status = '3')
+            FOR SHARE OF ea;
+        END IF;
+        IF v_conflict > 0 THEN
+            SET v_msg = CONCAT(p_prefix, ': 时间冲突，学生在该时段已有课程或考试');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+        END IF;
+    END IF;
+END$$
+
+-- ---------------------------------------------------------------------
+-- 2. sp_precheck_slot 申请阶段的预检：只回答"当前能否提交"，不写安排（4.2）
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_precheck_slot(
     IN p_resource_type CHAR(10),
@@ -2021,145 +2562,29 @@ CREATE PROCEDURE sp_precheck_slot(
     IN p_week_parity   CHAR(1)
 )
 BEGIN
-    DECLARE v_conflict INT DEFAULT 0;
-
     CALL sp_validate_period(p_term_code,p_weekday,p_start_period,p_end_period,p_start_week,p_end_week,p_week_parity);
-    IF p_resource_type='4' THEN SET p_resource_type='1'; END IF;
-    SELECT COUNT(*) INTO v_conflict
-    FROM timeslot_occupancy o
-    WHERE o.resource_type = p_resource_type
-      AND o.resource_id   = p_resource_id
-      AND o.term_code     = p_term_code
-      AND o.status        = '1'
-      AND o.weekday       = p_weekday
-      AND o.start_period <= p_end_period
-      AND o.end_period   >= p_start_period
-      AND o.start_week   <= p_end_week
-      AND o.end_week     >= p_start_week
-      AND f_week_overlap(o.start_week,o.end_week,o.week_parity,p_start_week,p_end_week,p_week_parity);
-
-    IF v_conflict > 0 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'SP_PRECHECK: 该资源在该周次与节次已被占用，不能提交';
-    END IF;
-END$$
-
--- ---------------------------------------------------------------------
--- 2. sp_occupy 登记或作废时间片占用：排课、排考、借用、调课的唯一入口
---    p_action = 'A' 登记 / 'C' 作废；作废时 weekday 与 start_period 传 NULL 表示全部时段
--- ---------------------------------------------------------------------
-CREATE PROCEDURE sp_occupy(
-    IN p_resource_type CHAR(10),
-    IN p_resource_id   VARCHAR(60),
-    IN p_term_code     VARCHAR(12),
-    IN p_weekday       TINYINT,
-    IN p_start_period  TINYINT,
-    IN p_end_period    TINYINT,
-    IN p_start_week    TINYINT,
-    IN p_end_week      TINYINT,
-    IN p_week_parity   CHAR(1),
-    IN p_source_type   CHAR(10),
-    IN p_source_doc    VARCHAR(30),
-    IN p_action        CHAR(1)
-)
-BEGIN
-    DECLARE v_conflict INT DEFAULT 0;
-    DECLARE v_slot     CHAR(1) DEFAULT NULL;
-    DECLARE v_session INT;
-
-    IF p_resource_type='4' THEN SET p_resource_type='1'; END IF;
-    IF p_action = 'A' THEN
-        CALL sp_validate_period(p_term_code,p_weekday,p_start_period,p_end_period,p_start_week,p_end_week,p_week_parity);
-        IF p_source_type IN ('1','4') THEN
-            SELECT MIN(session_no) INTO v_session FROM class_session
-             WHERE open_no=p_source_doc AND status='1' AND weekday=p_weekday
-               AND start_period=p_start_period AND end_period=p_end_period
-               AND start_week=p_start_week AND end_week=p_end_week AND week_parity=p_week_parity FOR SHARE;
-        END IF;
-        -- 锁内复验：先按索引前缀锁住该资源在该学期同星期的候选占用行，再判区间相交（C15、6.4）。
-        -- 加锁读把"判定"与"写入"串行化到同一资源上，两个区间相交但不完全相同的登记不会双双落库。
-        SELECT COUNT(*) INTO v_conflict
-        FROM timeslot_occupancy o
-        WHERE o.resource_type = p_resource_type
-          AND o.resource_id   = p_resource_id
-          AND o.term_code     = p_term_code
-          AND o.status        = '1'
-          AND o.weekday       = p_weekday
-          AND o.start_period <= p_end_period
-          AND o.end_period   >= p_start_period
-          AND o.start_week   <= p_end_week
-          AND o.end_week     >= p_start_week
-          AND f_week_overlap(o.start_week,o.end_week,o.week_parity,p_start_week,p_end_week,p_week_parity)
-        FOR UPDATE;
-
-        IF v_conflict > 0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'SP_OCCUPY: 时间资源冲突，该资源在该周次与节次已被占用';
-        END IF;
-
-        -- 主键含起始周、结束周与单双周，同一区间在库里只留一行：作废行复用，有效行拒绝。
-        -- 周次不相交的两次登记各有各的主键，由上面的加锁复验判，主键不再替区间判定兜底
-        SELECT o.status INTO v_slot
-        FROM timeslot_occupancy o
-        WHERE o.resource_type = p_resource_type
-          AND o.resource_id   = p_resource_id
-          AND o.term_code     = p_term_code
-          AND o.weekday       = p_weekday
-          AND o.start_period  = p_start_period
-          AND o.start_week    = p_start_week
-          AND o.end_week      = p_end_week
-          AND o.week_parity   = p_week_parity
-        FOR UPDATE;
-
-        IF v_slot IS NULL THEN
-            INSERT INTO timeslot_occupancy
-                (resource_type, resource_id, term_code, weekday, start_period, end_period,
-                 start_week, end_week, week_parity, source_type, source_doc_no, status, session_no)
-            VALUES
-                (p_resource_type, p_resource_id, p_term_code, p_weekday, p_start_period, p_end_period,
-                 p_start_week, p_end_week, p_week_parity, p_source_type, p_source_doc, '1', v_session);
-        ELSEIF v_slot = '1' THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'SP_OCCUPY: 该时段已有有效占用，同一资源同一区间只能有一条记录';
-        ELSE
-            UPDATE timeslot_occupancy
-               SET end_period    = p_end_period,
-                   source_type   = p_source_type,
-                   source_doc_no = p_source_doc,
-                   session_no    = v_session,
-                   status        = '1'
-             WHERE resource_type = p_resource_type
-               AND resource_id   = p_resource_id
-               AND term_code     = p_term_code
-               AND weekday       = p_weekday
-               AND start_period  = p_start_period
-               AND start_week    = p_start_week
-               AND end_week      = p_end_week
-               AND week_parity   = p_week_parity;
-        END IF;
-
-        CALL sp_audit('timeslot_occupancy', p_source_doc, '占用登记', @app_login_no, NULL);
-
-    ELSEIF p_action = 'C' THEN
-        UPDATE timeslot_occupancy
-           SET status = '0'
-         WHERE source_doc_no = p_source_doc
-           AND term_code     = p_term_code
-           AND status        = '1'
-           AND (source_type = p_source_type OR (p_source_type='4' AND source_type='1'))
-           AND (p_resource_type IS NULL OR resource_type = p_resource_type)
-           AND (p_resource_id   IS NULL OR resource_id   = p_resource_id)
-           AND (p_weekday       IS NULL OR weekday       = p_weekday)
-           AND (p_start_period  IS NULL OR start_period  = p_start_period);
-
-        CALL sp_audit('timeslot_occupancy', p_source_doc, '占用作废', @app_login_no, NULL);
+    IF p_resource_type IN ('1','4') THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,
+            SUBSTRING_INDEX(p_resource_id,'-',1),
+            SUBSTRING(p_resource_id FROM LOCATE('-',p_resource_id)+1),
+            NULL,NULL,NULL,NULL,NULL);
+    ELSEIF p_resource_type='2' THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,p_resource_id,NULL,NULL,NULL,NULL);
+    ELSEIF p_resource_type='3' THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,p_resource_id,NULL,NULL,NULL);
+    ELSEIF p_resource_type='5' THEN
+        CALL sp_check_slot_conflict('SP_PRECHECK',p_term_code,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,NULL,p_resource_id,NULL,NULL);
     ELSE
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_OCCUPY: 动作只能为 A 登记或 C 作废';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_PRECHECK: 资源类型只能为 1 教室、2 教师、3 班级或 5 学生';
     END IF;
 END$$
 
 -- ---------------------------------------------------------------------
--- 2. sp_schedule_class 排课：校验资格与教室性质，再按资源逐个登记占用
+-- 2. sp_schedule_class 排课：校验资格与教室性质，再按资源检查冲突并写入上课安排
 --    冲突检查覆盖教师、学生（班级）、时间、地点四类（业务清单要求）
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_schedule_class(
@@ -2199,16 +2624,18 @@ BEGIN
     DECLARE v_people    INT DEFAULT 0;
     DECLARE v_qual      INT DEFAULT 0;
     DECLARE v_assign    INT DEFAULT 0;
-    DECLARE v_room_id   VARCHAR(60);
     DECLARE v_done      INT DEFAULT 0;
     DECLARE v_class_no  VARCHAR(30);
-    DECLARE v_student CHAR(20);
+    DECLARE v_student   CHAR(20);
+    DECLARE v_lock_key  VARCHAR(30);
+    DECLARE v_session   INT;
     DECLARE cur_student CURSOR FOR
-        SELECT student_no FROM enrollment WHERE open_no=p_open_no AND status='1' ORDER BY student_no FOR SHARE;
+        SELECT student_no FROM enrollment WHERE open_no=p_open_no AND status='1' ORDER BY student_no;
     DECLARE cur_class CURSOR FOR
         SELECT cg.class_no FROM class_group cg WHERE cg.open_no = p_open_no ORDER BY cg.class_no;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
+    CALL sp_require_transaction();
     -- 先锁业务根
     SELECT term_code, course_no, status,
            GREATEST(IFNULL(selected_count, 0), IFNULL(scheduled_count, 0))
@@ -2222,7 +2649,32 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_SCHEDULE: 只有待排课或已排课的教学班可以排课';
     END IF;
 
-    -- 授课资格（C25）
+    -- 按固定顺序锁住四类资源的主数据，再在锁内判定冲突
+    CALL sp_check_classroom(p_open_no,p_building_code,p_room_no);
+    SELECT teacher_no INTO v_lock_key FROM teacher WHERE teacher_no=p_teacher_no FOR UPDATE;
+    SET v_done = 0;
+
+    OPEN cur_class;
+    lock_class: LOOP
+        FETCH cur_class INTO v_class_no;
+        IF v_done = 1 THEN LEAVE lock_class; END IF;
+        SELECT class_no INTO v_lock_key FROM class WHERE class_no=v_class_no FOR UPDATE;
+        SET v_done = 0;
+    END LOOP;
+    CLOSE cur_class;
+    SET v_done = 0;
+
+    OPEN cur_student;
+    lock_student: LOOP
+        FETCH cur_student INTO v_student;
+        IF v_done = 1 THEN LEAVE lock_student; END IF;
+        SELECT student_no INTO v_lock_key FROM student WHERE student_no=v_student FOR UPDATE;
+        SET v_done = 0;
+    END LOOP;
+    CLOSE cur_student;
+    SET v_done = 0;
+
+    -- 授课资格（C25）与排课时段
     CALL sp_validate_period(v_term,p_weekday,p_start_period,p_end_period,p_start_week,p_end_week,p_week_parity);
     SELECT COUNT(*) INTO v_qual
       FROM teaching_qualification q JOIN teacher t USING(teacher_no) JOIN term tr ON tr.term_code=v_term
@@ -2240,48 +2692,46 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_SCHEDULE: 该教师未承担本教学班';
     END IF;
 
-    CALL sp_check_classroom(p_open_no,p_building_code,p_room_no);
-    SET v_room_id = CONCAT(p_building_code, '-', p_room_no);
+    -- 教室、教师、班级、学生四类资源逐一判定，任一冲突即整条命令失败
+    CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+        p_start_week,p_end_week,p_week_parity,p_building_code,p_room_no,NULL,NULL,NULL,NULL,NULL);
+    CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+        p_start_week,p_end_week,p_week_parity,NULL,NULL,p_teacher_no,NULL,NULL,NULL,NULL);
+
+    SET v_done = 0;
+    OPEN cur_class;
+    check_class: LOOP
+        FETCH cur_class INTO v_class_no;
+        IF v_done = 1 THEN LEAVE check_class; END IF;
+        CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,v_class_no,NULL,NULL,NULL);
+    END LOOP;
+    CLOSE cur_class;
+
+    SET v_done = 0;
+    OPEN cur_student;
+    check_student: LOOP
+        FETCH cur_student INTO v_student;
+        IF v_done = 1 THEN LEAVE check_student; END IF;
+        CALL sp_check_slot_conflict('SP_SCHEDULE',v_term,p_weekday,p_start_period,p_end_period,
+            p_start_week,p_end_week,p_week_parity,NULL,NULL,NULL,NULL,v_student,NULL,NULL);
+    END LOOP;
+    CLOSE cur_student;
+
     INSERT INTO class_session(open_no,teacher_no,building_code,room_no,weekday,start_period,
                               end_period,start_week,end_week,week_parity,status)
     VALUES(p_open_no,p_teacher_no,p_building_code,p_room_no,p_weekday,p_start_period,
            p_end_period,p_start_week,p_end_week,p_week_parity,'1');
-
-    -- 时间、地点、教师、学生四类资源依次占用，任一冲突即整条命令失败
-    CALL sp_occupy('1', v_room_id, v_term, p_weekday, p_start_period, p_end_period,
-                   p_start_week, p_end_week, p_week_parity,p_source,p_open_no,'A');
-    CALL sp_occupy('2', p_teacher_no, v_term, p_weekday, p_start_period, p_end_period,
-                   p_start_week, p_end_week, p_week_parity,p_source,p_open_no,'A');
-
-    -- 班级（学生）占用逐个经 sp_occupy 登记，与教室、教师走同一条锁内复验路径
-    OPEN cur_class;
-    read_class: LOOP
-        FETCH cur_class INTO v_class_no;
-        IF v_done = 1 THEN
-            LEAVE read_class;
-        END IF;
-        CALL sp_occupy('3', v_class_no, v_term, p_weekday, p_start_period, p_end_period,
-                       p_start_week, p_end_week, p_week_parity,p_source,p_open_no,'A');
-    END LOOP;
-    CLOSE cur_class;
-
-    SET v_done=0;
-    OPEN cur_student;
-    read_student: LOOP
-        FETCH cur_student INTO v_student;
-        IF v_done=1 THEN LEAVE read_student; END IF;
-        CALL sp_occupy('5',v_student,v_term,p_weekday,p_start_period,p_end_period,
-                       p_start_week,p_end_week,p_week_parity,p_source,p_open_no,'A');
-    END LOOP;
-    CLOSE cur_student;
+    SET v_session = LAST_INSERT_ID();
 
     UPDATE teaching_class
        SET status = IF(p_source='1','2',v_status), scheduled_count = v_people
      WHERE open_no = p_open_no;
+    CALL sp_audit('class_session',CAST(v_session AS CHAR),IF(p_source='1','排课','调课'),@app_login_no,NULL);
 END$$
 
 -- ---------------------------------------------------------------------
--- 指定原安排及实际周次。未经审批只写请求，不修改占用。
+-- 指定原安排及实际周次。未经审批只写请求，不修改上课安排。
 CREATE PROCEDURE sp_apply_session_change(
     IN p_session INT, IN p_from INT, IN p_through INT, IN p_applicant CHAR(20), IN p_reason TEXT,
     IN p_building CHAR(8), IN p_room CHAR(10), IN p_teacher CHAR(20),
@@ -2295,6 +2745,14 @@ BEGIN
     DECLARE v_ew INT;
     DECLARE v_parity CHAR(1);
     DECLARE v_periods INT;
+    DECLARE v_done INT DEFAULT 0;
+    DECLARE v_class_no VARCHAR(30);
+    DECLARE v_student CHAR(20);
+    DECLARE cur_class CURSOR FOR
+        SELECT cg.class_no FROM class_group cg WHERE cg.open_no = v_open ORDER BY cg.class_no;
+    DECLARE cur_student CURSOR FOR
+        SELECT student_no FROM enrollment WHERE open_no = v_open AND status = '1' ORDER BY student_no;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
     CALL sp_require_transaction();
     SELECT s.open_no,tc.term_code,s.start_week,s.end_week,s.week_parity,s.end_period-s.start_period
@@ -2324,29 +2782,36 @@ BEGIN
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 目标教师未承担本班或不具备授课资格';
     END IF;
-    IF EXISTS (
-        SELECT 1 FROM timeslot_occupancy o
-        WHERE o.term_code=v_term AND o.status='1' AND NOT (o.session_no <=> p_session)
-          AND o.weekday=p_day AND o.start_period<=p_ep AND o.end_period>=p_sp
-          AND f_week_overlap(o.start_week,o.end_week,o.week_parity,p_sw,p_ew,p_parity)
-          AND ((o.resource_type='1' AND o.resource_id=CONCAT(p_building,'-',p_room))
-            OR (o.resource_type='2' AND o.resource_id=p_teacher)
-            OR (o.resource_type='3' AND EXISTS (SELECT 1 FROM class_group c
-                WHERE c.open_no=v_open AND c.class_no=o.resource_id))
-            OR (o.resource_type='5' AND EXISTS (SELECT 1 FROM enrollment e
-                WHERE e.open_no=v_open AND e.student_no=o.resource_id AND e.status='1')))
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 目标时段冲突';
-    END IF;
+    CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+        p_building,p_room,NULL,NULL,NULL,p_session,NULL);
+    CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+        NULL,NULL,p_teacher,NULL,NULL,p_session,NULL);
+    SET v_done = 0;
+    OPEN cur_class;
+    check_class: LOOP
+        FETCH cur_class INTO v_class_no;
+        IF v_done = 1 THEN LEAVE check_class; END IF;
+        CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+            NULL,NULL,NULL,v_class_no,NULL,p_session,NULL);
+    END LOOP;
+    CLOSE cur_class;
+    SET v_done = 0;
+    OPEN cur_student;
+    check_student: LOOP
+        FETCH cur_student INTO v_student;
+        IF v_done = 1 THEN LEAVE check_student; END IF;
+        CALL sp_check_slot_conflict('SP_SHIFT',v_term,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,
+            NULL,NULL,NULL,NULL,v_student,p_session,NULL);
+    END LOOP;
+    CLOSE cur_student;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
     SET p_change=CONCAT('SC',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
-    VALUES(p_approval,'1','1','1','1',p_applicant,v_open,NOW(3),p_reason);
     INSERT INTO schedule_change(change_no,open_no,change_type,applicant_no,apply_time,reason,approval_no,
         session_no,from_week,through_week,target_teacher_no,target_building_code,target_room_no,
-        target_weekday,target_start_period,target_end_period,target_start_week,target_end_week,target_week_parity)
+        target_weekday,target_start_period,target_end_period,target_start_week,target_end_week,target_week_parity,
+        current_step,approval_status)
     VALUES(p_change,v_open,'1',p_applicant,NOW(3),p_reason,p_approval,p_session,p_from,p_through,p_teacher,
-           p_building,p_room,p_day,p_sp,p_ep,p_sw,p_ew,p_parity);
+           p_building,p_room,p_day,p_sp,p_ep,p_sw,p_ew,p_parity,'1','1');
     CALL sp_audit('schedule_change',p_change,'调课申请',p_applicant,NULL);
 END$$
 
@@ -2378,10 +2843,9 @@ BEGIN
     ) AND (COALESCE(@app_role,'')<>'teacher' OR @app_login_no=p_applicant) THEN
         SET p_approval_no=CONCAT('AP',HEX(RANDOM_BYTES(14)));
         SET p_change_no=CONCAT('SC',HEX(RANDOM_BYTES(14)));
-        INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
-        VALUES(p_approval_no,'2','1','1','1',p_applicant,p_open_no,NOW(3),p_reason);
-        INSERT INTO schedule_change(change_no,open_no,change_type,applicant_no,apply_time,reason,approval_no)
-        VALUES(p_change_no,p_open_no,'2',p_applicant,NOW(3),p_reason,p_approval_no);
+        INSERT INTO schedule_change(change_no,open_no,change_type,applicant_no,apply_time,reason,approval_no,
+                                    current_step,approval_status)
+        VALUES(p_change_no,p_open_no,'2',p_applicant,NOW(3),p_reason,p_approval_no,'1','1');
         CALL sp_audit('schedule_change',p_change_no,'停课申请',p_applicant,NULL);
     ELSE
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 申请类型、教学班或任课关系无效';
@@ -2421,16 +2885,15 @@ BEGIN
            sc.target_start_period,sc.target_end_period,sc.target_start_week,sc.target_end_week,sc.target_week_parity
       INTO v_change,v_open,v_kind,v_term,v_session,v_from,v_through,v_teacher,v_building,v_room,v_day,
            v_sp,v_ep,v_sw,v_ew,v_p
-      FROM schedule_change sc JOIN approval a ON sc.approval_no=a.approval_no
+      FROM schedule_change sc
       JOIN teaching_class tc ON tc.open_no=sc.open_no
-     WHERE sc.approval_no=p_approval_no AND sc.change_type=a.biz_type AND a.open_no=sc.open_no
-       AND a.applicant_no=sc.applicant_no AND a.status='3' AND sc.effect_time IS NULL FOR UPDATE;
+     WHERE sc.approval_no=p_approval_no AND sc.change_type IN ('1','2') AND tc.open_no=sc.open_no
+       AND sc.approval_status='3' AND sc.effect_time IS NULL FOR UPDATE;
     IF v_change IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 仅审批通过且未生效的单据可办理';
     END IF;
     IF v_kind='2' THEN
         UPDATE class_session SET status='0' WHERE open_no=v_open AND status='1';
-        CALL sp_occupy(NULL,NULL,v_term,NULL,NULL,NULL,NULL,NULL,NULL,'4',v_open,'C');
         UPDATE teaching_class SET status='4' WHERE open_no=v_open;
     ELSE
         SELECT teacher_no,building_code,room_no,weekday,start_period,end_period,start_week,end_week,week_parity
@@ -2442,7 +2905,6 @@ BEGIN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SHIFT: 原安排已变或课时不符，请重提';
         END IF;
         UPDATE class_session SET status='0' WHERE session_no=v_session;
-        UPDATE timeslot_occupancy SET status='0' WHERE session_no=v_session AND status='1';
         IF f_week_count(old_sw,v_from-1,old_p)>0 THEN
             CALL sp_install_session(v_open,old_building,old_room,old_day,old_sp,old_ep,
                                     old_sw,v_from-1,old_p,old_teacher,'4');
@@ -2486,15 +2948,36 @@ BEGIN
     DECLARE v_left INT;
     DECLARE v_seq INT;
     DECLARE v_lot INT;
-    DECLARE v_room VARCHAR(60);
+    DECLARE v_building CHAR(8);
+    DECLARE v_room CHAR(10);
     DECLARE v_teacher CHAR(20);
     DECLARE v_student CHAR(20);
     DECLARE v_enroll INT;
     DECLARE v_defer CHAR(30);
+    DECLARE v_quota INT;
+    DECLARE v_rstatus CHAR(1);
+    DECLARE v_rcap INT;
+    DECLARE v_emp CHAR(1);
+    DECLARE v_lock CHAR(20);
     DECLARE done BOOL DEFAULT FALSE;
     DECLARE rooms CURSOR FOR
         SELECT room_seq_no,assigned_count,CONCAT(building_code,'-',room_no)
           FROM exam_room WHERE exam_no=p_exam ORDER BY room_seq_no;
+    DECLARE room_input CURSOR FOR
+        SELECT j.seq_no,j.building,j.room_id,j.quota
+          FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
+              seq_no INT PATH '$.seq', building CHAR(8) PATH '$.building',
+              room_id CHAR(10) PATH '$.room', quota INT PATH '$.count')) j
+         ORDER BY j.building,j.room_id;
+    DECLARE teacher_input CURSOR FOR
+        SELECT j.instructor AS instructor FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
+            instructor CHAR(20) PATH '$.teacher')) j
+        UNION
+        SELECT j.instructor FROM JSON_TABLE(p_rooms,'$[*].assistants[*]' COLUMNS (
+            instructor VARCHAR(64) PATH '$')) j
+        ORDER BY instructor;
+    DECLARE candidate_input CURSOR FOR
+        SELECT DISTINCT student_no FROM v_exam_candidates WHERE exam_no=p_exam ORDER BY student_no;
     DECLARE teachers CURSOR FOR
         SELECT teacher_no FROM exam_invigilator WHERE exam_no=p_exam ORDER BY teacher_no;
     DECLARE candidates CURSOR FOR
@@ -2512,7 +2995,6 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 仅草稿可发布，已发布考试须另起修订';
     END IF;
     SET v_day=WEEKDAY(v_date)+1;
-    CALL sp_validate_period(v_term,v_day,v_start,v_end,v_week,v_week,'0');
     IF v_type='1' AND EXISTS (SELECT 1 FROM exam_class ec JOIN teaching_class tc USING(open_no)
                               WHERE ec.exam_no=p_exam AND tc.term_code<>v_term) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 覆盖教学班的学期与考试不一致';
@@ -2520,23 +3002,96 @@ BEGIN
     IF p_rooms IS NULL OR JSON_TYPE(p_rooms)<>'ARRAY' OR JSON_LENGTH(p_rooms)=0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 缺少考场';
     END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
+            staff JSON PATH '$.assistants')) j
+        WHERE j.staff IS NOT NULL AND JSON_TYPE(j.staff)<>'ARRAY'
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 副监考名单无效';
+    END IF;
     SELECT COUNT(*),COUNT(DISTINCT student_no) INTO v_total,v_distinct
       FROM v_exam_candidates WHERE exam_no=p_exam FOR UPDATE;
     IF v_total=0 OR v_total<>v_distinct THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 名单为空或同一学生重复应考';
     END IF;
-    IF EXISTS (
-        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
-            seq_no INT PATH '$.seq', building CHAR(8) PATH '$.building', room_id CHAR(10) PATH '$.room',
-            instructor CHAR(20) PATH '$.teacher', quota INT PATH '$.count')) j
-        LEFT JOIN room r ON r.building_code=j.building AND r.room_no=j.room_id
-        LEFT JOIN teacher t ON t.teacher_no=j.instructor
-        WHERE j.seq_no IS NULL OR j.seq_no NOT BETWEEN 1 AND 127 OR COALESCE(r.status,'0')<>'1'
-           OR COALESCE(t.employ_status,'0')<>'1' OR (JSON_LENGTH(p_rooms)>1 AND j.quota IS NULL)
-           OR COALESCE(j.quota,v_total) NOT BETWEEN 1 AND r.capacity FOR SHARE OF r, t
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 考场容量不足或场地、监考信息不合法';
-    END IF;
+
+    -- 按固定顺序锁住考场、监考教师与考生，再逐项判定冲突
+    SET done=FALSE;
+    OPEN room_input;
+    lock_rooms: LOOP
+        FETCH room_input INTO v_seq,v_building,v_room,v_quota;
+        IF done THEN LEAVE lock_rooms; END IF;
+        SET v_rstatus=NULL;
+        SET v_rcap=NULL;
+        SELECT r.status,r.capacity INTO v_rstatus,v_rcap
+          FROM room r WHERE r.building_code=v_building AND r.room_no=v_room FOR UPDATE;
+        SET done=FALSE;
+        IF v_seq IS NULL OR v_seq NOT BETWEEN 1 AND 127
+           OR v_building IS NULL OR v_room IS NULL
+           OR COALESCE(v_rstatus,'0')<>'1' OR v_rcap IS NULL
+           OR (JSON_LENGTH(p_rooms)>1 AND v_quota IS NULL)
+           OR COALESCE(v_quota,v_total) NOT BETWEEN 1 AND v_rcap THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 考场容量不足或场地、监考信息不合法';
+        END IF;
+    END LOOP;
+    CLOSE room_input;
+
+    SET done=FALSE;
+    OPEN teacher_input;
+    lock_teachers: LOOP
+        FETCH teacher_input INTO v_teacher;
+        IF done THEN LEAVE lock_teachers; END IF;
+        SET v_emp=NULL;
+        SELECT employ_status INTO v_emp FROM teacher WHERE teacher_no=v_teacher FOR UPDATE;
+        SET done=FALSE;
+        IF COALESCE(v_emp,'0')<>'1' THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 考场容量不足或场地、监考信息不合法';
+        END IF;
+    END LOOP;
+    CLOSE teacher_input;
+
+    SET done=FALSE;
+    OPEN candidate_input;
+    lock_students: LOOP
+        FETCH candidate_input INTO v_student;
+        IF done THEN LEAVE lock_students; END IF;
+        SET v_lock=NULL;
+        SELECT student_no INTO v_lock FROM student WHERE student_no=v_student FOR UPDATE;
+        SET done=FALSE;
+    END LOOP;
+    CLOSE candidate_input;
+
+    CALL sp_validate_period(v_term,v_day,v_start,v_end,v_week,v_week,'0');
+
+    SET done=FALSE;
+    OPEN room_input;
+    check_rooms: LOOP
+        FETCH room_input INTO v_seq,v_building,v_room,v_quota;
+        IF done THEN LEAVE check_rooms; END IF;
+        CALL sp_check_slot_conflict('SP_EXAM',v_term,v_day,v_start,v_end,v_week,v_week,'0',
+            v_building,v_room,NULL,NULL,NULL,NULL,NULL);
+    END LOOP;
+    CLOSE room_input;
+
+    SET done=FALSE;
+    OPEN teacher_input;
+    check_teachers: LOOP
+        FETCH teacher_input INTO v_teacher;
+        IF done THEN LEAVE check_teachers; END IF;
+        CALL sp_check_slot_conflict('SP_EXAM',v_term,v_day,v_start,v_end,v_week,v_week,'0',
+            NULL,NULL,v_teacher,NULL,NULL,NULL,NULL);
+    END LOOP;
+    CLOSE teacher_input;
+
+    SET done=FALSE;
+    OPEN candidate_input;
+    check_students: LOOP
+        FETCH candidate_input INTO v_student;
+        IF done THEN LEAVE check_students; END IF;
+        CALL sp_check_slot_conflict('SP_EXAM',v_term,v_day,v_start,v_end,v_week,v_week,'0',
+            NULL,NULL,NULL,NULL,v_student,NULL,NULL);
+    END LOOP;
+    CLOSE candidate_input;
 
     INSERT INTO exam_room (exam_no,room_seq_no,capacity_snapshot,assigned_count,alloc_time,building_code,room_no)
     SELECT p_exam,j.seq_no,r.capacity,COALESCE(j.quota,v_total),NOW(3),r.building_code,r.room_no
@@ -2550,41 +3105,12 @@ BEGIN
     INSERT INTO exam_invigilator (exam_no,room_seq_no,teacher_no,invigilator_role)
     SELECT p_exam,seq_no,instructor,'1' FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
         seq_no INT PATH '$.seq',instructor CHAR(20) PATH '$.teacher')) j;
-    -- 每室一名主监考，可附带副监考工号数组。
-    IF EXISTS (
-        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
-            staff JSON PATH '$.assistants')) j
-        WHERE j.staff IS NOT NULL AND JSON_TYPE(j.staff)<>'ARRAY'
-    ) OR EXISTS (
-        SELECT 1 FROM JSON_TABLE(p_rooms,'$[*].assistants[*]' COLUMNS (
-            instructor VARCHAR(64) PATH '$')) j
-        LEFT JOIN teacher t ON t.teacher_no=j.instructor
-        WHERE COALESCE(t.employ_status,'0')<>'1' FOR SHARE OF t
-    ) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 副监考名单无效';
-    END IF;
     INSERT INTO exam_invigilator (exam_no,room_seq_no,teacher_no,invigilator_role)
     SELECT p_exam,j.seq_no,j.instructor,'2'
     FROM JSON_TABLE(p_rooms,'$[*]' COLUMNS (
         seq_no INT PATH '$.seq',
         NESTED PATH '$.assistants[*]' COLUMNS(instructor VARCHAR(64) PATH '$'))) j
     WHERE j.instructor IS NOT NULL;
-
-    OPEN rooms;
-    lock_rooms: LOOP
-        FETCH rooms INTO v_seq,v_lot,v_room;
-        IF done THEN LEAVE lock_rooms; END IF;
-        CALL sp_occupy('1',v_room,v_term,v_day,v_start,v_end,v_week,v_week,'0','2',p_exam,'A');
-    END LOOP;
-    CLOSE rooms;
-    SET done=FALSE;
-    OPEN teachers;
-    lock_teachers: LOOP
-        FETCH teachers INTO v_teacher;
-        IF done THEN LEAVE lock_teachers; END IF;
-        CALL sp_occupy('2',v_teacher,v_term,v_day,v_start,v_end,v_week,v_week,'0','2',p_exam,'A');
-    END LOOP;
-    CLOSE teachers;
 
     SET done=FALSE;
     SET v_left=0;
@@ -2599,7 +3125,6 @@ BEGIN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM: 名单已变化，缺少考场名额';
             END IF;
         END IF;
-        CALL sp_occupy('5',v_student,v_term,v_day,v_start,v_end,v_week,v_week,'0','2',p_exam,'A');
         INSERT INTO exam_assignment(exam_no,enroll_no,room_seq_no,deferral_no,alloc_time)
         VALUES(p_exam,v_enroll,v_seq,v_defer,NOW(3));
         SET v_left=v_left-1;
@@ -2621,7 +3146,6 @@ BEGIN
     DECLARE v_flag CHAR(1);
     DECLARE v_term VARCHAR(12);
     DECLARE v_teacher CHAR(20);
-    DECLARE v_sheet CHAR(30);
     DECLARE v_done BOOL DEFAULT FALSE;
     DECLARE teachers CURSOR FOR
         SELECT teacher_no FROM teaching_assignment WHERE open_no=v_open ORDER BY teacher_no FOR SHARE;
@@ -2677,15 +3201,16 @@ BEGIN
         submit_each: LOOP
             FETCH teachers INTO v_teacher;
             IF v_done THEN LEAVE submit_each; END IF;
-            SET v_sheet=HEX(RANDOM_BYTES(15));
-            INSERT INTO review_sheet(answer_no,batch_no,open_no,teacher_no,submit_time)
-            VALUES(v_sheet,p_batch,v_open,v_teacher,CURDATE());
-            INSERT INTO review_answer(answer_no,item_code,num_score,opt_answer,text_answer)
-            SELECT v_sheet,j.item_id,j.points,j.opt,j.remark
+            INSERT INTO review_result(enroll_no,teacher_no,batch_no,submit_time,answers,total_score)
+            SELECT p_enroll,v_teacher,p_batch,CURDATE(),
+                   JSON_ARRAYAGG(JSON_OBJECT('item_code',j.item_id,'num_score',j.points,
+                                             'opt_answer',j.opt,'text_answer',j.remark)),
+                   ROUND(SUM(j.points*i.weight)/NULLIF(SUM(CASE WHEN j.points IS NOT NULL THEN i.weight END),0),1)
             FROM JSON_TABLE(p_answers,'$[*]' COLUMNS(
                 teacher_id VARCHAR(64) PATH '$.teacher',item_id VARCHAR(64) PATH '$.item',
                 points DECIMAL(5,1) PATH '$.score' ERROR ON ERROR,
                 opt VARCHAR(100) PATH '$.option',remark TEXT PATH '$.text')) j
+            JOIN review_item i ON i.batch_no=p_batch AND i.item_code=j.item_id
             WHERE j.teacher_id=v_teacher;
         END LOOP;
         CLOSE teachers;
@@ -2716,7 +3241,7 @@ BEGIN
        OR (@app_role='teacher' AND NOT (@app_login_no <=> p_teacher)) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM_GRADE: 场次、教师、修读或得分不符';
     END IF;
-    IF EXISTS (SELECT 1 FROM approval WHERE enroll_no=p_enroll AND biz_type='10' AND status IN ('1','2') FOR UPDATE) THEN
+    IF EXISTS (SELECT 1 FROM grade_review WHERE enroll_no=p_enroll AND approval_status IN ('1','2') FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EXAM_GRADE: 本次修读已有在审成绩';
     END IF;
     SET v_mark=IF(v_type='2','2','4');
@@ -2736,9 +3261,10 @@ BEGIN
         END IF;
     END IF;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,
-                         open_no,enroll_no,apply_time,reason)
-    VALUES(p_approval,'10','1','1','1',p_teacher,v_open,p_enroll,NOW(3),'补缓考成绩审核');
+    INSERT INTO grade_review(review_no,open_no,enroll_no,applicant_no,reason,apply_time,approval_no,
+                             current_step,approval_status)
+    VALUES(CONCAT('GRV',HEX(RANDOM_BYTES(12))),v_open,p_enroll,p_teacher,'补缓考成绩审核',NOW(3),p_approval,
+           '1','1');
     CALL sp_audit('grade_record',v_record,'提交补缓考成绩',p_teacher,NULL);
 END$$
 
@@ -2760,7 +3286,7 @@ BEGIN
     DECLARE v_dup        INT DEFAULT 0;
     DECLARE v_need       INT DEFAULT 0;
     DECLARE v_ok         INT DEFAULT 0;
-    DECLARE v_conflict   INT DEFAULT 0;
+    DECLARE v_lock_key   CHAR(20);
     DECLARE v_done       INT DEFAULT 0;
     DECLARE v_wday       TINYINT;
     DECLARE v_sp         TINYINT;
@@ -2769,11 +3295,10 @@ BEGIN
     DECLARE v_ew         TINYINT;
     DECLARE v_parity     CHAR(1);
     DECLARE cur_slot CURSOR FOR
-        SELECT DISTINCT o.weekday, o.start_period, o.end_period, o.start_week, o.end_week, o.week_parity
-          FROM timeslot_occupancy o
-         WHERE o.source_doc_no=p_open_no AND o.resource_type='1' AND o.status='1'
-           AND o.term_code=v_term AND o.source_type IN ('1','4')
-         ORDER BY o.weekday,o.start_period,o.start_week FOR SHARE;
+        SELECT DISTINCT s.weekday, s.start_period, s.end_period, s.start_week, s.end_week, s.week_parity
+          FROM class_session s
+         WHERE s.open_no = p_open_no AND s.status = '1'
+         ORDER BY s.weekday, s.start_period, s.start_week;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
 
     IF @app_role='student' AND NOT (@app_login_no <=> p_student_no) THEN
@@ -2796,6 +3321,8 @@ BEGIN
     IF v_status <> '3' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_ENROLL: 教学班当前不是可选状态';
     END IF;
+
+    SELECT student_no INTO v_lock_key FROM student WHERE student_no=p_student_no FOR UPDATE;
 
     IF NOT EXISTS (
         SELECT 1 FROM enrollment_window w JOIN student s ON s.enroll_year=w.grade_year
@@ -2842,31 +3369,22 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_ENROLL: 教学班已满，超出选课容量';
     END IF;
 
-    IF NOT EXISTS (
-        SELECT 1 FROM timeslot_occupancy o
-        WHERE o.source_doc_no=p_open_no AND o.term_code=v_term AND o.resource_type='1'
-          AND o.status='1' AND o.source_type IN ('1','4') FOR SHARE
-    ) THEN
+    SELECT COUNT(*) INTO v_ok FROM class_session
+     WHERE open_no = p_open_no AND status = '1';
+    IF v_ok = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_ENROLL: 缺少有效课次';
     END IF;
 
     -- 按实际课次核对，公选课可不挂行政班。
-    SELECT COUNT(*) INTO v_conflict
-      FROM timeslot_occupancy mine
-      JOIN timeslot_occupancy cls
-        ON cls.source_doc_no = p_open_no AND cls.resource_type = '1' AND cls.status = '1'
-        AND cls.term_code = v_term AND cls.source_type IN ('1','4')
-     WHERE mine.resource_type = '5' AND mine.resource_id = p_student_no AND mine.status = '1'
-       AND mine.term_code = cls.term_code
-       AND mine.weekday = cls.weekday
-       AND mine.start_period <= cls.end_period
-       AND mine.end_period   >= cls.start_period
-       AND mine.start_week   <= cls.end_week
-       AND mine.end_week     >= cls.start_week
-       AND f_week_overlap(mine.start_week,mine.end_week,mine.week_parity,cls.start_week,cls.end_week,cls.week_parity);
-    IF v_conflict > 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_ENROLL: 与本学期已选课程时间冲突';
-    END IF;
+    SET v_done = 0;
+    OPEN cur_slot;
+    check_slot: LOOP
+        FETCH cur_slot INTO v_wday, v_sp, v_ep, v_sw, v_ew, v_parity;
+        IF v_done = 1 THEN LEAVE check_slot; END IF;
+        CALL sp_check_slot_conflict('SP_ENROLL',v_term,v_wday,v_sp,v_ep,v_sw,v_ew,v_parity,
+            NULL,NULL,NULL,NULL,p_student_no,NULL,NULL);
+    END LOOP;
+    CLOSE cur_slot;
 
     INSERT INTO enrollment
         (student_no, open_no, window_no, course_no, term_code, enroll_time,
@@ -2878,24 +3396,11 @@ BEGIN
 
     UPDATE teaching_class SET selected_count = selected_count + 1 WHERE open_no = p_open_no;
 
-    -- 写学生时间片占用：按教学班已排课的时段逐个经 sp_occupy 登记，锁内复验，
-    -- 因此并发选课不会让同一个学生的两门课落在同一时段
-    OPEN cur_slot;
-    read_slot: LOOP
-        FETCH cur_slot INTO v_wday, v_sp, v_ep, v_sw, v_ew, v_parity;
-        IF v_done = 1 THEN
-            LEAVE read_slot;
-        END IF;
-        CALL sp_occupy('5', p_student_no, v_term, v_wday, v_sp, v_ep, v_sw, v_ew, v_parity,
-                       '1', p_open_no, 'A');
-    END LOOP;
-    CLOSE cur_slot;
-
     CALL sp_audit('enrollment', CAST(p_enroll_no AS CHAR), '选课', p_student_no, NULL);
 END$$
 
 -- ---------------------------------------------------------------------
--- 7. sp_withdraw 退选：作废占用、已选人数减一、记录退选时间
+-- 7. sp_withdraw 退选：已选人数减一、记录退选时间
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_withdraw(IN p_enroll_no INT)
 BEGIN
@@ -2934,10 +3439,6 @@ BEGIN
     UPDATE teaching_class SET selected_count = selected_count - 1
      WHERE open_no = v_open;
 
-    UPDATE timeslot_occupancy SET status = '0'
-     WHERE resource_type = '5' AND resource_id = v_student
-       AND source_doc_no = v_open AND term_code=v_term AND source_type IN ('1','4') AND status = '1';
-
     CALL sp_audit('enrollment', CAST(p_enroll_no AS CHAR), '退选', v_student, NULL);
 END$$
 
@@ -2960,7 +3461,7 @@ BEGIN
                        ELSE ROUND(v_score,1) END;
 END$$
 
--- 8. sp_submit_grades 整班校验与提交，并建待审审批单
+-- 8. sp_submit_grades 整班校验与提交，并建待审成绩审核申请
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_submit_grades(
     IN  p_open_no     CHAR(10),
@@ -2972,6 +3473,7 @@ BEGIN
     DECLARE v_scheme CHAR(1);
     DECLARE v_round CHAR(1);
     DECLARE v_root CHAR(10);
+    DECLARE v_review CHAR(30);
     SELECT open_no INTO v_root FROM teaching_class WHERE open_no=p_open_no FOR UPDATE;
     IF v_root IS NULL OR NOT EXISTS (
         SELECT 1 FROM teaching_assignment WHERE open_no=p_open_no AND teacher_no=p_teacher_no
@@ -3022,14 +3524,16 @@ BEGIN
     END IF;
 
     -- 每班同一时间至多一轮有效审核。退回的单据保留供查阅。
-    IF EXISTS (SELECT 1 FROM approval WHERE open_no=p_open_no AND enroll_no IS NULL AND biz_type='10'
-               AND status IN ('1','2','3') FOR UPDATE) THEN
+    IF EXISTS (SELECT 1 FROM grade_review WHERE open_no=p_open_no AND enroll_no IS NULL
+               AND approval_status IN ('1','2','3') FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SUBMIT: 本班已有有效成绩审核单';
     END IF;
     SET p_approval_no=CONCAT('AP',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval
-        (approval_no,biz_type,current_step,status,applicant_type,applicant_no,open_no,apply_time,reason)
-    VALUES (p_approval_no,'10','1','1','1',p_teacher_no,p_open_no,NOW(3),'整班成绩提交审核');
+    SET v_review=CONCAT('GRV',HEX(RANDOM_BYTES(12)));
+    INSERT INTO grade_review(review_no,open_no,enroll_no,applicant_no,reason,apply_time,approval_no,
+                             current_step,approval_status)
+    VALUES (v_review,p_open_no,NULL,p_teacher_no,'整班成绩提交审核',NOW(3),
+            p_approval_no,'1','1');
     UPDATE grade_record g JOIN enrollment e USING(enroll_no)
        SET g.total_score=f_weighted_score(g.grade_record_no,p_open_no,v_round),
            g.entry_status='3',g.entry_time=NOW(3)
@@ -3037,7 +3541,7 @@ BEGIN
     IF ROW_COUNT()<>v_count THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_SUBMIT: 修读名单已发生变化';
     END IF;
-    CALL sp_audit('approval',p_approval_no,'成绩提交',p_teacher_no,NULL);
+    CALL sp_audit('grade_review',v_review,'成绩提交',p_teacher_no,NULL);
 END$$
 
 -- ---------------------------------------------------------------------
@@ -3056,11 +3560,11 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_PUBLISH: 教学班不存在';
     END IF;
 
-    SELECT COUNT(*) INTO v_pass FROM approval
-     WHERE open_no=p_open_no AND enroll_no IS NULL AND biz_type='10' AND status='3' FOR UPDATE;
+    SELECT COUNT(*) INTO v_pass FROM grade_review
+     WHERE open_no=p_open_no AND enroll_no IS NULL AND approval_status='3' FOR UPDATE;
     IF v_pass <> 1 OR EXISTS (
-        SELECT 1 FROM approval WHERE open_no=p_open_no AND enroll_no IS NULL AND biz_type='10'
-           AND status IN ('1','2') FOR UPDATE
+        SELECT 1 FROM grade_review WHERE open_no=p_open_no AND enroll_no IS NULL
+           AND approval_status IN ('1','2') FOR UPDATE
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_PUBLISH: 该教学班成绩尚未通过审核，不能发布';
     END IF;
@@ -3086,7 +3590,7 @@ BEGIN
 END$$
 
 -- ---------------------------------------------------------------------
--- 10. sp_apply_change 申请修改成绩：写改分申请与审批单，不改当前成绩
+-- 10. sp_apply_change 申请修改成绩：写改分申请（审批状态待审），不改当前成绩
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_apply_change(
     IN  p_grade_record_no CHAR(30),
@@ -3123,8 +3627,8 @@ BEGIN
     IF p_new_score IS NULL OR p_new_score NOT BETWEEN 0 AND 100 OR COALESCE(TRIM(p_reason),'')='' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPLY: 新分数或理由无效';
     END IF;
-    IF EXISTS (SELECT 1 FROM grade_change c JOIN approval a USING(approval_no)
-               WHERE c.grade_record_no=p_record AND a.status IN ('1','2') FOR UPDATE) THEN
+    IF EXISTS (SELECT 1 FROM grade_change c
+               WHERE c.grade_record_no=p_record AND c.approval_status IN ('1','2') FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPLY: 该成绩已有在办改分申请';
     END IF;
     SELECT i.item_no,s.score INTO v_item,v_old
@@ -3136,12 +3640,11 @@ BEGIN
     END IF;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
     SET p_change=CONCAT('GC',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval (approval_no,biz_type,current_step,status,applicant_type,
-                          applicant_no,enroll_no,apply_time,reason)
-    VALUES (p_approval,'5','1','1','1',p_applicant,v_enroll,NOW(3),p_reason);
     INSERT INTO grade_change (grade_change_no,grade_record_no,item_no,term_code,
-                              old_score,new_score,reason,apply_time,approval_no)
-    VALUES (p_change,p_record,v_item,v_term,v_old,p_new_score,p_reason,NOW(3),p_approval);
+                              old_score,new_score,reason,applicant_no,apply_time,approval_no,
+                              current_step,approval_status)
+    VALUES (p_change,p_record,v_item,v_term,v_old,p_new_score,p_reason,p_applicant,NOW(3),p_approval,
+            '1','1');
     CALL sp_audit('grade_change',p_change,'改分申请',p_applicant,NULL);
 END$$
 
@@ -3161,25 +3664,30 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 申请人、借用事由或教室条件不符';
     END IF;
     CALL sp_precheck_slot('1',CONCAT(p_building,'-',p_room),p_term,p_day,p_start,p_end,p_first,p_last,p_parity);
-    IF EXISTS (SELECT 1 FROM room_booking rb JOIN approval a USING(approval_no)
-               WHERE a.applicant_no=p_teacher AND a.status IN ('1','2','3')
+    IF EXISTS (SELECT 1 FROM room_booking rb
+               WHERE rb.applicant_no=p_teacher AND rb.approval_status IN ('1','2','3')
                  AND rb.term_code=p_term AND rb.weekday=p_day
                  AND rb.start_period<=p_end AND rb.end_period>=p_start
                  AND f_week_overlap(rb.start_week,rb.end_week,rb.week_parity,p_first,p_last,p_parity) FOR UPDATE) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 同一时段已有借用申请';
     END IF;
     SET p_approval=CONCAT('AP',HEX(RANDOM_BYTES(14)));
-    INSERT INTO approval(approval_no,biz_type,current_step,status,applicant_type,applicant_no,apply_time,reason)
-    VALUES(p_approval,'8','1','1','1',p_teacher,NOW(3),p_reason);
-    INSERT INTO room_booking(approval_no,term_code,building_code,room_no,people_count,
-                             weekday,start_period,end_period,start_week,end_week,week_parity)
-    VALUES(p_approval,p_term,p_building,p_room,p_people,p_day,p_start,p_end,p_first,p_last,p_parity);
+    INSERT INTO room_booking(approval_no,term_code,building_code,room_no,applicant_no,apply_time,reason,
+                             people_count,weekday,start_period,end_period,start_week,end_week,week_parity,
+                             current_step,approval_status)
+    VALUES(p_approval,p_term,p_building,p_room,p_teacher,NOW(3),p_reason,p_people,p_day,p_start,p_end,
+           p_first,p_last,p_parity,'1','1');
     CALL sp_audit('room_booking',p_approval,'借用申请',p_teacher,NULL);
 END$$
 
 CREATE PROCEDURE sp_book_approved(IN p_approval CHAR(30))
 BEGIN
     DECLARE v_room VARCHAR(60);
+    DECLARE v_room2 VARCHAR(60);
+    DECLARE v_people INT;
+    DECLARE v_people2 INT;
+    DECLARE v_rstatus CHAR(1);
+    DECLARE v_rcap INT;
     DECLARE v_term VARCHAR(12);
     DECLARE v_day INT;
     DECLARE v_start INT;
@@ -3187,18 +3695,36 @@ BEGIN
     DECLARE v_first INT;
     DECLARE v_last INT;
     DECLARE v_parity CHAR(1);
-    SELECT CONCAT(r.building_code,'-',r.room_no),b.term_code,b.weekday,b.start_period,b.end_period,
-           b.start_week,b.end_week,b.week_parity
-      INTO v_room,v_term,v_day,v_start,v_end,v_first,v_last,v_parity
-      FROM room_booking b JOIN room r USING(building_code,room_no)
-     WHERE b.approval_no=p_approval AND r.status='1' AND r.capacity>=b.people_count FOR UPDATE;
+    -- 先读借用单定位教室，再按教室、借用单的固定顺序加锁
+    SELECT CONCAT(building_code,'-',room_no),people_count
+      INTO v_room,v_people
+      FROM room_booking WHERE approval_no=p_approval;
     IF v_room IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 获批教室不可用或容量不足';
     END IF;
-    CALL sp_occupy('1',v_room,v_term,v_day,v_start,v_end,v_first,v_last,v_parity,'3',p_approval,'A');
+    SET v_rstatus=NULL;
+    SET v_rcap=NULL;
+    SELECT r.status,r.capacity INTO v_rstatus,v_rcap
+      FROM room r
+     WHERE r.building_code=SUBSTRING_INDEX(v_room,'-',1)
+       AND r.room_no=SUBSTRING(v_room FROM LOCATE('-',v_room)+1)
+       FOR UPDATE;
+    SELECT CONCAT(b.building_code,'-',b.room_no),b.people_count,
+           b.term_code,b.weekday,b.start_period,b.end_period,
+           b.start_week,b.end_week,b.week_parity
+      INTO v_room2,v_people2,v_term,v_day,v_start,v_end,v_first,v_last,v_parity
+      FROM room_booking b WHERE b.approval_no=p_approval FOR UPDATE;
+    IF v_room2 IS NULL OR v_room2<>v_room OR v_people2<>v_people
+       OR COALESCE(v_rstatus,'0')<>'1' OR v_rcap IS NULL OR v_rcap<v_people2 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_BOOK: 获批教室不可用或容量不足';
+    END IF;
+    CALL sp_validate_period(v_term,v_day,v_start,v_end,v_first,v_last,v_parity);
+    CALL sp_check_slot_conflict('SP_BOOK',v_term,v_day,v_start,v_end,v_first,v_last,v_parity,
+        SUBSTRING_INDEX(v_room2,'-',1),SUBSTRING(v_room2 FROM LOCATE('-',v_room2)+1),
+        NULL,NULL,NULL,NULL,p_approval);
 END$$
 
--- 11. sp_approve 审批推进：写审批记录、推进环节、终审通过时联动业务单
+-- 11. sp_approve 审批推进：写分域审批记录、推进业务单环节、终审通过时联动业务单
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_approve(
     IN p_approval_no CHAR(30),
@@ -3207,27 +3733,135 @@ CREATE PROCEDURE sp_approve(
     IN p_opinion     TEXT
 )
 BEGIN
-    DECLARE v_step    CHAR(10);
-    DECLARE v_status  CHAR(1);
-    DECLARE v_biz     CHAR(10);
-    DECLARE v_appl    CHAR(20);
-    DECLARE v_exam_enroll INT;
+    DECLARE v_src VARCHAR(30) DEFAULT NULL;
+    DECLARE v_step CHAR(1) DEFAULT NULL;
+    DECLARE v_status CHAR(1) DEFAULT NULL;
+    DECLARE v_biz CHAR(2) DEFAULT NULL;
+    DECLARE v_appl CHAR(20) DEFAULT NULL;
+    DECLARE v_kind CHAR(1) DEFAULT NULL;
+    DECLARE v_open CHAR(10) DEFAULT NULL;
+    DECLARE v_enroll INT DEFAULT NULL;
+    DECLARE v_college VARCHAR(10) DEFAULT NULL;
+    DECLARE v_doc_key CHAR(30) DEFAULT NULL;
+    DECLARE v_material_req INT DEFAULT NULL;
     DECLARE v_record CHAR(30);
     DECLARE v_item INT;
-    DECLARE v_open CHAR(10);
     DECLARE v_round CHAR(1);
     DECLARE v_student CHAR(20);
-    DECLARE v_college CHAR(10);
-    DECLARE v_gc      CHAR(30);
+    DECLARE v_gc CHAR(30);
+    DECLARE v_chg_type CHAR(1);
+    DECLARE v_oldv TEXT;
+    DECLARE v_newv TEXT;
+    DECLARE v_proj CHAR(30);
+    DECLARE v_topic CHAR(30);
+    DECLARE v_target CHAR(30);
+    DECLARE v_old_topic CHAR(30);
+    DECLARE v_new_cn VARCHAR(100);
+    DECLARE v_new_en VARCHAR(100);
+    DECLARE v_old_cn VARCHAR(100);
+    DECLARE v_old_en VARCHAR(100);
+    DECLARE v_cur_cn VARCHAR(100);
+    DECLARE v_cur_en VARCHAR(100);
+    DECLARE v_status_proj CHAR(1);
+    DECLARE v_cap INT;
+    DECLARE v_used INT;
+    DECLARE v_topic_year INT;
+    DECLARE v_student_year INT;
 
-    SELECT current_step, status, biz_type, applicant_no, open_no,enroll_no
-      INTO v_step, v_status, v_biz, v_appl,v_open,v_exam_enroll
-      FROM approval WHERE approval_no = p_approval_no FOR UPDATE;
-    IF v_status IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 审批单不存在';
+    -- 按业务单定位审批对象并锁定业务根；审批状态在业务单上，环节记录分域存放
+    SELECT 'schedule_change', CAST(sc.change_type AS CHAR(2)), sc.current_step, sc.approval_status,
+           '1', sc.applicant_no, sc.open_no, NULL, p.college_code, sc.change_no, NULL
+      INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+      FROM schedule_change sc JOIN teaching_class tc ON tc.open_no=sc.open_no
+      JOIN plan p ON p.plan_no=tc.plan_no
+     WHERE sc.approval_no=p_approval_no FOR UPDATE;
+    IF v_src IS NULL THEN
+        SELECT 'exemption_apply', '3', x.current_step, x.approval_status, '2', ss.student_no,
+               tc.open_no, x.enroll_no, ss.college_code, x.exempt_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM exemption_apply x JOIN enrollment e ON e.enroll_no=x.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+          JOIN teaching_class tc ON tc.open_no=e.open_no
+         WHERE x.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'grade_review', '10', r.current_step, r.approval_status, '1', r.applicant_no,
+               r.open_no, r.enroll_no, p.college_code, r.review_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM grade_review r JOIN teaching_class tc ON tc.open_no=r.open_no
+          JOIN plan p ON p.plan_no=tc.plan_no
+         WHERE r.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'grade_change', '5', c.current_step, c.approval_status, '1', c.applicant_no,
+               e.open_no, gr.enroll_no, ss.college_code, c.grade_change_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM grade_change c JOIN grade_record gr ON gr.grade_record_no=c.grade_record_no
+          JOIN enrollment e ON e.enroll_no=gr.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+         WHERE c.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'grade_check', '6', c.current_step, c.approval_status, '2', ss.student_no,
+               e.open_no, gr.enroll_no, ss.college_code, c.grade_check_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM grade_check c JOIN grade_record gr ON gr.grade_record_no=c.grade_record_no
+          JOIN enrollment e ON e.enroll_no=gr.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+         WHERE c.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'exam_deferral', '4', d.current_step, d.approval_status, '2', ss.student_no,
+               tc.open_no, d.enroll_no, ss.college_code, d.deferral_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM exam_deferral d JOIN enrollment e ON e.enroll_no=d.enroll_no
+          JOIN student_status ss ON ss.student_no=e.student_no
+          JOIN teaching_class tc ON tc.open_no=e.open_no
+         WHERE d.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'status_change', '7', sc.current_step, sc.approval_status, sc.applicant_type,
+               sc.applicant_no, NULL, NULL, ss.college_code, sc.change_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM status_change sc JOIN student_status ss ON ss.student_no=sc.student_no
+         WHERE sc.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'room_booking', '8', rb.current_step, rb.approval_status, '1', rb.applicant_no,
+               NULL, NULL, t.college_code, rb.approval_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM room_booking rb LEFT JOIN teacher t ON t.teacher_no=rb.applicant_no
+         WHERE rb.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'thesis_topic', '9', tp.current_step, tp.approval_status, '1', tp.tutor_no,
+               NULL, NULL, t.college_code, tp.topic_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM thesis_topic tp LEFT JOIN teacher t ON t.teacher_no=tp.tutor_no
+         WHERE tp.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'thesis_material', '9', tm.current_step, tm.approval_status, '2', tp.student_no,
+               NULL, NULL, ss.college_code, tm.task_no, tm.req_no
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM thesis_material tm JOIN thesis_project tp ON tp.project_no=tm.task_no
+          JOIN student_status ss ON ss.student_no=tp.student_no
+         WHERE tm.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+    IF v_src IS NULL THEN
+        SELECT 'thesis_change', '9', c.current_step, c.approval_status, '2', tp.student_no,
+               NULL, NULL, ss.college_code, c.change_no, NULL
+          INTO v_src,v_biz,v_step,v_status,v_kind,v_appl,v_open,v_enroll,v_college,v_doc_key,v_material_req
+          FROM thesis_change c JOIN thesis_project tp ON tp.project_no=c.project_no
+          JOIN student_status ss ON ss.student_no=tp.student_no
+         WHERE c.approval_no=p_approval_no FOR UPDATE;
+    END IF;
+
+    IF v_src IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 业务单不存在';
     END IF;
     IF v_status NOT IN ('1', '2') THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 该审批单已办结，不能重复审批';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 该业务单已办结，不能重复审批';
     END IF;
     IF p_result IS NULL OR p_result NOT IN ('1', '2') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 审批结果只能为 1 同意或 2 退回';
@@ -3242,19 +3876,8 @@ BEGIN
     IF p_admin_no = v_appl THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SP_APPROVE: 审批人不得审批本人提交的单据';
     END IF;
-
     IF NOT ((v_step='1' AND v_status='1') OR (v_step='2' AND v_status='2')) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 审批环节与状态不符';
-    END IF;
-    IF v_step='1' THEN
-        SELECT COALESCE(p.college_code,ss.college_code,owner_ss.college_code,t.college_code)
-          INTO v_college FROM approval a
-          LEFT JOIN teaching_class tc ON tc.open_no=a.open_no LEFT JOIN plan p ON p.plan_no=tc.plan_no
-          LEFT JOIN enrollment e ON e.enroll_no=a.enroll_no
-          LEFT JOIN student_status ss ON ss.student_no=e.student_no
-          LEFT JOIN student_status owner_ss ON owner_ss.student_no=a.applicant_no AND a.applicant_type='2'
-          LEFT JOIN teacher t ON t.teacher_no=a.applicant_no AND a.applicant_type='1'
-         WHERE a.approval_no=p_approval_no;
     END IF;
     IF NOT EXISTS (
         SELECT 1 FROM admin WHERE staff_no=p_admin_no AND employ_status='1' AND post=v_step
@@ -3264,39 +3887,159 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 审批岗位或学院不匹配';
     END IF;
 
-    INSERT INTO approval_step
-        (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time)
-    VALUES
-        (p_approval_no, CAST(v_step AS UNSIGNED),
-         CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
-         p_admin_no, p_result, p_opinion, NOW(3));
+    IF v_src IN ('schedule_change','exemption_apply') THEN
+        INSERT INTO course_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, change_no, exempt_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3),
+             CASE WHEN v_src='schedule_change' THEN v_doc_key END,
+             CASE WHEN v_src='exemption_apply' THEN v_doc_key END);
+    ELSEIF v_src IN ('grade_change','grade_check','grade_review') THEN
+        INSERT INTO grade_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time,
+             grade_change_no, grade_check_no, review_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3),
+             CASE WHEN v_src='grade_change' THEN v_doc_key END,
+             CASE WHEN v_src='grade_check' THEN v_doc_key END,
+             CASE WHEN v_src='grade_review' THEN v_doc_key END);
+    ELSEIF v_src='exam_deferral' THEN
+        INSERT INTO exam_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, deferral_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3), v_doc_key);
+    ELSEIF v_src='status_change' THEN
+        INSERT INTO status_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, change_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3), v_doc_key);
+    ELSEIF v_src='room_booking' THEN
+        INSERT INTO resource_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3));
+    ELSE
+        INSERT INTO thesis_approval_step
+            (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time,
+             topic_no, material_task_no, material_req_no, change_no)
+        VALUES
+            (p_approval_no, CAST(v_step AS UNSIGNED),
+             CASE v_step WHEN '1' THEN '院系岗初审' ELSE '教务处岗终审' END,
+             p_admin_no, p_result, p_opinion, NOW(3),
+             CASE WHEN v_src='thesis_topic' THEN v_doc_key END,
+             CASE WHEN v_src='thesis_material' THEN v_doc_key END,
+             CASE WHEN v_src='thesis_material' THEN v_material_req END,
+             CASE WHEN v_src='thesis_change' THEN v_doc_key END);
+    END IF;
 
     IF p_result = '2' THEN
-        UPDATE approval SET status = '4' WHERE approval_no = p_approval_no;
-        IF v_biz='10' AND v_exam_enroll IS NOT NULL THEN
+        IF v_src='schedule_change' THEN
+            UPDATE schedule_change SET approval_status = '4' WHERE change_no=v_doc_key;
+        ELSEIF v_src='exemption_apply' THEN
+            UPDATE exemption_apply SET approval_status = '4' WHERE exempt_no=v_doc_key;
+        ELSEIF v_src='grade_review' THEN
+            UPDATE grade_review SET approval_status = '4' WHERE review_no=v_doc_key;
+        ELSEIF v_src='grade_change' THEN
+            UPDATE grade_change SET approval_status = '4' WHERE grade_change_no=v_doc_key;
+        ELSEIF v_src='grade_check' THEN
+            UPDATE grade_check SET approval_status = '4' WHERE grade_check_no=v_doc_key;
+        ELSEIF v_src='exam_deferral' THEN
+            UPDATE exam_deferral SET approval_status = '4' WHERE deferral_no=v_doc_key;
+        ELSEIF v_src='status_change' THEN
+            UPDATE status_change SET approval_status = '4' WHERE change_no=v_doc_key;
+        ELSEIF v_src='room_booking' THEN
+            UPDATE room_booking SET approval_status = '4' WHERE approval_no=v_doc_key;
+        ELSEIF v_src='thesis_topic' THEN
+            UPDATE thesis_topic SET approval_status = '4', pub_status = '1' WHERE topic_no=v_doc_key;
+        ELSEIF v_src='thesis_material' THEN
+            UPDATE thesis_material
+               SET approval_status = '4', audit_result = '3', audit_opinion = p_opinion,
+                   auditor_no = p_admin_no, audit_time = NOW(3)
+             WHERE task_no=v_doc_key AND req_no=v_material_req;
+        ELSE
+            UPDATE thesis_change SET approval_status = '4' WHERE change_no=v_doc_key;
+        END IF;
+        IF v_biz='10' AND v_enroll IS NOT NULL THEN
             UPDATE grade_record SET entry_status='2'
-             WHERE enroll_no=v_exam_enroll AND grade_mark IN ('2','4') AND entry_status='3' AND pub_time IS NULL;
+             WHERE enroll_no=v_enroll AND grade_mark IN ('2','4') AND entry_status='3' AND pub_time IS NULL;
         ELSEIF v_biz='10' THEN
             UPDATE grade_record g JOIN enrollment e USING(enroll_no)
                SET g.entry_status='2'
              WHERE e.open_no=v_open AND g.grade_mark='1' AND g.entry_status='3' AND g.pub_time IS NULL;
         END IF;
     ELSEIF v_step = '1' THEN
-        UPDATE approval SET status = '2', current_step = '2' WHERE approval_no = p_approval_no;
+        IF v_src='schedule_change' THEN
+            UPDATE schedule_change SET approval_status='2', current_step='2' WHERE change_no=v_doc_key;
+        ELSEIF v_src='exemption_apply' THEN
+            UPDATE exemption_apply SET approval_status='2', current_step='2' WHERE exempt_no=v_doc_key;
+        ELSEIF v_src='grade_review' THEN
+            UPDATE grade_review SET approval_status='2', current_step='2' WHERE review_no=v_doc_key;
+        ELSEIF v_src='grade_change' THEN
+            UPDATE grade_change SET approval_status='2', current_step='2' WHERE grade_change_no=v_doc_key;
+        ELSEIF v_src='grade_check' THEN
+            UPDATE grade_check SET approval_status='2', current_step='2' WHERE grade_check_no=v_doc_key;
+        ELSEIF v_src='exam_deferral' THEN
+            UPDATE exam_deferral SET approval_status='2', current_step='2' WHERE deferral_no=v_doc_key;
+        ELSEIF v_src='status_change' THEN
+            UPDATE status_change SET approval_status='2', current_step='2' WHERE change_no=v_doc_key;
+        ELSEIF v_src='room_booking' THEN
+            UPDATE room_booking SET approval_status='2', current_step='2' WHERE approval_no=v_doc_key;
+        ELSEIF v_src='thesis_topic' THEN
+            UPDATE thesis_topic SET approval_status='2', current_step='2', pub_status='2' WHERE topic_no=v_doc_key;
+        ELSEIF v_src='thesis_material' THEN
+            UPDATE thesis_material SET approval_status='2', current_step='2'
+             WHERE task_no=v_doc_key AND req_no=v_material_req;
+        ELSE
+            UPDATE thesis_change SET approval_status='2', current_step='2' WHERE change_no=v_doc_key;
+        END IF;
     ELSE
-        UPDATE approval SET status = '3' WHERE approval_no = p_approval_no;
+        IF v_src='schedule_change' THEN
+            UPDATE schedule_change SET approval_status='3' WHERE change_no=v_doc_key;
+        ELSEIF v_src='exemption_apply' THEN
+            UPDATE exemption_apply SET approval_status='3' WHERE exempt_no=v_doc_key;
+        ELSEIF v_src='grade_review' THEN
+            UPDATE grade_review SET approval_status='3' WHERE review_no=v_doc_key;
+        ELSEIF v_src='grade_change' THEN
+            UPDATE grade_change SET approval_status='3' WHERE grade_change_no=v_doc_key;
+        ELSEIF v_src='grade_check' THEN
+            UPDATE grade_check SET approval_status='3' WHERE grade_check_no=v_doc_key;
+        ELSEIF v_src='exam_deferral' THEN
+            UPDATE exam_deferral SET approval_status='3' WHERE deferral_no=v_doc_key;
+        ELSEIF v_src='status_change' THEN
+            UPDATE status_change SET approval_status='3' WHERE change_no=v_doc_key;
+        ELSEIF v_src='room_booking' THEN
+            UPDATE room_booking SET approval_status='3' WHERE approval_no=v_doc_key;
+        ELSEIF v_src='thesis_topic' THEN
+            UPDATE thesis_topic SET approval_status='3', pub_status='3' WHERE topic_no=v_doc_key;
+        ELSEIF v_src='thesis_material' THEN
+            UPDATE thesis_material
+               SET approval_status='3', audit_result='2', audit_opinion=p_opinion,
+                   auditor_no=p_admin_no, audit_time=NOW(3)
+             WHERE task_no=v_doc_key AND req_no=v_material_req;
+        ELSE
+            UPDATE thesis_change SET approval_status='3' WHERE change_no=v_doc_key;
+        END IF;
 
         -- 终审通过后联动业务单
-        IF v_biz='10' AND v_exam_enroll IS NOT NULL THEN
+        IF v_biz='10' AND v_enroll IS NOT NULL THEN
             UPDATE grade_record g JOIN v_current_assignment a ON a.exam_no=g.exam_no AND a.enroll_no=g.enroll_no
                SET g.pub_time=NOW(3)
-             WHERE g.enroll_no=v_exam_enroll AND a.open_no=v_open AND g.grade_mark IN ('2','4')
+             WHERE g.enroll_no=v_enroll AND a.open_no=v_open AND g.grade_mark IN ('2','4')
                AND g.entry_status='3' AND g.pub_time IS NULL AND g.total_score IS NOT NULL;
             IF ROW_COUNT()<>1 THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 待发布补缓考成绩不唯一或资格已失效';
             END IF;
         ELSEIF v_biz='5' THEN
-            -- 旧版单项改分单的 item_no 为空，此时仅允许唯一的 100% 项目。
             SELECT c.grade_change_no,c.grade_record_no,i.item_no,e.open_no,gs.rounding_rule
               INTO v_gc,v_record,v_item,v_open,v_round
               FROM grade_change c JOIN grade_record g USING(grade_record_no)
@@ -3323,15 +4066,84 @@ BEGIN
              WHERE grade_record_no=v_record;
             UPDATE grade_change SET effect_time=NOW(3) WHERE grade_change_no=v_gc;
             CALL sp_audit('grade_change',v_gc,'改分生效',p_admin_no,NULL);
+        ELSEIF v_biz='9' AND v_src='thesis_change' THEN
+            SELECT type, old_value, new_value, project_no
+              INTO v_chg_type, v_oldv, v_newv, v_proj
+              FROM thesis_change WHERE change_no=v_doc_key FOR UPDATE;
+            SELECT topic_no, status INTO v_topic, v_status_proj
+              FROM thesis_project WHERE project_no=v_proj FOR UPDATE;
+            IF v_topic IS NULL OR v_status_proj<>'1' THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 毕设任务不存在或已不在进行中';
+            END IF;
+            IF v_chg_type='1' THEN
+                IF v_newv IS NULL OR NOT JSON_VALID(v_newv) THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 题目变更拟值格式无效';
+                END IF;
+                SET v_new_cn = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.title_cn')),
+                                        JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.title')));
+                SET v_new_en = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.title_en')),
+                                        JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.english_title')));
+                IF COALESCE(TRIM(v_new_cn),'')='' OR COALESCE(TRIM(v_new_en),'')='' THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 题目变更缺乏完整中英文题名';
+                END IF;
+                SELECT title_cn, title_en INTO v_cur_cn, v_cur_en
+                  FROM thesis_topic WHERE topic_no=v_topic FOR UPDATE;
+                IF v_oldv IS NOT NULL AND JSON_VALID(v_oldv) THEN
+                    SET v_old_cn = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.title_cn')),
+                                            JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.title')));
+                    SET v_old_en = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.title_en')),
+                                            JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.english_title')));
+                    IF (v_old_cn IS NOT NULL AND NOT (v_old_cn <=> v_cur_cn))
+                       OR (v_old_en IS NOT NULL AND NOT (v_old_en <=> v_cur_en)) THEN
+                        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原题目已变化，需核对重提';
+                    END IF;
+                END IF;
+                UPDATE thesis_topic SET title_cn=v_new_cn, title_en=v_new_en WHERE topic_no=v_topic;
+                UPDATE thesis_change SET effect_time=NOW(3) WHERE change_no=v_doc_key;
+            ELSEIF v_chg_type='2' THEN
+                IF v_newv IS NULL OR NOT JSON_VALID(v_newv) THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 导师变更拟值格式无效';
+                END IF;
+                SET v_target = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.topic_no')),
+                                        JSON_UNQUOTE(JSON_EXTRACT(v_newv,'$.new_topic_no')));
+                IF COALESCE(TRIM(v_target),'')='' THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 导师变更缺少目标课题';
+                END IF;
+                IF v_oldv IS NOT NULL AND JSON_VALID(v_oldv) THEN
+                    SET v_old_topic = COALESCE(JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.topic_no')),
+                                               JSON_UNQUOTE(JSON_EXTRACT(v_oldv,'$.old_topic_no')));
+                    IF v_old_topic IS NOT NULL AND v_old_topic<>v_topic THEN
+                        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原课题已变化，需核对重提';
+                    END IF;
+                ELSEIF v_oldv IS NOT NULL AND TRIM(v_oldv)<>'' AND v_oldv<>v_topic THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原课题已变化，需核对重提';
+                END IF;
+                SELECT YEAR(expect_grad_date) INTO v_student_year
+                  FROM student_status WHERE student_no=v_appl AND status='1' FOR SHARE;
+                SELECT capacity, grad_year INTO v_cap, v_topic_year
+                  FROM thesis_topic WHERE topic_no=v_target FOR UPDATE;
+                IF v_student_year IS NULL OR v_cap IS NULL OR v_topic_year<>v_student_year THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 学生状态或目标课题届别不符';
+                END IF;
+                SELECT COUNT(*) INTO v_used FROM thesis_project
+                 WHERE topic_no=v_target AND status<>'3' AND project_no<>v_proj FOR UPDATE;
+                IF v_used>=v_cap THEN
+                    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 目标课题容量已满';
+                END IF;
+                UPDATE thesis_project SET topic_no=v_target WHERE project_no=v_proj;
+                UPDATE thesis_change SET effect_time=NOW(3) WHERE change_no=v_doc_key;
+            ELSE
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 未知的毕设变更类型';
+            END IF;
         ELSEIF v_biz='8' THEN
             CALL sp_book_approved(p_approval_no);
         ELSEIF v_biz='3' THEN
-            UPDATE enrollment e JOIN approval a ON e.enroll_no=a.enroll_no
+            UPDATE enrollment e JOIN exemption_apply x ON e.enroll_no=x.enroll_no
                SET e.exempt_flag=1
-             WHERE a.approval_no=p_approval_no AND a.confirm_result='1' AND e.status='1'
-               AND e.student_no=a.applicant_no AND EXISTS (
+             WHERE x.approval_no=p_approval_no AND x.confirm_result='1' AND e.status='1'
+               AND e.student_no=v_appl AND EXISTS (
                    SELECT 1 FROM teaching_assignment ta
-                   WHERE ta.open_no=e.open_no AND ta.teacher_no=a.confirm_no);
+                   WHERE ta.open_no=e.open_no AND ta.teacher_no=x.confirm_no);
             IF ROW_COUNT()<>1 THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 缺少有效修读或任课教师免听确认';
             END IF;
@@ -3347,13 +4159,10 @@ BEGIN
             IF v_record IS NULL THEN
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_APPROVE: 原考场次无效或已开考';
             END IF;
-            UPDATE timeslot_occupancy SET status='0'
-             WHERE resource_type='5' AND resource_id=v_student AND source_type='2'
-               AND source_doc_no=v_record AND status='1';
         END IF;
     END IF;
 
-    CALL sp_audit('approval', p_approval_no, '审批', p_admin_no, NULL);
+    CALL sp_audit(v_src, CASE WHEN v_src='thesis_material' THEN CONCAT(v_doc_key,'/',v_material_req) ELSE v_doc_key END, '审批', p_admin_no, NULL);
 END$$
 
 -- ---------------------------------------------------------------------
@@ -3380,8 +4189,8 @@ effect: BEGIN
     END IF;
     SELECT sc.student_no,sc.type_code,sc.effect_term,sc.old_snapshot,sc.new_value
       INTO v_student,v_type,v_term,v_snapshot,v_target
-      FROM status_change sc JOIN approval a USING(approval_no) JOIN term t ON t.term_code=sc.effect_term
-     WHERE sc.change_no=p_change AND sc.effect_status='1' AND a.status='3' AND a.biz_type='7'
+      FROM status_change sc JOIN term t ON t.term_code=sc.effect_term
+     WHERE sc.change_no=p_change AND sc.effect_status='1' AND sc.approval_status='3'
        AND t.start_date<=(SELECT start_date FROM term WHERE current_flag=1) FOR UPDATE;
     IF v_student IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='SP_EFFECT: 异动尚未获准、未到期或已处理';
@@ -3594,10 +4403,6 @@ DELIMITER ;
 
 
 -- =====================================================================
--- 五、触发器
--- =====================================================================
-
--- =====================================================================
 -- 触发器：拦截非法更新与删除（设计说明书 6.1.6 的 trg_*_immutable 一类）
 -- 约束编号对应表 6-3：C19 同一查卷目标至多一项在办、C20 审批留痕只追加、
 -- C21 已发布／已审对象不得覆盖原值、C26 缓考标记须有获准依据、C17 评教分制
@@ -3606,6 +4411,18 @@ SET NAMES utf8mb4;
 
 DROP TRIGGER IF EXISTS trg_approval_step_no_update;
 DROP TRIGGER IF EXISTS trg_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_course_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_course_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_grade_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_grade_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_exam_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_exam_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_status_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_status_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_resource_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_resource_approval_step_no_delete;
+DROP TRIGGER IF EXISTS trg_thesis_approval_step_no_update;
+DROP TRIGGER IF EXISTS trg_thesis_approval_step_no_delete;
 DROP TRIGGER IF EXISTS trg_grade_record_pub_lock;
 DROP TRIGGER IF EXISTS trg_thesis_material_audited;
 DROP TRIGGER IF EXISTS trg_thesis_change_final;
@@ -3613,7 +4430,7 @@ DROP TRIGGER IF EXISTS trg_teaching_class_redundancy;
 DROP TRIGGER IF EXISTS trg_grade_check_no_dup;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis;
 DROP TRIGGER IF EXISTS trg_grade_record_defer_basis_upd;
-DROP TRIGGER IF EXISTS trg_review_answer_item_range;
+DROP TRIGGER IF EXISTS trg_review_result_validate;
 
 DROP TRIGGER IF EXISTS trg_plan_identity;
 DROP TRIGGER IF EXISTS trg_class_plan_insert;
@@ -3621,7 +4438,7 @@ DROP TRIGGER IF EXISTS trg_enrollment_identity;
 DROP TRIGGER IF EXISTS trg_enrollment_update;
 DROP TRIGGER IF EXISTS trg_topic_eligibility;
 DROP TRIGGER IF EXISTS trg_project_eligibility;
-DROP TRIGGER IF EXISTS trg_review_answer_immutable;
+DROP TRIGGER IF EXISTS trg_review_result_immutable;
 DELIMITER $$
 
 -- C19：同一成绩记录（同一成绩项）至多一条在办查卷申请
@@ -3634,10 +4451,9 @@ BEGIN
     SELECT grade_record_no INTO v_record FROM grade_record WHERE grade_record_no=NEW.grade_record_no FOR UPDATE;
     SELECT COUNT(*) INTO v_dup
       FROM grade_check gc
-      JOIN approval a ON a.approval_no = gc.approval_no
      WHERE gc.grade_record_no = NEW.grade_record_no
        AND IFNULL(gc.item_no, -1) = IFNULL(NEW.item_no, -1)
-       AND a.status IN ('1', '2');
+       AND gc.approval_status IN ('1', '2');
     IF v_dup > 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'TRG: 同一成绩项已有在办的查卷申请，至多一项进行中';
@@ -3653,11 +4469,9 @@ BEGIN
     IF NEW.grade_mark = '4' THEN
         SELECT COUNT(*) INTO v_ok
           FROM exam_deferral d
-          JOIN approval a ON a.approval_no = d.approval_no
-         JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
+          JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
           JOIN exam_class ec ON ec.exam_no=d.exam_no AND ec.open_no=e.open_no
-         WHERE d.enroll_no=NEW.enroll_no AND a.biz_type='4' AND a.status='3'
-           AND a.applicant_no=e.student_no;
+         WHERE d.enroll_no=NEW.enroll_no AND d.approval_status='3';
         IF v_ok = 0 THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'TRG: 缓考标记须有获准的缓考申请，不得单独落库';
@@ -3674,11 +4488,9 @@ BEGIN
     IF NEW.grade_mark = '4' AND NOT (NEW.grade_mark <=> OLD.grade_mark) THEN
         SELECT COUNT(*) INTO v_ok_u
           FROM exam_deferral d
-          JOIN approval a ON a.approval_no = d.approval_no
-         JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
+          JOIN enrollment e ON e.enroll_no=d.enroll_no AND e.status='1'
           JOIN exam_class ec ON ec.exam_no=d.exam_no AND ec.open_no=e.open_no
-         WHERE d.enroll_no=NEW.enroll_no AND a.biz_type='4' AND a.status='3'
-           AND a.applicant_no=e.student_no;
+         WHERE d.enroll_no=NEW.enroll_no AND d.approval_status='3';
         IF v_ok_u = 0 THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'TRG: 缓考标记须有获准的缓考申请，不得单独落库';
@@ -3686,69 +4498,182 @@ BEGIN
     END IF;
 END$$
 
--- C17：数值型评教得分落在该指标声明的分制内（review_item.value_range 形如 1-5）
-CREATE TRIGGER trg_review_answer_item_range
-BEFORE INSERT ON review_answer
+-- C17／C22：评教结果逐题校验题型、分制与选项，并核对修读、教师、批次和必答指标
+CREATE TRIGGER trg_review_result_validate
+BEFORE INSERT ON review_result
 FOR EACH ROW
 BEGIN
-    DECLARE v_range VARCHAR(10);
-    DECLARE v_low   DECIMAL(5,1);
-    DECLARE v_high  DECIMAL(5,1);
-    DECLARE v_options TEXT;
-    DECLARE v_type CHAR(1);
-    SELECT i.item_type INTO v_type
-    FROM review_sheet h JOIN review_item i ON i.batch_no=h.batch_no AND i.item_code=NEW.item_code
-    JOIN review_batch b ON b.batch_no=h.batch_no JOIN teaching_class tc ON tc.open_no=h.open_no
-    WHERE h.answer_no=NEW.answer_no AND tc.term_code=b.term_code
-      AND DATE(h.submit_time) BETWEEN b.start_date AND b.end_date;
-    IF v_type IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答卷的指标、批次、时间或教学班不匹配';
+    DECLARE v_status CHAR(1);
+    DECLARE v_open CHAR(10);
+    DECLARE v_term VARCHAR(12);
+    SELECT e.status,e.open_no,e.term_code INTO v_status,v_open,v_term
+    FROM enrollment e WHERE e.enroll_no=NEW.enroll_no;
+    IF v_status IS NULL OR v_status<>'1' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
     END IF;
-    IF (NEW.num_score IS NOT NULL)+(NEW.opt_answer IS NOT NULL)+(NEW.text_answer IS NOT NULL)<>1
-       OR (v_type='1' AND NEW.num_score IS NULL) OR (v_type='2' AND NEW.opt_answer IS NULL)
-       OR (v_type='3' AND COALESCE(TRIM(NEW.text_answer),'')='') THEN
+    IF NOT EXISTS (SELECT 1 FROM teaching_assignment ta
+                   WHERE ta.open_no=v_open AND ta.teacher_no=NEW.teacher_no)
+       OR NOT EXISTS (SELECT 1 FROM review_batch b
+                      WHERE b.batch_no=NEW.batch_no AND b.type='1' AND b.term_code=v_term
+                        AND DATE(NEW.submit_time) BETWEEN b.start_date AND b.end_date) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次、时间或教学班不匹配';
+    END IF;
+    IF NEW.answers IS NULL OR JSON_TYPE(NEW.answers)<>'ARRAY' OR JSON_LENGTH(NEW.answers)=0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少逐题答案';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        LEFT JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE i.item_code IS NULL
+    ) OR EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code')) j
+        GROUP BY j.item_code HAVING COUNT(*)>1
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教结果的指标、批次或题目归属不匹配';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score',
+            opt_answer VARCHAR(100) PATH '$.opt_answer',
+            text_answer TEXT PATH '$.text_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE (j.num_score IS NOT NULL)+(j.opt_answer IS NOT NULL)+(j.text_answer IS NOT NULL)<>1
+           OR (i.item_type='1' AND j.num_score IS NULL)
+           OR (i.item_type='2' AND j.opt_answer IS NULL)
+           OR (i.item_type='3' AND COALESCE(TRIM(j.text_answer),'')='')
+    ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 答案与题型不符';
     END IF;
-    IF NEW.num_score IS NOT NULL THEN
-        SELECT value_range INTO v_range FROM review_item WHERE item_code = NEW.item_code;
-        IF v_range LIKE '%-%' THEN
-            SET v_low  = CAST(SUBSTRING_INDEX(v_range, '-', 1) AS DECIMAL(5,1));
-            SET v_high = CAST(SUBSTRING_INDEX(v_range, '-', -1) AS DECIMAL(5,1));
-            IF NEW.num_score < v_low OR NEW.num_score > v_high THEN
-                SIGNAL SQLSTATE '45000'
-                    SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
-            END IF;
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            num_score DECIMAL(5,1) PATH '$.num_score')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.num_score IS NOT NULL AND i.value_range LIKE '%-%'
+          AND (j.num_score < CAST(SUBSTRING_INDEX(i.value_range,'-',1) AS DECIMAL(5,1))
+            OR j.num_score > CAST(SUBSTRING_INDEX(i.value_range,'-',-1) AS DECIMAL(5,1)))
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教得分超出该指标声明的分制';
     END IF;
     -- 选项答案的取值随问卷而定，写死值域没有意义，按指标声明的选项集合校验
-    IF NEW.opt_answer IS NOT NULL THEN
-        SELECT options INTO v_options FROM review_item WHERE item_code = NEW.item_code;
-        IF v_options IS NOT NULL
-           AND LOCATE(CONCAT('|',NEW.opt_answer,'|'),CONCAT('|',v_options,'|'))=0 THEN
-            SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
-        END IF;
+    IF EXISTS (
+        SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+            item_code VARCHAR(64) PATH '$.item_code',
+            opt_answer VARCHAR(100) PATH '$.opt_answer')) j
+        JOIN review_item i ON i.batch_no=NEW.batch_no AND i.item_code=j.item_code
+        WHERE j.opt_answer IS NOT NULL AND i.options IS NOT NULL
+          AND LOCATE(CONCAT('|',j.opt_answer,'|'),CONCAT('|',i.options,'|'))=0
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'TRG: 评教选项答案不在该指标声明的选项集合内';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM review_item i
+        WHERE i.batch_no=NEW.batch_no AND i.required_flag='1'
+          AND NOT EXISTS (
+            SELECT 1 FROM JSON_TABLE(NEW.answers,'$[*]' COLUMNS(
+                item_code VARCHAR(64) PATH '$.item_code')) j
+            WHERE j.item_code=i.item_code)
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 评教结果缺少必答指标';
     END IF;
 END$$
 
--- C20：审批记录只追加不可改删
-CREATE TRIGGER trg_review_answer_immutable BEFORE UPDATE ON review_answer FOR EACH ROW
+-- C22：已提交的评教结果不得覆盖
+CREATE TRIGGER trg_review_result_immutable BEFORE UPDATE ON review_result FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交答卷不得覆盖';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 已提交评教结果不得覆盖';
 END$$
 
-CREATE TRIGGER trg_approval_step_no_update
-BEFORE UPDATE ON approval_step
+CREATE TRIGGER trg_course_approval_step_no_update
+BEFORE UPDATE ON course_approval_step
 FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 审批记录只可追加，不允许修改';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
 END$$
 
-CREATE TRIGGER trg_approval_step_no_delete
-BEFORE DELETE ON approval_step
+CREATE TRIGGER trg_course_approval_step_no_delete
+BEFORE DELETE ON course_approval_step
 FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 审批记录只可追加，不允许删除';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_grade_approval_step_no_update
+BEFORE UPDATE ON grade_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_grade_approval_step_no_delete
+BEFORE DELETE ON grade_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_exam_approval_step_no_update
+BEFORE UPDATE ON exam_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_exam_approval_step_no_delete
+BEFORE DELETE ON exam_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_status_approval_step_no_update
+BEFORE UPDATE ON status_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_status_approval_step_no_delete
+BEFORE DELETE ON status_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_resource_approval_step_no_update
+BEFORE UPDATE ON resource_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_resource_approval_step_no_delete
+BEFORE DELETE ON resource_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
+END$$
+
+CREATE TRIGGER trg_thesis_approval_step_no_update
+BEFORE UPDATE ON thesis_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许修改';
+END$$
+
+CREATE TRIGGER trg_thesis_approval_step_no_delete
+BEFORE DELETE ON thesis_approval_step
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 分域审批记录只可追加，不允许删除';
 END$$
 
 -- C21：已发布成绩的身份列与发布时间不得改写（总评由改分过程按审批结果写入，不拦）
@@ -3775,9 +4700,7 @@ BEFORE UPDATE ON thesis_material
 FOR EACH ROW
 BEGIN
     IF OLD.audit_result = '2' THEN
-        IF NOT (NEW.storage_uri <=> OLD.storage_uri)
-           OR NOT (NEW.checksum <=> OLD.checksum)
-           OR NOT (NEW.file_name <=> OLD.file_name) THEN
+        IF NOT (NEW.storage_uri <=> OLD.storage_uri) THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已审阶段提交的文件不得覆盖，需重新提交';
         END IF;
     END IF;
@@ -3788,9 +4711,7 @@ CREATE TRIGGER trg_thesis_change_final
 BEFORE UPDATE ON thesis_change
 FOR EACH ROW
 BEGIN
-    DECLARE v_approval CHAR(1) DEFAULT NULL;
-    SELECT status INTO v_approval FROM approval WHERE approval_no = OLD.approval_no;
-    IF v_approval = '3' AND NOT (NEW.old_value <=> OLD.old_value) THEN
+    IF OLD.approval_status = '3' AND NOT (NEW.old_value <=> OLD.old_value) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRG: 已终审变更单的原值列不可改写';
     END IF;
 END$$
@@ -3821,9 +4742,9 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 教学班不能更换课程、学期或引用不匹配的计划';
     END IF;
     IF NEW.capacity>OLD.capacity AND EXISTS (
-        SELECT 1 FROM timeslot_occupancy o JOIN room r ON o.resource_id=CONCAT(r.building_code,'-',r.room_no)
-        WHERE o.source_doc_no=OLD.open_no AND o.term_code=OLD.term_code AND o.resource_type='1'
-          AND o.status='1' AND o.source_type IN ('1','4') AND r.capacity<NEW.capacity FOR SHARE
+        SELECT 1 FROM class_session s JOIN room r
+          ON r.building_code=s.building_code AND r.room_no=s.room_no
+        WHERE s.open_no=OLD.open_no AND s.status='1' AND r.capacity<NEW.capacity FOR SHARE
     ) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='TRG: 扩容超过现有教室容量';
     END IF;
@@ -3887,5 +4808,5 @@ END$$
 DELIMITER ;
 
 -- =====================================================================
--- 建库完成。对象数：表 66、视图 19、过程 28、函数 10、触发器 17、二级索引 12。
+-- 建库完成。对象数：表 70、视图 20、过程 28、函数 10、触发器 27、二级索引 16。
 -- =====================================================================

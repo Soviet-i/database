@@ -92,7 +92,7 @@ END$$
 -- 待办审批范围：院系岗看初审环节、教务处岗看终审环节，并按归属学院收窄；
 -- 归属取不到的单据（借用这类不挂教学班也不挂修读的）按岗位放行，否则初审无法发起
 CREATE FUNCTION f_approval_visible(p_open_no VARCHAR(10), p_enroll_no INT, p_step CHAR(1),
-                                  p_kind CHAR(1), p_applicant CHAR(20))
+                                  p_kind CHAR(1), p_applicant CHAR(20), p_college VARCHAR(10))
     RETURNS TINYINT
     NOT DETERMINISTIC READS SQL DATA
 BEGIN
@@ -107,6 +107,7 @@ BEGIN
             RETURN 0;
         END IF;
         SET v_college = COALESCE(
+            p_college,
             (SELECT p.college_code FROM teaching_class tc
                JOIN plan p ON p.plan_no = tc.plan_no
               WHERE tc.open_no = p_open_no),
@@ -116,7 +117,7 @@ BEGIN
             (SELECT college_code FROM student_status WHERE p_kind='2' AND student_no=p_applicant),
             (SELECT college_code FROM teacher WHERE p_kind='1' AND teacher_no=p_applicant));
         IF v_college IS NULL THEN
-            RETURN 0;
+            RETURN 1;
         END IF;
         RETURN IF(v_college = IFNULL(@app_college_code, ''), 1, 0);
     END IF;
@@ -257,86 +258,338 @@ SELECT tc.open_no,
        p.college_code,
        cl.name        AS college_name,
        (SELECT COUNT(*) FROM class_group cg WHERE cg.open_no = tc.open_no) AS class_count,
-       (SELECT COUNT(*) FROM timeslot_occupancy o
-         WHERE o.source_doc_no = tc.open_no AND o.term_code = tc.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1') AS room_slot_count
+       (SELECT COUNT(*) FROM class_session s
+         WHERE s.open_no = tc.open_no AND s.status = '1') AS session_count
 FROM teaching_class tc
 JOIN plan p ON p.plan_no = tc.plan_no
 JOIN course co ON co.course_no = tc.course_no
 JOIN college cl ON cl.college_code = p.college_code
 WHERE f_scope_college(p.college_code) = 1;
 
--- 4. 教室 × 节次的占用网格（教室取"楼-教室号"）
+-- 4. 教室 × 节次的安排网格：由上课安排、已发布考试与获批借用联合得到
 CREATE OR REPLACE VIEW v_room_schedule AS
-SELECT o.term_code,
-       o.resource_id                                   AS room_id,
-       r.name                                          AS room_name,
-       r.capacity,
-       rt.name                                         AS room_type_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.source_type,
-       o.source_doc_no,
-       o.status
-FROM timeslot_occupancy o
-LEFT JOIN room r
-       ON CONCAT(r.building_code, '-', r.room_no) = o.resource_id
-LEFT JOIN room_type rt ON rt.room_type_no = r.room_type_no
-WHERE o.resource_type = '1'
-  AND f_role_allowed('admin,dept,teacher,report') = 1;
+SELECT *
+FROM (
+    SELECT tc.term_code,
+           CONCAT(s.building_code, '-', s.room_no) AS room_id,
+           r.name                                  AS room_name,
+           r.capacity,
+           rt.name                                 AS room_type_name,
+           s.weekday,
+           s.start_period,
+           s.end_period,
+           s.start_week,
+           s.end_week,
+           s.week_parity,
+           '1'                                     AS source_type,
+           s.open_no                               AS source_doc_no,
+           '1'                                     AS status
+    FROM class_session s
+    JOIN teaching_class tc ON tc.open_no = s.open_no
+    JOIN room r ON r.building_code = s.building_code AND r.room_no = s.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE s.status = '1'
+    UNION ALL
+    SELECT x.term_code,
+           CONCAT(er.building_code, '-', er.room_no),
+           r.name,
+           r.capacity,
+           rt.name,
+           WEEKDAY(x.exam_date) + 1,
+           x.start_period,
+           x.end_period,
+           1 + FLOOR(DATEDIFF(x.exam_date, t.start_date) / 7),
+           1 + FLOOR(DATEDIFF(x.exam_date, t.start_date) / 7),
+           '0',
+           '2',
+           x.exam_no,
+           '1'
+    FROM exam_schedule x
+    JOIN term t ON t.term_code = x.term_code
+    JOIN exam_room er ON er.exam_no = x.exam_no
+    JOIN room r ON r.building_code = er.building_code AND r.room_no = er.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE x.status = '2'
+    UNION ALL
+    SELECT rb.term_code,
+           CONCAT(rb.building_code, '-', rb.room_no),
+           r.name,
+           r.capacity,
+           rt.name,
+           rb.weekday,
+           rb.start_period,
+           rb.end_period,
+           rb.start_week,
+           rb.end_week,
+           rb.week_parity,
+           '3',
+           rb.approval_no,
+           '1'
+    FROM room_booking rb
+    JOIN room r ON r.building_code = rb.building_code AND r.room_no = rb.room_no
+    JOIN room_type rt ON rt.room_type_no = r.room_type_no
+    WHERE rb.approval_status = '3'
+) AS room_usage
+WHERE f_role_allowed('admin,dept,teacher,report') = 1;
 
--- 5. 待办审批列表：按岗位与环节过滤
+-- 5. 十类业务单据的审批投影：把各业务单上的审批状态拼成统一的只读视图
+--    审批状态记在业务单上，审批环节落在各域审批记录表；本视图不落表
+CREATE OR REPLACE VIEW v_approval AS
+SELECT sc.approval_no,
+       CAST(sc.change_type AS CHAR(2)) AS biz_type,
+       sc.current_step,
+       sc.approval_status,
+       '1' AS applicant_type,
+       sc.applicant_no,
+       sc.open_no,
+       CAST(NULL AS SIGNED) AS enroll_no,
+       sc.apply_time,
+       sc.reason,
+       CAST(NULL AS CHAR(20)) AS confirm_no,
+       CAST(NULL AS CHAR(1)) AS confirm_result,
+       CAST(NULL AS DATETIME(3)) AS confirm_time,
+       'schedule_change' AS source_table,
+       p.college_code
+FROM schedule_change sc
+JOIN teaching_class tc ON tc.open_no = sc.open_no
+JOIN plan p ON p.plan_no = tc.plan_no
+UNION ALL
+SELECT x.approval_no,
+       '3',
+       x.current_step,
+       x.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       x.enroll_no,
+       x.apply_time,
+       x.reason,
+       x.confirm_no,
+       x.confirm_result,
+       x.confirm_time,
+       'exemption_apply',
+       ss.college_code
+FROM exemption_apply x
+JOIN enrollment e ON e.enroll_no = x.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT d.approval_no,
+       '4',
+       d.current_step,
+       d.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       d.enroll_no,
+       d.apply_date,
+       d.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'exam_deferral',
+       ss.college_code
+FROM exam_deferral d
+JOIN enrollment e ON e.enroll_no = d.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT c.approval_no,
+       '5',
+       c.current_step,
+       c.approval_status,
+       '1',
+       c.applicant_no,
+       tc.open_no,
+       gr.enroll_no,
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_change',
+       ss.college_code
+FROM grade_change c
+JOIN grade_record gr ON gr.grade_record_no = c.grade_record_no
+JOIN enrollment e ON e.enroll_no = gr.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT c.approval_no,
+       '6',
+       c.current_step,
+       c.approval_status,
+       '2',
+       ss.student_no,
+       tc.open_no,
+       gr.enroll_no,
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_check',
+       ss.college_code
+FROM grade_check c
+JOIN grade_record gr ON gr.grade_record_no = c.grade_record_no
+JOIN enrollment e ON e.enroll_no = gr.enroll_no
+JOIN student_status ss ON ss.student_no = e.student_no
+JOIN teaching_class tc ON tc.open_no = e.open_no
+UNION ALL
+SELECT sc.approval_no,
+       '7',
+       sc.current_step,
+       sc.approval_status,
+       sc.applicant_type,
+       sc.applicant_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       sc.apply_time,
+       sc.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'status_change',
+       ss.college_code
+FROM status_change sc
+JOIN student_status ss ON ss.student_no = sc.student_no
+UNION ALL
+SELECT rb.approval_no,
+       '8',
+       rb.current_step,
+       rb.approval_status,
+       '1',
+       rb.applicant_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       rb.apply_time,
+       rb.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'room_booking',
+       t.college_code
+FROM room_booking rb
+LEFT JOIN teacher t ON t.teacher_no = rb.applicant_no
+UNION ALL
+SELECT c.approval_no,
+       '9',
+       c.current_step,
+       c.approval_status,
+       '2',
+       tp.student_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       c.apply_time,
+       c.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_change',
+       ss.college_code
+FROM thesis_change c
+JOIN thesis_project tp ON tp.project_no = c.project_no
+JOIN student_status ss ON ss.student_no = tp.student_no
+UNION ALL
+SELECT tp.approval_no,
+       '9',
+       tp.current_step,
+       tp.approval_status,
+       '1',
+       tp.tutor_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       tp.apply_time,
+       CAST(NULL AS CHAR) AS reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_topic',
+       t.college_code
+FROM thesis_topic tp
+LEFT JOIN teacher t ON t.teacher_no = tp.tutor_no
+WHERE tp.approval_no IS NOT NULL
+UNION ALL
+SELECT tm.approval_no,
+       '9',
+       tm.current_step,
+       tm.approval_status,
+       '2',
+       tp.student_no,
+       CAST(NULL AS CHAR(10)),
+       CAST(NULL AS SIGNED),
+       tm.submit_time,
+       CAST(NULL AS CHAR) AS reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'thesis_material',
+       ss.college_code
+FROM thesis_material tm
+JOIN thesis_project tp ON tp.project_no = tm.task_no
+JOIN student_status ss ON ss.student_no = tp.student_no
+WHERE tm.approval_no IS NOT NULL
+UNION ALL
+SELECT r.approval_no,
+       '10',
+       r.current_step,
+       r.approval_status,
+       '1',
+       r.applicant_no,
+       r.open_no,
+       r.enroll_no,
+       r.apply_time,
+       r.reason,
+       CAST(NULL AS CHAR(20)),
+       CAST(NULL AS CHAR(1)),
+       CAST(NULL AS DATETIME(3)),
+       'grade_review',
+       p.college_code
+FROM grade_review r
+JOIN teaching_class tc ON tc.open_no = r.open_no
+JOIN plan p ON p.plan_no = tc.plan_no;
+
+-- 6. 待办审批列表：按岗位与环节过滤
 CREATE OR REPLACE VIEW v_pending_approval AS
 SELECT a.approval_no,
        a.biz_type,
        a.current_step,
-       a.status,
+       a.approval_status AS status,
        a.applicant_type,
        a.applicant_no,
        a.open_no,
        a.enroll_no,
        a.apply_time,
        a.reason
-FROM approval a
-WHERE a.status IN ('1', '2')
-  AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no) = 1;
+FROM v_approval a
+WHERE a.approval_status IN ('1', '2')
+  AND f_approval_visible(a.open_no,a.enroll_no,a.current_step,a.applicant_type,a.applicant_no,a.college_code) = 1;
 
--- 6. 班级课表：把占用还原成周次 × 星期 × 节次网格
+-- 6. 班级课表：由教学班的上课安排关联出周次 × 星期 × 节次网格
 CREATE OR REPLACE VIEW v_class_schedule AS
-SELECT o.term_code,
-       o.resource_id                                   AS class_no,
+SELECT tc.term_code,
+       cg.class_no,
        k.name                                          AS class_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
        tc.open_no,
        tc.course_no,
        co.name                                         AS course_name,
-       (SELECT GROUP_CONCAT(t.name ORDER BY t.name)
-          FROM timeslot_occupancy o2
-          JOIN teacher t ON t.teacher_no = o2.resource_id
-         WHERE o2.resource_type = '2' AND o2.source_doc_no = tc.open_no
-           AND o2.term_code = o.term_code AND o2.weekday = o.weekday
-           AND o2.start_period = o.start_period AND o2.status = '1' AND o2.session_no <=> o.session_no) AS teacher_names,
-       (SELECT GROUP_CONCAT(r2.name ORDER BY r2.name)
-          FROM timeslot_occupancy o3
-          JOIN room r2 ON CONCAT(r2.building_code, '-', r2.room_no) = o3.resource_id
-         WHERE o3.resource_type = '1' AND o3.source_doc_no = tc.open_no
-           AND o3.term_code = o.term_code AND o3.weekday = o.weekday
-           AND o3.start_period = o.start_period AND o3.status = '1' AND o3.session_no <=> o.session_no) AS room_names
-FROM timeslot_occupancy o
-JOIN teaching_class tc ON tc.open_no=o.source_doc_no AND tc.term_code=o.term_code AND o.source_type IN ('1','4')
+       t.name                                          AS teacher_names,
+       r.name                                          AS room_names
+FROM class_session s
+JOIN teaching_class tc ON tc.open_no = s.open_no
+JOIN class_group cg ON cg.open_no = s.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN class k ON k.class_no = o.resource_id
-WHERE o.resource_type = '3' AND o.status = '1'
-  AND f_class_visible(o.resource_id, tc.open_no) = 1;
+JOIN class k ON k.class_no = cg.class_no
+LEFT JOIN teacher t ON t.teacher_no = s.teacher_no
+LEFT JOIN room r ON r.building_code = s.building_code AND r.room_no = s.room_no
+WHERE s.status = '1'
+  AND f_class_visible(cg.class_no, tc.open_no) = 1;
 
 -- ---------------------------------------------------------------------
 -- 以下 4 个视图按业务清单补充：业务清单要求学生／教师课表、考表与成绩分布
@@ -350,23 +603,22 @@ SELECT e.student_no,
        co.course_no,
        co.name                                         AS course_name,
        co.credits,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.resource_id                                   AS room_id,
-       (SELECT GROUP_CONCAT(t.name ORDER BY t.name)
-          FROM teaching_assignment ta JOIN teacher t ON t.teacher_no = ta.teacher_no
-         WHERE ta.open_no=e.open_no AND (o.session_no IS NULL OR EXISTS (
-               SELECT 1 FROM class_session cs WHERE cs.session_no=o.session_no AND cs.teacher_no=t.teacher_no))) AS teacher_names
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
+       CONCAT(s.building_code, '-', s.room_no)         AS room_id,
+       CASE WHEN s.session_no IS NULL THEN (
+                SELECT GROUP_CONCAT(t.name ORDER BY t.name)
+                  FROM teaching_assignment ta JOIN teacher t ON t.teacher_no = ta.teacher_no
+                 WHERE ta.open_no = e.open_no)
+            ELSE (SELECT t.name FROM teacher t WHERE t.teacher_no = s.teacher_no) END AS teacher_names
 FROM enrollment e
 JOIN teaching_class tc ON tc.open_no = e.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN timeslot_occupancy o
-       ON o.source_doc_no = e.open_no AND o.term_code = e.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1'
+LEFT JOIN class_session s ON s.open_no = e.open_no AND s.status = '1'
 WHERE e.status = '1'
   AND f_scope_self('student', e.student_no) = 1;
 
@@ -377,24 +629,25 @@ SELECT ta.teacher_no,
        tc.open_no,
        co.course_no,
        co.name                                         AS course_name,
-       o.weekday,
-       o.start_period,
-       o.end_period,
-       o.start_week,
-       o.end_week,
-       o.week_parity,
-       o.resource_id                                   AS room_id,
+       s.weekday,
+       s.start_period,
+       s.end_period,
+       s.start_week,
+       s.end_week,
+       s.week_parity,
+       CONCAT(s.building_code, '-', s.room_no)         AS room_id,
        (SELECT GROUP_CONCAT(k.name ORDER BY k.name)
           FROM class_group cg JOIN class k ON k.class_no = cg.class_no
          WHERE cg.open_no = tc.open_no)               AS class_names
 FROM teaching_assignment ta
 JOIN teaching_class tc ON tc.open_no = ta.open_no
 JOIN course co ON co.course_no = tc.course_no
-LEFT JOIN timeslot_occupancy o
-       ON o.source_doc_no = tc.open_no AND o.term_code = tc.term_code
-       AND o.source_type IN ('1','4') AND o.resource_type = '1' AND o.status = '1'
-WHERE f_scope_self('teacher', ta.teacher_no)=1 AND (o.session_no IS NULL OR EXISTS (
-    SELECT 1 FROM class_session s WHERE s.session_no=o.session_no AND s.teacher_no=ta.teacher_no));
+LEFT JOIN class_session s
+       ON s.open_no = tc.open_no AND s.status = '1' AND s.teacher_no = ta.teacher_no
+WHERE f_scope_self('teacher', ta.teacher_no) = 1
+  AND (s.session_no IS NOT NULL
+       OR NOT EXISTS (SELECT 1 FROM class_session s2
+                       WHERE s2.open_no = tc.open_no AND s2.status = '1'));
 
 -- 常规考试取有效修读。补考仅收本次修读存在已发布不及格成绩且尚未达标的学生。
 -- 缓考由原修读的获准申请定位，已分配的申请不得再次使用。
@@ -405,8 +658,8 @@ JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN teaching_class tc ON tc.open_no=e.open_no
 LEFT JOIN (
     SELECT df.enroll_no,df.deferral_no FROM exam_deferral df
-    JOIN approval a ON a.approval_no=df.approval_no AND a.biz_type='4' AND a.status='3'
-    WHERE NOT EXISTS (SELECT 1 FROM exam_assignment ea WHERE ea.deferral_no=df.deferral_no)
+    WHERE df.approval_status='3'
+      AND NOT EXISTS (SELECT 1 FROM exam_assignment ea WHERE ea.deferral_no=df.deferral_no)
 ) d ON x.type='3' AND d.enroll_no=e.enroll_no
 WHERE (x.type='1' AND e.term_code=x.term_code)
    OR (x.type='2' AND EXISTS (
@@ -424,8 +677,8 @@ SELECT ea.exam_no,ea.room_seq_no,ea.enroll_no,e.student_no,e.open_no,ea.deferral
 FROM exam_assignment ea JOIN enrollment e USING(enroll_no)
 JOIN exam_schedule x ON x.exam_no=ea.exam_no AND x.status='2'
 WHERE NOT EXISTS (
-    SELECT 1 FROM exam_deferral d JOIN approval a USING(approval_no)
-    WHERE d.enroll_no=ea.enroll_no AND d.exam_no=ea.exam_no AND a.biz_type='4' AND a.status='3'
+    SELECT 1 FROM exam_deferral d
+    WHERE d.enroll_no=ea.enroll_no AND d.exam_no=ea.exam_no AND d.approval_status='3'
 );
 
 CREATE OR REPLACE VIEW v_exam_roster AS
@@ -474,20 +727,24 @@ LEFT JOIN v_ranked_grade gr
 WHERE f_open_visible(g.open_no) = 1
 GROUP BY g.open_no, tc.term_code, tc.course_no, b.band_name, b.band_no;
 
--- 匿名答卷按实际教师与指标聚合，按题执行最小样本限制。
+-- 评教结果按实际教师与逐题答案聚合，按题执行最小样本限制。
 CREATE OR REPLACE VIEW v_review_indicators AS
-SELECT h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,
-       i.weight,COUNT(DISTINCT h.answer_no) AS sample_count,AVG(a.num_score) AS mean_score
-FROM review_sheet h JOIN review_answer a USING(answer_no)
-JOIN review_batch b ON b.batch_no=h.batch_no
-JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=h.batch_no
-JOIN teaching_class tc ON tc.open_no=h.open_no AND tc.term_code=b.term_code
+SELECT r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,
+       i.weight,COUNT(DISTINCT r.enroll_no) AS sample_count,AVG(a.num_score) AS mean_score
+FROM review_result r
+JOIN review_batch b ON b.batch_no=r.batch_no
+JOIN enrollment e ON e.enroll_no=r.enroll_no
+JOIN teaching_class tc ON tc.open_no=e.open_no AND tc.term_code=b.term_code
+JOIN JSON_TABLE(r.answers,'$[*]' COLUMNS(
+        item_code VARCHAR(64) PATH '$.item_code',
+        num_score DECIMAL(5,1) PATH '$.num_score')) a
+JOIN review_item i ON i.item_code=a.item_code AND i.batch_no=r.batch_no
 WHERE b.type='1' AND b.status='4' AND b.pub_time IS NOT NULL AND b.pub_time<=NOW(3)
   AND a.num_score IS NOT NULL AND f_role_allowed('teacher,dept,admin,report')=1
-  AND f_open_visible(h.open_no)=1
-  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',h.teacher_no)=1)
-GROUP BY h.batch_no,b.term_code,h.open_no,tc.course_no,h.teacher_no,i.item_code,i.item_title,i.weight
-HAVING COUNT(DISTINCT h.answer_no)>=MAX(b.min_sample);
+  AND f_open_visible(e.open_no)=1
+  AND (f_role_allowed('teacher')=0 OR f_scope_self('teacher',r.teacher_no)=1)
+GROUP BY r.batch_no,b.term_code,e.open_no,tc.course_no,r.teacher_no,i.item_code,i.item_title,i.weight
+HAVING COUNT(DISTINCT r.enroll_no)>=MAX(b.min_sample);
 
 CREATE OR REPLACE VIEW v_review_course AS
 SELECT term_code,teacher_no,course_no,

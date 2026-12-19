@@ -52,4 +52,4 @@
 | `素材库/09_逻辑物理模型/`            | 图 6-1、图 6-2 与图 B-1～B-9 的 LDM／PDM 模型、流水线与截图。        |
 | `素材库/10_设计图/`               | 图 3-1、5-1、5-2、6-3、6-4、6-5 的画布脚本与成图（版式见该目录 README）。 |
 | `README.md`                    | 项目总览：本次修复的五条业务决定、文件入口与复现命令。                        |
-| 绝对路径 `D:\233\PowerDesigner` | 本机的PowerDesigner路径。                                |
+| 绝对路径 `D:\Program Files\Sybase\PowerDesigner16` | 本机的PowerDesigner路径。                                |

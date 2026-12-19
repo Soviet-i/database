@@ -140,6 +140,11 @@ def emit_table(t, meta, autos):
             continue
         lines.append(f"  , CONSTRAINT `CK_{tbl.upper()}_{col.upper()}` CHECK ({expr})")
 
+    for tbl, cname, expr in getattr(ov, "TABLE_CHECKS", []):
+        if tbl != t["code"]:
+            continue
+        lines.append(f"  , CONSTRAINT `{cname}` CHECK ({expr})")
+
     lines.append(f") ENGINE=InnoDB DEFAULT CHARSET={ov.CHARSET} COLLATE={ov.COLLATE} COMMENT='{esc(t['label'])}';")
     return "\n".join(lines)
 
@@ -213,7 +218,7 @@ def main():
         "SET FOREIGN_KEY_CHECKS = 0;",
         "",
     ]
-    drops = [f"DROP TABLE IF EXISTS {q(t['code'])};" for t in reversed(schema["tables"])]
+    drops = ["DROP TABLE IF EXISTS `timeslot_occupancy`;"] + [f"DROP TABLE IF EXISTS {q(t['code'])};" for t in reversed(schema["tables"])]
     body = ["", f"-- 建表：按九个域分块，共 {len(ordered) + len(not_placed)} 张", ""]
     for head_text, table in blocks:
         if head_text:
@@ -235,7 +240,7 @@ def main():
 
     idx = [
         "-- 索引设计（表 6-8）",
-        "-- 第 4、7 条由候选键生成唯一键，已随建表脚本建立，此处是其余 12 条",
+        "-- 第 4、7 条由候选键生成唯一键，已随建表脚本建立，此处是其余 16 条",
         "SET NAMES utf8mb4;",
         "",
     ]

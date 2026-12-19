@@ -98,46 +98,6 @@ INSERT INTO class_session (session_no, open_no, teacher_no, building_code, room_
   (11, 'OP2610003', 'T005', 'B', '201', 4, 1, 2, 1, 16, '0', '1'),
   (12, 'OP2610004', 'T005', 'B', '202', 3, 3, 4, 1, 16, '0', '1');
 
--- timeslot_occupancy: 37 行
-INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, end_period, start_week, end_week, week_parity, source_type, source_doc_no, status) VALUES
-  ('1', 'A-101', '2025-2026-1', 1, 1, 2, 1, 16, '0', '1', 'OP2510001', '1'),
-  ('2', 'T002', '2025-2026-1', 1, 1, 2, 1, 16, '0', '1', 'OP2510001', '1'),
-  ('3', 'K2301', '2025-2026-1', 1, 1, 2, 1, 16, '0', '1', 'OP2510001', '1'),
-  ('1', 'A-102', '2025-2026-1', 2, 3, 4, 1, 16, '0', '1', 'OP2510002', '1'),
-  ('2', 'T003', '2025-2026-1', 2, 3, 4, 1, 16, '0', '1', 'OP2510002', '1'),
-  ('3', 'K2301', '2025-2026-1', 2, 3, 4, 1, 16, '0', '1', 'OP2510002', '1'),
-  ('1', 'B-201', '2025-2026-1', 4, 5, 6, 1, 16, '0', '1', 'OP2510003', '1'),
-  ('2', 'T002', '2025-2026-1', 4, 5, 6, 1, 16, '0', '1', 'OP2510003', '1'),
-  ('3', 'K2301', '2025-2026-1', 4, 5, 6, 1, 16, '0', '1', 'OP2510003', '1'),
-  ('1', 'A-103', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('2', 'T005', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('3', 'K2301', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('3', 'K2302', '2025-2026-1', 3, 1, 2, 1, 16, '0', '1', 'OP2510004', '1'),
-  ('1', 'A-101', '2025-2026-2', 1, 3, 4, 1, 16, '0', '1', 'OP2520001', '1'),
-  ('2', 'T004', '2025-2026-2', 1, 3, 4, 1, 16, '0', '1', 'OP2520001', '1'),
-  ('3', 'K2301', '2025-2026-2', 1, 3, 4, 1, 16, '0', '1', 'OP2520001', '1'),
-  ('1', 'B-202', '2025-2026-2', 5, 1, 2, 1, 16, '0', '1', 'OP2520002', '1'),
-  ('2', 'T006', '2025-2026-2', 5, 1, 2, 1, 16, '0', '1', 'OP2520002', '1'),
-  ('3', 'K2301', '2025-2026-2', 5, 1, 2, 1, 16, '0', '1', 'OP2520002', '1'),
-  ('1', 'A-102', '2025-2026-2', 2, 1, 2, 1, 16, '0', '1', 'OP2520003', '1'),
-  ('2', 'T002', '2025-2026-2', 2, 1, 2, 1, 16, '0', '1', 'OP2520003', '1'),
-  ('3', 'K2301', '2025-2026-2', 2, 1, 2, 1, 16, '0', '1', 'OP2520003', '1'),
-  ('1', 'A-103', '2025-2026-2', 4, 1, 2, 1, 16, '0', '1', 'OP2520004', '1'),
-  ('2', 'T005', '2025-2026-2', 4, 1, 2, 1, 16, '0', '1', 'OP2520004', '1'),
-  ('3', 'K2301', '2025-2026-2', 4, 1, 2, 1, 16, '0', '1', 'OP2520004', '1'),
-  ('1', 'A-101', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610001', '1'),
-  ('2', 'T006', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610001', '1'),
-  ('3', 'K2301', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610001', '1'),
-  ('1', 'A-102', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610002', '1'),
-  ('2', 'T001', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610002', '1'),
-  ('3', 'K2401', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610002', '1'),
-  ('1', 'B-201', '2026-2027-1', 4, 1, 2, 1, 16, '0', '1', 'OP2610003', '1'),
-  ('2', 'T005', '2026-2027-1', 4, 1, 2, 1, 16, '0', '1', 'OP2610003', '1'),
-  ('3', 'K2301', '2026-2027-1', 4, 1, 2, 1, 16, '0', '1', 'OP2610003', '1'),
-  ('1', 'B-202', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610004', '1'),
-  ('2', 'T005', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610004', '1'),
-  ('3', 'K2302', '2026-2027-1', 3, 3, 4, 1, 16, '0', '1', 'OP2610004', '1');
-
 -- grading_scheme: 15 行
 INSERT INTO grading_scheme (open_no, status, weight_precision, rounding_rule, pass_threshold, gpa_rule_no, gpa_ver_no) VALUES
   ('OP2510001', '2', 10000, '1', 60.0, 'G01', 1),
@@ -400,15 +360,8 @@ INSERT INTO grade_item_score (grade_record_no, item_no, score, entry_mode) VALUE
 -- OP2520004 有一位学生缺期末明细，用于缺项禁止提交测试（C17）
 UPDATE grade_item_score gis JOIN grade_record gr ON gr.grade_record_no = gis.grade_record_no JOIN enrollment e ON e.enroll_no = gr.enroll_no JOIN grading_item gi   ON gi.item_no = gis.item_no AND gi.item_code = 'EXAM' SET gis.score = NULL WHERE e.open_no = 'OP2520004' AND e.student_no = 'S2023008';
 
--- 学生时间片占用按实际教室课次复制占用（与 sp_enroll 口径一致）
-INSERT INTO timeslot_occupancy (resource_type, resource_id, term_code, weekday, start_period, end_period, start_week, end_week, week_parity, source_type, source_doc_no, status) SELECT DISTINCT '5', e.student_no, o.term_code, o.weekday, o.start_period, o.end_period, o.start_week, o.end_week, o.week_parity, '1', e.open_no, '1' FROM enrollment e JOIN timeslot_occupancy o   ON o.source_doc_no = e.open_no AND o.resource_type = '1' AND o.status = '1' WHERE e.status = '1' AND NOT EXISTS (SELECT 1 FROM timeslot_occupancy x   WHERE x.resource_type = '5' AND x.resource_id = e.student_no     AND x.term_code = o.term_code AND x.weekday = o.weekday     AND x.start_period = o.start_period);
-
 -- 已选人数与实际修读记录对齐
 UPDATE teaching_class tc SET selected_count = (SELECT COUNT(*) FROM enrollment e WHERE e.open_no = tc.open_no AND e.status = '1');
-
-
-UPDATE timeslot_occupancy o JOIN class_session s ON s.open_no=o.source_doc_no
-SET o.session_no=s.session_no WHERE o.source_type='1';
 
 -- exam_schedule: 3 行
 INSERT INTO exam_schedule (exam_no, name, type, term_code, exam_stage, exam_date, start_period, end_period, status, revision, prev_exam_no, cancel_reason) VALUES
@@ -436,37 +389,36 @@ INSERT INTO exam_invigilator (exam_no, room_seq_no, teacher_no, invigilator_role
   ('EX20260102', '1', 'T007', '2'),
   ('EX20260103', '1', 'T004', '1');
 
--- approval: 5 行
-INSERT INTO approval (approval_no, biz_type, current_step, status, applicant_type, applicant_no, open_no, enroll_no, apply_time, reason, confirm_no, confirm_result, confirm_time) VALUES
-  ('AP202601000001', '8', '2', '3', '1', 'T001', NULL, NULL, '2026-12-01 09:00:00.000', '借用 A103 举办学术讲座', NULL, NULL, NULL),
-  ('AP202601000002', '4', '2', '3', '2', 'S2023002', NULL, NULL, '2026-01-02 09:00:00.000', '因病申请缓考', NULL, NULL, NULL),
-  ('AP202601000003', '5', '1', '1', '1', 'T002', NULL, 6, '2026-12-05 09:00:00.000', '登分笔误，申请更正总评', NULL, NULL, NULL),
-  ('AP202601000004', '1', '1', '1', '1', 'T004', 'OP2520001', NULL, '2026-02-25 09:00:00.000', '实验室设备调试，申请调课', NULL, NULL, NULL),
-  ('AP202601000005', '7', '1', '1', '2', 'S2023007', NULL, NULL, '2026-11-20 09:00:00.000', '因病休学一年', NULL, NULL, NULL);
+-- room_booking: 1 行
+INSERT INTO room_booking (approval_no, term_code, building_code, room_no, applicant_no, apply_time, reason, people_count, weekday, start_period, end_period, start_week, end_week, week_parity, current_step, approval_status) VALUES
+  ('AP202601000001', '2026-2027-1', 'A', '103', 'T001', '2026-12-01 09:00:00.000', '借用 A103 举办学术讲座', 60, 5, 7, 8, 1, 16, '0', '2', '3');
 
 -- schedule_change: 1 行
-INSERT INTO schedule_change (change_no, open_no, change_type, applicant_no, apply_time, reason, target_building_code, target_room_no, target_weekday, target_start_period, target_end_period, target_start_week, target_end_week, target_week_parity, approval_no, session_no, from_week, through_week, target_teacher_no) VALUES
-  ('SC2026010001', 'OP2520001', '1', 'T004', '2026-02-25 09:00:00.000', '实验室设备调试，申请调课', 'A', '103', 4, 3, 4, 1, 16, '0', 'AP202601000004', 5, 1, 16, 'T004');
+INSERT INTO schedule_change (change_no, open_no, change_type, applicant_no, apply_time, reason, target_building_code, target_room_no, target_weekday, target_start_period, target_end_period, target_start_week, target_end_week, target_week_parity, approval_no, session_no, from_week, through_week, target_teacher_no, current_step, approval_status) VALUES
+  ('SC2026010001', 'OP2520001', '1', 'T004', '2026-02-25 09:00:00.000', '实验室设备调试，申请调课', 'A', '103', 4, 3, 4, 1, 16, '0', 'AP202601000004', 5, 1, 16, 'T004', '1', '1');
 
--- approval_step: 4 行
-INSERT INTO approval_step (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time) VALUES
+-- resource_approval_step: 2 行
+INSERT INTO resource_approval_step (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time) VALUES
   ('AP202601000001', 1, '院系岗初审', 'A001', '1', '同意借用', '2026-12-01 10:00:00.000'),
-  ('AP202601000001', 2, '教务处岗终审', 'A002', '1', '同意', '2026-12-02 10:00:00.000'),
-  ('AP202601000002', 1, '院系岗初审', 'A001', '1', '情况属实', '2026-01-03 10:00:00.000'),
-  ('AP202601000002', 2, '教务处岗终审', 'A002', '1', '同意缓考', '2026-01-04 10:00:00.000');
+  ('AP202601000001', 2, '教务处岗终审', 'A002', '1', '同意', '2026-12-02 10:00:00.000');
 
 -- attachment: 2 行
-INSERT INTO attachment (attachment_no, doc_type, material_type, file_name, storage_uri, uploader_no, upload_time, approval_no) VALUES
-  (1, '1', '1', '借用申请.pdf', 'oss://attach/1.pdf', 'T001', '2026-12-01 09:05:00', 'AP202601000001'),
-  (2, '2', '2', '诊断证明.pdf', 'oss://attach/2.pdf', 'S2023002', '2026-01-02 09:10:00', 'AP202601000002');
+INSERT INTO attachment (attachment_no, doc_type, material_type, storage_uri, uploader_no, upload_time, approval_no) VALUES
+  (1, '8', '1', 'oss://attach/1.pdf', 'T001', '2026-12-01 09:05:00', 'AP202601000001'),
+  (2, '4', '2', 'oss://attach/2.pdf', 'S2023002', '2026-01-02 09:10:00', 'AP202601000002');
 
 -- grade_change: 1 行
-INSERT INTO grade_change (grade_change_no, grade_record_no, item_no, term_code, old_score, new_score, reason, evidence_ref, apply_time, effect_time, approval_no, prev_change_no, grade_check_no) VALUES
-  ('GC202601000001', 'GR000006', NULL, '2025-2026-1', 58.0, 62.0, '登分笔误，实际为 62 分', NULL, '2026-12-05 09:00:00.000', NULL, 'AP202601000003', NULL, NULL);
+INSERT INTO grade_change (grade_change_no, grade_record_no, item_no, term_code, old_score, new_score, reason, evidence_ref, applicant_no, apply_time, effect_time, approval_no, prev_change_no, grade_check_no, current_step, approval_status) VALUES
+  ('GC202601000001', 'GR000006', NULL, '2025-2026-1', 58.0, 62.0, '登分笔误，实际为 62 分', NULL, 'T002', '2026-12-05 09:00:00.000', NULL, 'AP202601000003', NULL, NULL, '1', '1');
 
 -- exam_deferral: 1 行
-INSERT INTO exam_deferral (deferral_no, reason, material_ref, apply_date, enroll_no, exam_no, approval_no, prev_deferral_no) VALUES
-  ('DF2026001', '因病无法参加期末考试', 'oss://attach/2.pdf', '2026-01-02', 2, 'EX20260101', 'AP202601000002', NULL);
+INSERT INTO exam_deferral (deferral_no, reason, material_ref, apply_date, enroll_no, exam_no, approval_no, current_step, approval_status, prev_deferral_no) VALUES
+  ('DF2026001', '因病无法参加期末考试', 'oss://attach/2.pdf', '2026-01-02', 2, 'EX20260101', 'AP202601000002', '2', '3', NULL);
+
+-- exam_approval_step: 2 行
+INSERT INTO exam_approval_step (approval_no, step_ord, step_name, admin_no, result, opinion, approve_time, deferral_no) VALUES
+  ('AP202601000002', 1, '院系岗初审', 'A001', '1', '情况属实', '2026-01-03 10:00:00.000', 'DF2026001'),
+  ('AP202601000002', 2, '教务处岗终审', 'A002', '1', '同意缓考', '2026-01-04 10:00:00.000', 'DF2026001');
 
 
 INSERT INTO exam_assignment (exam_no,enroll_no,room_seq_no,alloc_time)
@@ -474,36 +426,15 @@ SELECT ec.exam_no,e.enroll_no,r.room_seq_no,r.alloc_time FROM exam_class ec
 JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
 JOIN exam_room r ON r.exam_no=ec.exam_no;
 
-INSERT INTO timeslot_occupancy
-    (resource_type, resource_id, term_code, weekday, start_period, end_period,
-     start_week, end_week, week_parity, source_type, source_doc_no, status)
-WITH resources AS (
-    SELECT exam_no, '1' AS kind, CONCAT(building_code, '-', room_no) AS id FROM exam_room
-    UNION ALL
-    SELECT exam_no, '2', teacher_no FROM exam_invigilator
-    UNION ALL
-    SELECT DISTINCT ec.exam_no, '5', e.student_no
-    FROM exam_class ec JOIN enrollment e ON e.open_no=ec.open_no AND e.status='1'
-    WHERE NOT EXISTS (
-        SELECT 1 FROM exam_deferral d JOIN approval a ON a.approval_no=d.approval_no
-        WHERE d.enroll_no=e.enroll_no AND d.exam_no=ec.exam_no AND a.status='3'
-    )
-)
-SELECT r.kind, r.id, x.term_code, WEEKDAY(x.exam_date)+1, x.start_period, x.end_period,
-       1 + DATEDIFF(x.exam_date, t.start_date) DIV 7, 1 + DATEDIFF(x.exam_date, t.start_date) DIV 7,
-       '0', '2', x.exam_no, '1'
-FROM resources r JOIN exam_schedule x USING (exam_no) JOIN term t USING (term_code)
-WHERE x.status='2';
-
 -- status_change: 1 行
-INSERT INTO status_change (change_no, student_no, type_code, apply_time, effect_term, old_snapshot, new_value, reason, effect_status, effect_time, effect_operator, approval_no) VALUES
-  ('SC2026001', 'S2023007', 'CT01', '2026-11-20 09:00:00.000', '2026-2027-1', '学院=C01;专业=M001;班级=K2302;年级=4;状态=1', '状态=2', '因病休学一年', '1', NULL, NULL, 'AP202601000005');
+INSERT INTO status_change (change_no, student_no, type_code, applicant_type, applicant_no, apply_time, effect_term, old_snapshot, new_value, reason, effect_status, effect_time, effect_operator, approval_no, current_step, approval_status) VALUES
+  ('SC2026001', 'S2023007', 'CT01', '2', 'S2023007', '2026-11-20 09:00:00.000', '2026-2027-1', '学院=C01;专业=M001;班级=K2302;年级=4;状态=1', '状态=2', '因病休学一年', '1', NULL, NULL, 'AP202601000005', '1', '1');
 
 -- audit_log: 3 行
 INSERT INTO audit_log (log_no, obj_type, obj_id, operator_no, event, oper_time, source_ip) VALUES
   ('LG202601000001', 'enrollment', '1', 'S2023001', '选课', '2025-09-05 09:00:00', '10.0.0.11'),
   ('LG202601000002', 'grade_record', 'GR000001', 'T002', '登分', '2025-12-20 10:00:00', '10.0.0.12'),
-  ('LG202601000003', 'approval', 'AP202601000001', 'A001', '审批', '2026-12-01 10:00:00', '10.0.0.13');
+  ('LG202601000003', 'room_booking', 'AP202601000001', 'A001', '审批', '2026-12-01 10:00:00', '10.0.0.13');
 
 -- thesis_topic: 6 行
 INSERT INTO thesis_topic (topic_no, grad_year, title_cn, title_en, abstract, tutor_outside, capacity, pub_status, source, type, research_dir, apply_limit, scope, tutor_no, tutor_no2, approval_no) VALUES
@@ -532,349 +463,66 @@ INSERT INTO thesis_project (project_no, student_no, topic_no, apply_no, status, 
   ('PJ2027005', 'S2023005', 'TP2027005', 'TA2027005', '2', '2026-10-15', 85.0, '良', '2027-06-10 10:00:00.000', '2027-06-15 10:00:00.000', NULL);
 
 -- thesis_material: 3 行
-INSERT INTO thesis_material (task_no, req_no, submit_time, audit_result, audit_opinion, auditor_no, file_name, storage_uri, checksum, audit_time, approval_no) VALUES
-  ('PJ2027001', 1, '2026-11-01 09:00:00.000', '2', '同意开题', 'T001', '开题报告.pdf', 'oss://thesis/PJ2027001/1.pdf', '34e7e673264ba871792cf70dd9a4fa34', '2026-11-05 10:00:00', NULL),
-  ('PJ2027002', 1, '2026-11-02 09:00:00.000', '2', '同意开题', 'T002', '开题报告.pdf', 'oss://thesis/PJ2027002/1.pdf', '62580fbefb23e400e58ca6081c06d032', '2026-11-06 10:00:00', NULL),
-  ('PJ2027003', 1, '2026-11-03 09:00:00.000', '1', '待审', 'T003', '开题报告.pdf', 'oss://thesis/PJ2027003/1.pdf', '07382c75204e1265213da6e75f6963af', NULL, NULL);
+INSERT INTO thesis_material (task_no, req_no, submit_time, audit_result, audit_opinion, auditor_no, storage_uri, audit_time, approval_no) VALUES
+  ('PJ2027001', 1, '2026-11-01 09:00:00.000', '2', '同意开题', 'T001', 'oss://thesis/PJ2027001/1.pdf', '2026-11-05 10:00:00', NULL),
+  ('PJ2027002', 1, '2026-11-02 09:00:00.000', '2', '同意开题', 'T002', 'oss://thesis/PJ2027002/1.pdf', '2026-11-06 10:00:00', NULL),
+  ('PJ2027003', 1, '2026-11-03 09:00:00.000', '1', '待审', 'T003', 'oss://thesis/PJ2027003/1.pdf', NULL, NULL);
 
--- review_sheet: 56 行
-INSERT INTO review_sheet (answer_no, batch_no, open_no, teacher_no, submit_time) VALUES
-  ('237876ce51c30a8183a91ed4361067', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('98452572f9b75dd730618c341d2ca7', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('838046dd74c68260bf7a5e3090fed0', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('9934bb7b263d7b801b0e90f757b921', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('c0f2328564dcf30d4a73898824c3e3', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('05a0af10f010e28b94a52ecc19f080', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('9189fd7b588d2fbf73d742d6fa1731', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('52974e06d1bc09f916798bc45b1520', 'RB2025B', 'OP2510001', 'T002', '2026-01-16'),
-  ('f00f8a05b7dea8f4addec3d0c419ee', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('21b1a5c873b5e4ebcaa9d499766e7c', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('27b53e6136911184763790b94f896d', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('a2f4a929eef0d09460ee93547652e0', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('0d7ea263817e17c8c14e97b6bd9d9b', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('38cc9353ffb54dc0c7c4768e4f1555', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('b214e41be92e0d44a7935ead917ea5', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('a2b1502f9507091592341838c68d66', 'RB2025B', 'OP2510003', 'T002', '2026-01-16'),
-  ('b80ad3a0ba4fd3eb217efbcca45638', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('ac2efd1ecdaa21ee0697b8cb13327a', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('5b75a21695d6b783e6e05c1500a6f5', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('2bb311ccbc10ae5a95a941512a831f', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('74cb136b75ed395d2d6486b70f1d09', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('a67f35a254654ad3bf63e6cee36ac5', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('10793f70fae28859accc7b7c3e6175', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('45e9c351b871dafcc9897724db2d8f', 'RB2025B', 'OP2510004', 'T005', '2026-01-16'),
-  ('36f90a3611e0610590d36c28b637fe', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('9eab36ada9eff489a29c3c6ebf8e60', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('df3e3f5a2a389ebfc50e13f67719d6', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('3eba9c4e844acde8ba40c608792ede', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('3484983877088c7f99fb69324797cc', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('94033c7a5650fda403dd30a675e56d', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('68fae607e2f801035bd62154551f24', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('df2ac915a511708a959753ff9e0cc2', 'RB2025A', 'OP2520001', 'T004', '2026-06-29'),
-  ('2922fce3c4da728ab0049bf2211cd8', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('ac1595b1bba53c7d41660e2098bc45', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('49c5155544b1e94462bcb40ede3986', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('0925bb4fffe97a2efdef513447248f', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('69b8ec69208c02166150389fb3b1c7', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('96858971923ba2f327c89a0837c6cc', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('c2d205493b54f7578c8bb3e467c215', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('107912724d80bb0c87cce70b6ad3af', 'RB2025A', 'OP2520002', 'T006', '2026-06-29'),
-  ('97f68d5e5922fa89a37f4adefd3cea', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('76dbeb92c38f0f06505f0de9ac9f94', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('a2a44e84923de755720dbd4e2a7c43', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('c6bc4b08bad8e6bc9ff029ec465e26', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('fdd96372178db57e6fa9701dc6d25a', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('ba629d28c2d074f60f1f5d0dffc92c', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('08f829c214b3ca55ac8dd7d20ec033', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('d4fd954c7aaed84ae02f004d4bb520', 'RB2025A', 'OP2520003', 'T002', '2026-06-29'),
-  ('d10ed550a2c8bec99d2eaab1fcfa28', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('ca75dd37d1426dc24991a4a9899166', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('c603dabbee69a758bc27e547054c62', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('3a3e8368ffd73f8ec521ae4ee54da3', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('9939f28e93d744a842e336bc267f70', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('6f30d0c9d6f3fded0cf54807e71e43', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('2f5f380efa85695df8917d3f9e375d', 'RB2025A', 'OP2520004', 'T005', '2026-06-29'),
-  ('5d32b36fab3726635515ef786f7d9a', 'RB2025A', 'OP2520004', 'T005', '2026-06-29');
-
--- review_answer: 280 行
-INSERT INTO review_answer (answer_no, item_code, num_score, opt_answer, text_answer) VALUES
-  ('237876ce51c30a8183a91ed4361067', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('237876ce51c30a8183a91ed4361067', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('237876ce51c30a8183a91ed4361067', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('237876ce51c30a8183a91ed4361067', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('237876ce51c30a8183a91ed4361067', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('98452572f9b75dd730618c341d2ca7', 'RB2025B-I01', 4.7, NULL, NULL),
-  ('98452572f9b75dd730618c341d2ca7', 'RB2025B-I02', 4.8, NULL, NULL),
-  ('98452572f9b75dd730618c341d2ca7', 'RB2025B-I03', 4.9, NULL, NULL),
-  ('98452572f9b75dd730618c341d2ca7', 'RB2025B-I04', 5.0, NULL, NULL),
-  ('98452572f9b75dd730618c341d2ca7', 'RB2025B-I05', 5.0, NULL, NULL),
-  ('838046dd74c68260bf7a5e3090fed0', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('838046dd74c68260bf7a5e3090fed0', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('838046dd74c68260bf7a5e3090fed0', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('838046dd74c68260bf7a5e3090fed0', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('838046dd74c68260bf7a5e3090fed0', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('9934bb7b263d7b801b0e90f757b921', 'RB2025B-I01', 4.7, NULL, NULL),
-  ('9934bb7b263d7b801b0e90f757b921', 'RB2025B-I02', 4.8, NULL, NULL),
-  ('9934bb7b263d7b801b0e90f757b921', 'RB2025B-I03', 4.9, NULL, NULL),
-  ('9934bb7b263d7b801b0e90f757b921', 'RB2025B-I04', 5.0, NULL, NULL),
-  ('9934bb7b263d7b801b0e90f757b921', 'RB2025B-I05', 5.0, NULL, NULL),
-  ('c0f2328564dcf30d4a73898824c3e3', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('c0f2328564dcf30d4a73898824c3e3', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('c0f2328564dcf30d4a73898824c3e3', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('c0f2328564dcf30d4a73898824c3e3', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('c0f2328564dcf30d4a73898824c3e3', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('05a0af10f010e28b94a52ecc19f080', 'RB2025B-I01', 4.7, NULL, NULL),
-  ('05a0af10f010e28b94a52ecc19f080', 'RB2025B-I02', 4.8, NULL, NULL),
-  ('05a0af10f010e28b94a52ecc19f080', 'RB2025B-I03', 4.9, NULL, NULL),
-  ('05a0af10f010e28b94a52ecc19f080', 'RB2025B-I04', 5.0, NULL, NULL),
-  ('05a0af10f010e28b94a52ecc19f080', 'RB2025B-I05', 5.0, NULL, NULL),
-  ('9189fd7b588d2fbf73d742d6fa1731', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('9189fd7b588d2fbf73d742d6fa1731', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('9189fd7b588d2fbf73d742d6fa1731', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('9189fd7b588d2fbf73d742d6fa1731', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('9189fd7b588d2fbf73d742d6fa1731', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('52974e06d1bc09f916798bc45b1520', 'RB2025B-I01', 4.7, NULL, NULL),
-  ('52974e06d1bc09f916798bc45b1520', 'RB2025B-I02', 4.8, NULL, NULL),
-  ('52974e06d1bc09f916798bc45b1520', 'RB2025B-I03', 4.9, NULL, NULL),
-  ('52974e06d1bc09f916798bc45b1520', 'RB2025B-I04', 5.0, NULL, NULL),
-  ('52974e06d1bc09f916798bc45b1520', 'RB2025B-I05', 5.0, NULL, NULL),
-  ('f00f8a05b7dea8f4addec3d0c419ee', 'RB2025B-I01', 4.3, NULL, NULL),
-  ('f00f8a05b7dea8f4addec3d0c419ee', 'RB2025B-I02', 4.4, NULL, NULL),
-  ('f00f8a05b7dea8f4addec3d0c419ee', 'RB2025B-I03', 4.5, NULL, NULL),
-  ('f00f8a05b7dea8f4addec3d0c419ee', 'RB2025B-I04', 4.6, NULL, NULL),
-  ('f00f8a05b7dea8f4addec3d0c419ee', 'RB2025B-I05', 4.7, NULL, NULL),
-  ('21b1a5c873b5e4ebcaa9d499766e7c', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('21b1a5c873b5e4ebcaa9d499766e7c', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('21b1a5c873b5e4ebcaa9d499766e7c', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('21b1a5c873b5e4ebcaa9d499766e7c', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('21b1a5c873b5e4ebcaa9d499766e7c', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('27b53e6136911184763790b94f896d', 'RB2025B-I01', 4.3, NULL, NULL),
-  ('27b53e6136911184763790b94f896d', 'RB2025B-I02', 4.4, NULL, NULL),
-  ('27b53e6136911184763790b94f896d', 'RB2025B-I03', 4.5, NULL, NULL),
-  ('27b53e6136911184763790b94f896d', 'RB2025B-I04', 4.6, NULL, NULL),
-  ('27b53e6136911184763790b94f896d', 'RB2025B-I05', 4.7, NULL, NULL),
-  ('a2f4a929eef0d09460ee93547652e0', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('a2f4a929eef0d09460ee93547652e0', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('a2f4a929eef0d09460ee93547652e0', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('a2f4a929eef0d09460ee93547652e0', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('a2f4a929eef0d09460ee93547652e0', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('0d7ea263817e17c8c14e97b6bd9d9b', 'RB2025B-I01', 4.3, NULL, NULL),
-  ('0d7ea263817e17c8c14e97b6bd9d9b', 'RB2025B-I02', 4.4, NULL, NULL),
-  ('0d7ea263817e17c8c14e97b6bd9d9b', 'RB2025B-I03', 4.5, NULL, NULL),
-  ('0d7ea263817e17c8c14e97b6bd9d9b', 'RB2025B-I04', 4.6, NULL, NULL),
-  ('0d7ea263817e17c8c14e97b6bd9d9b', 'RB2025B-I05', 4.7, NULL, NULL),
-  ('38cc9353ffb54dc0c7c4768e4f1555', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('38cc9353ffb54dc0c7c4768e4f1555', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('38cc9353ffb54dc0c7c4768e4f1555', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('38cc9353ffb54dc0c7c4768e4f1555', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('38cc9353ffb54dc0c7c4768e4f1555', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('b214e41be92e0d44a7935ead917ea5', 'RB2025B-I01', 4.3, NULL, NULL),
-  ('b214e41be92e0d44a7935ead917ea5', 'RB2025B-I02', 4.4, NULL, NULL),
-  ('b214e41be92e0d44a7935ead917ea5', 'RB2025B-I03', 4.5, NULL, NULL),
-  ('b214e41be92e0d44a7935ead917ea5', 'RB2025B-I04', 4.6, NULL, NULL),
-  ('b214e41be92e0d44a7935ead917ea5', 'RB2025B-I05', 4.7, NULL, NULL),
-  ('a2b1502f9507091592341838c68d66', 'RB2025B-I01', 4.5, NULL, NULL),
-  ('a2b1502f9507091592341838c68d66', 'RB2025B-I02', 4.6, NULL, NULL),
-  ('a2b1502f9507091592341838c68d66', 'RB2025B-I03', 4.7, NULL, NULL),
-  ('a2b1502f9507091592341838c68d66', 'RB2025B-I04', 4.8, NULL, NULL),
-  ('a2b1502f9507091592341838c68d66', 'RB2025B-I05', 4.9, NULL, NULL),
-  ('b80ad3a0ba4fd3eb217efbcca45638', 'RB2025B-I01', 3.7, NULL, NULL),
-  ('b80ad3a0ba4fd3eb217efbcca45638', 'RB2025B-I02', 3.8, NULL, NULL),
-  ('b80ad3a0ba4fd3eb217efbcca45638', 'RB2025B-I03', 3.9, NULL, NULL),
-  ('b80ad3a0ba4fd3eb217efbcca45638', 'RB2025B-I04', 4.0, NULL, NULL),
-  ('b80ad3a0ba4fd3eb217efbcca45638', 'RB2025B-I05', 4.1, NULL, NULL),
-  ('ac2efd1ecdaa21ee0697b8cb13327a', 'RB2025B-I01', 3.9, NULL, NULL),
-  ('ac2efd1ecdaa21ee0697b8cb13327a', 'RB2025B-I02', 4.0, NULL, NULL),
-  ('ac2efd1ecdaa21ee0697b8cb13327a', 'RB2025B-I03', 4.1, NULL, NULL),
-  ('ac2efd1ecdaa21ee0697b8cb13327a', 'RB2025B-I04', 4.2, NULL, NULL),
-  ('ac2efd1ecdaa21ee0697b8cb13327a', 'RB2025B-I05', 4.3, NULL, NULL),
-  ('5b75a21695d6b783e6e05c1500a6f5', 'RB2025B-I01', 3.7, NULL, NULL),
-  ('5b75a21695d6b783e6e05c1500a6f5', 'RB2025B-I02', 3.8, NULL, NULL),
-  ('5b75a21695d6b783e6e05c1500a6f5', 'RB2025B-I03', 3.9, NULL, NULL),
-  ('5b75a21695d6b783e6e05c1500a6f5', 'RB2025B-I04', 4.0, NULL, NULL),
-  ('5b75a21695d6b783e6e05c1500a6f5', 'RB2025B-I05', 4.1, NULL, NULL),
-  ('2bb311ccbc10ae5a95a941512a831f', 'RB2025B-I01', 3.9, NULL, NULL),
-  ('2bb311ccbc10ae5a95a941512a831f', 'RB2025B-I02', 4.0, NULL, NULL),
-  ('2bb311ccbc10ae5a95a941512a831f', 'RB2025B-I03', 4.1, NULL, NULL),
-  ('2bb311ccbc10ae5a95a941512a831f', 'RB2025B-I04', 4.2, NULL, NULL),
-  ('2bb311ccbc10ae5a95a941512a831f', 'RB2025B-I05', 4.3, NULL, NULL),
-  ('74cb136b75ed395d2d6486b70f1d09', 'RB2025B-I01', 3.7, NULL, NULL),
-  ('74cb136b75ed395d2d6486b70f1d09', 'RB2025B-I02', 3.8, NULL, NULL),
-  ('74cb136b75ed395d2d6486b70f1d09', 'RB2025B-I03', 3.9, NULL, NULL),
-  ('74cb136b75ed395d2d6486b70f1d09', 'RB2025B-I04', 4.0, NULL, NULL),
-  ('74cb136b75ed395d2d6486b70f1d09', 'RB2025B-I05', 4.1, NULL, NULL),
-  ('a67f35a254654ad3bf63e6cee36ac5', 'RB2025B-I01', 3.9, NULL, NULL),
-  ('a67f35a254654ad3bf63e6cee36ac5', 'RB2025B-I02', 4.0, NULL, NULL),
-  ('a67f35a254654ad3bf63e6cee36ac5', 'RB2025B-I03', 4.1, NULL, NULL),
-  ('a67f35a254654ad3bf63e6cee36ac5', 'RB2025B-I04', 4.2, NULL, NULL),
-  ('a67f35a254654ad3bf63e6cee36ac5', 'RB2025B-I05', 4.3, NULL, NULL),
-  ('10793f70fae28859accc7b7c3e6175', 'RB2025B-I01', 3.7, NULL, NULL),
-  ('10793f70fae28859accc7b7c3e6175', 'RB2025B-I02', 3.8, NULL, NULL),
-  ('10793f70fae28859accc7b7c3e6175', 'RB2025B-I03', 3.9, NULL, NULL),
-  ('10793f70fae28859accc7b7c3e6175', 'RB2025B-I04', 4.0, NULL, NULL),
-  ('10793f70fae28859accc7b7c3e6175', 'RB2025B-I05', 4.1, NULL, NULL),
-  ('45e9c351b871dafcc9897724db2d8f', 'RB2025B-I01', 3.9, NULL, NULL),
-  ('45e9c351b871dafcc9897724db2d8f', 'RB2025B-I02', 4.0, NULL, NULL),
-  ('45e9c351b871dafcc9897724db2d8f', 'RB2025B-I03', 4.1, NULL, NULL),
-  ('45e9c351b871dafcc9897724db2d8f', 'RB2025B-I04', 4.2, NULL, NULL),
-  ('45e9c351b871dafcc9897724db2d8f', 'RB2025B-I05', 4.3, NULL, NULL),
-  ('36f90a3611e0610590d36c28b637fe', 'RB2025A-I01', 3.3, NULL, NULL),
-  ('36f90a3611e0610590d36c28b637fe', 'RB2025A-I02', 3.4, NULL, NULL),
-  ('36f90a3611e0610590d36c28b637fe', 'RB2025A-I03', 3.5, NULL, NULL),
-  ('36f90a3611e0610590d36c28b637fe', 'RB2025A-I04', 3.6, NULL, NULL),
-  ('36f90a3611e0610590d36c28b637fe', 'RB2025A-I05', 3.7, NULL, NULL),
-  ('9eab36ada9eff489a29c3c6ebf8e60', 'RB2025A-I01', 3.5, NULL, NULL),
-  ('9eab36ada9eff489a29c3c6ebf8e60', 'RB2025A-I02', 3.6, NULL, NULL),
-  ('9eab36ada9eff489a29c3c6ebf8e60', 'RB2025A-I03', 3.7, NULL, NULL),
-  ('9eab36ada9eff489a29c3c6ebf8e60', 'RB2025A-I04', 3.8, NULL, NULL),
-  ('9eab36ada9eff489a29c3c6ebf8e60', 'RB2025A-I05', 3.9, NULL, NULL),
-  ('df3e3f5a2a389ebfc50e13f67719d6', 'RB2025A-I01', 3.3, NULL, NULL),
-  ('df3e3f5a2a389ebfc50e13f67719d6', 'RB2025A-I02', 3.4, NULL, NULL),
-  ('df3e3f5a2a389ebfc50e13f67719d6', 'RB2025A-I03', 3.5, NULL, NULL),
-  ('df3e3f5a2a389ebfc50e13f67719d6', 'RB2025A-I04', 3.6, NULL, NULL),
-  ('df3e3f5a2a389ebfc50e13f67719d6', 'RB2025A-I05', 3.7, NULL, NULL),
-  ('3eba9c4e844acde8ba40c608792ede', 'RB2025A-I01', 3.5, NULL, NULL),
-  ('3eba9c4e844acde8ba40c608792ede', 'RB2025A-I02', 3.6, NULL, NULL),
-  ('3eba9c4e844acde8ba40c608792ede', 'RB2025A-I03', 3.7, NULL, NULL),
-  ('3eba9c4e844acde8ba40c608792ede', 'RB2025A-I04', 3.8, NULL, NULL),
-  ('3eba9c4e844acde8ba40c608792ede', 'RB2025A-I05', 3.9, NULL, NULL),
-  ('3484983877088c7f99fb69324797cc', 'RB2025A-I01', 3.3, NULL, NULL),
-  ('3484983877088c7f99fb69324797cc', 'RB2025A-I02', 3.4, NULL, NULL),
-  ('3484983877088c7f99fb69324797cc', 'RB2025A-I03', 3.5, NULL, NULL),
-  ('3484983877088c7f99fb69324797cc', 'RB2025A-I04', 3.6, NULL, NULL),
-  ('3484983877088c7f99fb69324797cc', 'RB2025A-I05', 3.7, NULL, NULL),
-  ('94033c7a5650fda403dd30a675e56d', 'RB2025A-I01', 3.5, NULL, NULL),
-  ('94033c7a5650fda403dd30a675e56d', 'RB2025A-I02', 3.6, NULL, NULL),
-  ('94033c7a5650fda403dd30a675e56d', 'RB2025A-I03', 3.7, NULL, NULL),
-  ('94033c7a5650fda403dd30a675e56d', 'RB2025A-I04', 3.8, NULL, NULL),
-  ('94033c7a5650fda403dd30a675e56d', 'RB2025A-I05', 3.9, NULL, NULL),
-  ('68fae607e2f801035bd62154551f24', 'RB2025A-I01', 3.3, NULL, NULL),
-  ('68fae607e2f801035bd62154551f24', 'RB2025A-I02', 3.4, NULL, NULL),
-  ('68fae607e2f801035bd62154551f24', 'RB2025A-I03', 3.5, NULL, NULL),
-  ('68fae607e2f801035bd62154551f24', 'RB2025A-I04', 3.6, NULL, NULL),
-  ('68fae607e2f801035bd62154551f24', 'RB2025A-I05', 3.7, NULL, NULL),
-  ('df2ac915a511708a959753ff9e0cc2', 'RB2025A-I01', 3.5, NULL, NULL),
-  ('df2ac915a511708a959753ff9e0cc2', 'RB2025A-I02', 3.6, NULL, NULL),
-  ('df2ac915a511708a959753ff9e0cc2', 'RB2025A-I03', 3.7, NULL, NULL),
-  ('df2ac915a511708a959753ff9e0cc2', 'RB2025A-I04', 3.8, NULL, NULL),
-  ('df2ac915a511708a959753ff9e0cc2', 'RB2025A-I05', 3.9, NULL, NULL),
-  ('2922fce3c4da728ab0049bf2211cd8', 'RB2025A-I01', 2.9, NULL, NULL),
-  ('2922fce3c4da728ab0049bf2211cd8', 'RB2025A-I02', 3.0, NULL, NULL),
-  ('2922fce3c4da728ab0049bf2211cd8', 'RB2025A-I03', 3.1, NULL, NULL),
-  ('2922fce3c4da728ab0049bf2211cd8', 'RB2025A-I04', 3.2, NULL, NULL),
-  ('2922fce3c4da728ab0049bf2211cd8', 'RB2025A-I05', 3.3, NULL, NULL),
-  ('ac1595b1bba53c7d41660e2098bc45', 'RB2025A-I01', 3.1, NULL, NULL),
-  ('ac1595b1bba53c7d41660e2098bc45', 'RB2025A-I02', 3.2, NULL, NULL),
-  ('ac1595b1bba53c7d41660e2098bc45', 'RB2025A-I03', 3.3, NULL, NULL),
-  ('ac1595b1bba53c7d41660e2098bc45', 'RB2025A-I04', 3.4, NULL, NULL),
-  ('ac1595b1bba53c7d41660e2098bc45', 'RB2025A-I05', 3.5, NULL, NULL),
-  ('49c5155544b1e94462bcb40ede3986', 'RB2025A-I01', 2.9, NULL, NULL),
-  ('49c5155544b1e94462bcb40ede3986', 'RB2025A-I02', 3.0, NULL, NULL),
-  ('49c5155544b1e94462bcb40ede3986', 'RB2025A-I03', 3.1, NULL, NULL),
-  ('49c5155544b1e94462bcb40ede3986', 'RB2025A-I04', 3.2, NULL, NULL),
-  ('49c5155544b1e94462bcb40ede3986', 'RB2025A-I05', 3.3, NULL, NULL),
-  ('0925bb4fffe97a2efdef513447248f', 'RB2025A-I01', 3.1, NULL, NULL),
-  ('0925bb4fffe97a2efdef513447248f', 'RB2025A-I02', 3.2, NULL, NULL),
-  ('0925bb4fffe97a2efdef513447248f', 'RB2025A-I03', 3.3, NULL, NULL),
-  ('0925bb4fffe97a2efdef513447248f', 'RB2025A-I04', 3.4, NULL, NULL),
-  ('0925bb4fffe97a2efdef513447248f', 'RB2025A-I05', 3.5, NULL, NULL),
-  ('69b8ec69208c02166150389fb3b1c7', 'RB2025A-I01', 2.9, NULL, NULL),
-  ('69b8ec69208c02166150389fb3b1c7', 'RB2025A-I02', 3.0, NULL, NULL),
-  ('69b8ec69208c02166150389fb3b1c7', 'RB2025A-I03', 3.1, NULL, NULL),
-  ('69b8ec69208c02166150389fb3b1c7', 'RB2025A-I04', 3.2, NULL, NULL),
-  ('69b8ec69208c02166150389fb3b1c7', 'RB2025A-I05', 3.3, NULL, NULL),
-  ('96858971923ba2f327c89a0837c6cc', 'RB2025A-I01', 3.1, NULL, NULL),
-  ('96858971923ba2f327c89a0837c6cc', 'RB2025A-I02', 3.2, NULL, NULL),
-  ('96858971923ba2f327c89a0837c6cc', 'RB2025A-I03', 3.3, NULL, NULL),
-  ('96858971923ba2f327c89a0837c6cc', 'RB2025A-I04', 3.4, NULL, NULL),
-  ('96858971923ba2f327c89a0837c6cc', 'RB2025A-I05', 3.5, NULL, NULL),
-  ('c2d205493b54f7578c8bb3e467c215', 'RB2025A-I01', 2.9, NULL, NULL),
-  ('c2d205493b54f7578c8bb3e467c215', 'RB2025A-I02', 3.0, NULL, NULL),
-  ('c2d205493b54f7578c8bb3e467c215', 'RB2025A-I03', 3.1, NULL, NULL),
-  ('c2d205493b54f7578c8bb3e467c215', 'RB2025A-I04', 3.2, NULL, NULL),
-  ('c2d205493b54f7578c8bb3e467c215', 'RB2025A-I05', 3.3, NULL, NULL),
-  ('107912724d80bb0c87cce70b6ad3af', 'RB2025A-I01', 3.1, NULL, NULL),
-  ('107912724d80bb0c87cce70b6ad3af', 'RB2025A-I02', 3.2, NULL, NULL),
-  ('107912724d80bb0c87cce70b6ad3af', 'RB2025A-I03', 3.3, NULL, NULL),
-  ('107912724d80bb0c87cce70b6ad3af', 'RB2025A-I04', 3.4, NULL, NULL),
-  ('107912724d80bb0c87cce70b6ad3af', 'RB2025A-I05', 3.5, NULL, NULL),
-  ('97f68d5e5922fa89a37f4adefd3cea', 'RB2025A-I01', 4.1, NULL, NULL),
-  ('97f68d5e5922fa89a37f4adefd3cea', 'RB2025A-I02', 4.2, NULL, NULL),
-  ('97f68d5e5922fa89a37f4adefd3cea', 'RB2025A-I03', 4.3, NULL, NULL),
-  ('97f68d5e5922fa89a37f4adefd3cea', 'RB2025A-I04', 4.4, NULL, NULL),
-  ('97f68d5e5922fa89a37f4adefd3cea', 'RB2025A-I05', 4.5, NULL, NULL),
-  ('76dbeb92c38f0f06505f0de9ac9f94', 'RB2025A-I01', 4.3, NULL, NULL),
-  ('76dbeb92c38f0f06505f0de9ac9f94', 'RB2025A-I02', 4.4, NULL, NULL),
-  ('76dbeb92c38f0f06505f0de9ac9f94', 'RB2025A-I03', 4.5, NULL, NULL),
-  ('76dbeb92c38f0f06505f0de9ac9f94', 'RB2025A-I04', 4.6, NULL, NULL),
-  ('76dbeb92c38f0f06505f0de9ac9f94', 'RB2025A-I05', 4.7, NULL, NULL),
-  ('a2a44e84923de755720dbd4e2a7c43', 'RB2025A-I01', 4.1, NULL, NULL),
-  ('a2a44e84923de755720dbd4e2a7c43', 'RB2025A-I02', 4.2, NULL, NULL),
-  ('a2a44e84923de755720dbd4e2a7c43', 'RB2025A-I03', 4.3, NULL, NULL),
-  ('a2a44e84923de755720dbd4e2a7c43', 'RB2025A-I04', 4.4, NULL, NULL),
-  ('a2a44e84923de755720dbd4e2a7c43', 'RB2025A-I05', 4.5, NULL, NULL),
-  ('c6bc4b08bad8e6bc9ff029ec465e26', 'RB2025A-I01', 4.3, NULL, NULL),
-  ('c6bc4b08bad8e6bc9ff029ec465e26', 'RB2025A-I02', 4.4, NULL, NULL),
-  ('c6bc4b08bad8e6bc9ff029ec465e26', 'RB2025A-I03', 4.5, NULL, NULL),
-  ('c6bc4b08bad8e6bc9ff029ec465e26', 'RB2025A-I04', 4.6, NULL, NULL),
-  ('c6bc4b08bad8e6bc9ff029ec465e26', 'RB2025A-I05', 4.7, NULL, NULL),
-  ('fdd96372178db57e6fa9701dc6d25a', 'RB2025A-I01', 4.1, NULL, NULL),
-  ('fdd96372178db57e6fa9701dc6d25a', 'RB2025A-I02', 4.2, NULL, NULL),
-  ('fdd96372178db57e6fa9701dc6d25a', 'RB2025A-I03', 4.3, NULL, NULL),
-  ('fdd96372178db57e6fa9701dc6d25a', 'RB2025A-I04', 4.4, NULL, NULL),
-  ('fdd96372178db57e6fa9701dc6d25a', 'RB2025A-I05', 4.5, NULL, NULL),
-  ('ba629d28c2d074f60f1f5d0dffc92c', 'RB2025A-I01', 4.3, NULL, NULL),
-  ('ba629d28c2d074f60f1f5d0dffc92c', 'RB2025A-I02', 4.4, NULL, NULL),
-  ('ba629d28c2d074f60f1f5d0dffc92c', 'RB2025A-I03', 4.5, NULL, NULL),
-  ('ba629d28c2d074f60f1f5d0dffc92c', 'RB2025A-I04', 4.6, NULL, NULL),
-  ('ba629d28c2d074f60f1f5d0dffc92c', 'RB2025A-I05', 4.7, NULL, NULL),
-  ('08f829c214b3ca55ac8dd7d20ec033', 'RB2025A-I01', 4.1, NULL, NULL),
-  ('08f829c214b3ca55ac8dd7d20ec033', 'RB2025A-I02', 4.2, NULL, NULL),
-  ('08f829c214b3ca55ac8dd7d20ec033', 'RB2025A-I03', 4.3, NULL, NULL),
-  ('08f829c214b3ca55ac8dd7d20ec033', 'RB2025A-I04', 4.4, NULL, NULL),
-  ('08f829c214b3ca55ac8dd7d20ec033', 'RB2025A-I05', 4.5, NULL, NULL),
-  ('d4fd954c7aaed84ae02f004d4bb520', 'RB2025A-I01', 4.3, NULL, NULL),
-  ('d4fd954c7aaed84ae02f004d4bb520', 'RB2025A-I02', 4.4, NULL, NULL),
-  ('d4fd954c7aaed84ae02f004d4bb520', 'RB2025A-I03', 4.5, NULL, NULL),
-  ('d4fd954c7aaed84ae02f004d4bb520', 'RB2025A-I04', 4.6, NULL, NULL),
-  ('d4fd954c7aaed84ae02f004d4bb520', 'RB2025A-I05', 4.7, NULL, NULL),
-  ('d10ed550a2c8bec99d2eaab1fcfa28', 'RB2025A-I01', 3.8, NULL, NULL),
-  ('d10ed550a2c8bec99d2eaab1fcfa28', 'RB2025A-I02', 3.9, NULL, NULL),
-  ('d10ed550a2c8bec99d2eaab1fcfa28', 'RB2025A-I03', 4.0, NULL, NULL),
-  ('d10ed550a2c8bec99d2eaab1fcfa28', 'RB2025A-I04', 4.1, NULL, NULL),
-  ('d10ed550a2c8bec99d2eaab1fcfa28', 'RB2025A-I05', 4.2, NULL, NULL),
-  ('ca75dd37d1426dc24991a4a9899166', 'RB2025A-I01', 4.0, NULL, NULL),
-  ('ca75dd37d1426dc24991a4a9899166', 'RB2025A-I02', 4.1, NULL, NULL),
-  ('ca75dd37d1426dc24991a4a9899166', 'RB2025A-I03', 4.2, NULL, NULL),
-  ('ca75dd37d1426dc24991a4a9899166', 'RB2025A-I04', 4.3, NULL, NULL),
-  ('ca75dd37d1426dc24991a4a9899166', 'RB2025A-I05', 4.4, NULL, NULL),
-  ('c603dabbee69a758bc27e547054c62', 'RB2025A-I01', 3.8, NULL, NULL),
-  ('c603dabbee69a758bc27e547054c62', 'RB2025A-I02', 3.9, NULL, NULL),
-  ('c603dabbee69a758bc27e547054c62', 'RB2025A-I03', 4.0, NULL, NULL),
-  ('c603dabbee69a758bc27e547054c62', 'RB2025A-I04', 4.1, NULL, NULL),
-  ('c603dabbee69a758bc27e547054c62', 'RB2025A-I05', 4.2, NULL, NULL),
-  ('3a3e8368ffd73f8ec521ae4ee54da3', 'RB2025A-I01', 4.0, NULL, NULL),
-  ('3a3e8368ffd73f8ec521ae4ee54da3', 'RB2025A-I02', 4.1, NULL, NULL),
-  ('3a3e8368ffd73f8ec521ae4ee54da3', 'RB2025A-I03', 4.2, NULL, NULL),
-  ('3a3e8368ffd73f8ec521ae4ee54da3', 'RB2025A-I04', 4.3, NULL, NULL),
-  ('3a3e8368ffd73f8ec521ae4ee54da3', 'RB2025A-I05', 4.4, NULL, NULL),
-  ('9939f28e93d744a842e336bc267f70', 'RB2025A-I01', 3.8, NULL, NULL),
-  ('9939f28e93d744a842e336bc267f70', 'RB2025A-I02', 3.9, NULL, NULL),
-  ('9939f28e93d744a842e336bc267f70', 'RB2025A-I03', 4.0, NULL, NULL),
-  ('9939f28e93d744a842e336bc267f70', 'RB2025A-I04', 4.1, NULL, NULL),
-  ('9939f28e93d744a842e336bc267f70', 'RB2025A-I05', 4.2, NULL, NULL),
-  ('6f30d0c9d6f3fded0cf54807e71e43', 'RB2025A-I01', 4.0, NULL, NULL),
-  ('6f30d0c9d6f3fded0cf54807e71e43', 'RB2025A-I02', 4.1, NULL, NULL),
-  ('6f30d0c9d6f3fded0cf54807e71e43', 'RB2025A-I03', 4.2, NULL, NULL),
-  ('6f30d0c9d6f3fded0cf54807e71e43', 'RB2025A-I04', 4.3, NULL, NULL),
-  ('6f30d0c9d6f3fded0cf54807e71e43', 'RB2025A-I05', 4.4, NULL, NULL),
-  ('2f5f380efa85695df8917d3f9e375d', 'RB2025A-I01', 3.8, NULL, NULL),
-  ('2f5f380efa85695df8917d3f9e375d', 'RB2025A-I02', 3.9, NULL, NULL),
-  ('2f5f380efa85695df8917d3f9e375d', 'RB2025A-I03', 4.0, NULL, NULL),
-  ('2f5f380efa85695df8917d3f9e375d', 'RB2025A-I04', 4.1, NULL, NULL),
-  ('2f5f380efa85695df8917d3f9e375d', 'RB2025A-I05', 4.2, NULL, NULL),
-  ('5d32b36fab3726635515ef786f7d9a', 'RB2025A-I01', 4.0, NULL, NULL),
-  ('5d32b36fab3726635515ef786f7d9a', 'RB2025A-I02', 4.1, NULL, NULL),
-  ('5d32b36fab3726635515ef786f7d9a', 'RB2025A-I03', 4.2, NULL, NULL),
-  ('5d32b36fab3726635515ef786f7d9a', 'RB2025A-I04', 4.3, NULL, NULL),
-  ('5d32b36fab3726635515ef786f7d9a', 'RB2025A-I05', 4.4, NULL, NULL);
+-- review_result: 56 行
+INSERT INTO review_result (enroll_no, teacher_no, batch_no, submit_time, answers, total_score) VALUES
+  (1, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (2, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 5.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 5.0, "opt_answer": null, "text_answer": null}]', 4.9),
+  (3, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (4, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 5.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 5.0, "opt_answer": null, "text_answer": null}]', 4.9),
+  (5, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (6, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 5.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 5.0, "opt_answer": null, "text_answer": null}]', 4.9),
+  (7, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (8, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 5.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 5.0, "opt_answer": null, "text_answer": null}]', 4.9),
+  (17, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (18, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (19, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (20, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (21, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (22, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (23, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (24, 'T002', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.9, "opt_answer": null, "text_answer": null}]', 4.7),
+  (25, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.1, "opt_answer": null, "text_answer": null}]', 3.9),
+  (26, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.3, "opt_answer": null, "text_answer": null}]', 4.1),
+  (27, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.1, "opt_answer": null, "text_answer": null}]', 3.9),
+  (28, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.3, "opt_answer": null, "text_answer": null}]', 4.1),
+  (29, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.1, "opt_answer": null, "text_answer": null}]', 3.9),
+  (30, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.3, "opt_answer": null, "text_answer": null}]', 4.1),
+  (31, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.1, "opt_answer": null, "text_answer": null}]', 3.9),
+  (32, 'T005', 'RB2025B', '2026-01-16', '[{"item_code": "RB2025B-I01", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I02", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I03", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I04", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025B-I05", "num_score": 4.3, "opt_answer": null, "text_answer": null}]', 4.1),
+  (33, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.7, "opt_answer": null, "text_answer": null}]', 3.5),
+  (34, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.9, "opt_answer": null, "text_answer": null}]', 3.7),
+  (35, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.7, "opt_answer": null, "text_answer": null}]', 3.5),
+  (36, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.9, "opt_answer": null, "text_answer": null}]', 3.7),
+  (37, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.7, "opt_answer": null, "text_answer": null}]', 3.5),
+  (38, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.9, "opt_answer": null, "text_answer": null}]', 3.7),
+  (39, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.7, "opt_answer": null, "text_answer": null}]', 3.5),
+  (40, 'T004', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.7, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.9, "opt_answer": null, "text_answer": null}]', 3.7),
+  (41, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 2.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.3, "opt_answer": null, "text_answer": null}]', 3.1),
+  (42, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.5, "opt_answer": null, "text_answer": null}]', 3.3),
+  (43, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 2.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.3, "opt_answer": null, "text_answer": null}]', 3.1),
+  (44, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.5, "opt_answer": null, "text_answer": null}]', 3.3),
+  (45, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 2.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.3, "opt_answer": null, "text_answer": null}]', 3.1),
+  (46, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.5, "opt_answer": null, "text_answer": null}]', 3.3),
+  (47, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 2.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.3, "opt_answer": null, "text_answer": null}]', 3.1),
+  (48, 'T006', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 3.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 3.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 3.5, "opt_answer": null, "text_answer": null}]', 3.3),
+  (49, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.5, "opt_answer": null, "text_answer": null}]', 4.3),
+  (50, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (51, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.5, "opt_answer": null, "text_answer": null}]', 4.3),
+  (52, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (53, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.5, "opt_answer": null, "text_answer": null}]', 4.3),
+  (54, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (55, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.5, "opt_answer": null, "text_answer": null}]', 4.3),
+  (56, 'T002', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.4, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.5, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.6, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.7, "opt_answer": null, "text_answer": null}]', 4.5),
+  (57, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.2, "opt_answer": null, "text_answer": null}]', 4.0),
+  (58, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.4, "opt_answer": null, "text_answer": null}]', 4.2),
+  (59, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.2, "opt_answer": null, "text_answer": null}]', 4.0),
+  (60, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.4, "opt_answer": null, "text_answer": null}]', 4.2),
+  (61, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.2, "opt_answer": null, "text_answer": null}]', 4.0),
+  (62, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.4, "opt_answer": null, "text_answer": null}]', 4.2),
+  (63, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 3.8, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 3.9, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.2, "opt_answer": null, "text_answer": null}]', 4.0),
+  (64, 'T005', 'RB2025A', '2026-06-29', '[{"item_code": "RB2025A-I01", "num_score": 4.0, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I02", "num_score": 4.1, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I03", "num_score": 4.2, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I04", "num_score": 4.3, "opt_answer": null, "text_answer": null}, {"item_code": "RB2025A-I05", "num_score": 4.4, "opt_answer": null, "text_answer": null}]', 4.2);

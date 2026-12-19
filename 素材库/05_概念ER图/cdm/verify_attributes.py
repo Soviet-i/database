@@ -32,7 +32,7 @@ entities = model.findall('c:Entities/o:Entity', ns)
 attributes = model.findall('.//o:EntityAttribute[@Id]', ns)
 relations = model.findall('c:Relationships/o:Relationship', ns)
 views = model.findall('c:ConceptualDiagrams/o:ConceptualDiagram', ns)
-assert (len(entities), len(attributes), len(relations), len(views)) == (59, 405, 115, 11)
+assert (len(entities), len(attributes), len(relations), len(views)) == (63, 468, 112, 11)
 assert int(re.search(rb'Symbols="(\d+)"', candidate).group(1)) == sum(len(view.find('c:Symbols', ns)) for view in views)
 assert views[0].get('Id') == 'oDG_GLOBAL'
 assert str(len(views)) + ' 张图' in candidate[:600].decode('utf8', errors='replace')
@@ -145,6 +145,6 @@ for segments in (vertical, horizontal):
     assert not any(axis == other and min(hi, end) - max(lo, start) >= 2
                    for (axis, lo, hi), (other, start, end) in combinations(segments, 2))
 
-print('Verified: 59 entities, 405 attributes, 115 native links, 10 untouched detail diagrams.')
+print('Verified: 63 entities, 468 attributes, 112 native links, 10 untouched detail diagrams.')
 print(f'Verified: 3 panel rows at height {bands[0][1] - bands[0][0]}, 2 gaps at 8, no shared segments or interior crossings.')
 print('Verified: full attribute display settings, complete field names, no numeric annotation.')

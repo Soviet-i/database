@@ -38,7 +38,7 @@ def check_fixtures():
         SELECT EXISTS(SELECT 1 FROM teaching_class WHERE open_no IN ({classes}))
             OR EXISTS(SELECT 1 FROM student WHERE student_no IN ({students}))
             OR EXISTS(SELECT 1 FROM enrollment_window WHERE window_no IN (90001,90002))
-            OR EXISTS(SELECT 1 FROM timeslot_occupancy WHERE source_doc_no IN ({classes}))
+            OR EXISTS(SELECT 1 FROM class_session WHERE open_no IN ({classes}))
     """, db=DB)
     if collisions != "0":
         raise RuntimeError("并发测试专用编号已被占用，请在独立的测试实例上重建夹具")
@@ -48,10 +48,11 @@ def clear_fixtures():
     classes, students = fixture_keys()
     m.execute(f"""
         START TRANSACTION;
-        DELETE FROM audit_log WHERE obj_type='timeslot_occupancy' AND obj_id IN ({classes});
+        DELETE a FROM audit_log a JOIN class_session s
+          ON a.obj_type='class_session' AND a.obj_id=CAST(s.session_no AS CHAR)
+          WHERE s.open_no IN ({classes});
         DELETE a FROM audit_log a JOIN enrollment e ON a.obj_id=CAST(e.enroll_no AS CHAR)
           WHERE a.obj_type='enrollment' AND e.open_no IN ({classes});
-        DELETE FROM timeslot_occupancy WHERE source_doc_no IN ({classes});
         DELETE FROM class_session WHERE open_no IN ({classes});
         DELETE FROM enrollment WHERE open_no IN ({classes});
         DELETE FROM enrollment_window WHERE window_no IN (90001,90002);
@@ -74,22 +75,28 @@ VALUES ('OPT9000001', 12, 'C2001', '2026-2027-1', '并发夹具一', 1, 0, 0, '3
        ('OPT9000003', 12, 'C2001', '2026-2027-1', '并发夹具三', 60, 0, 0, '1'),
        ('OPT9000004', 14, 'C0002', '2026-2027-1', '并发夹具四', 30, 0, 0, '1'),
        ('OPT9000005',  9, 'C1003', '2026-2027-1', '并发夹具五', 30, 0, 0, '3'),
-       ('OPT9000006', 12, 'C2001', '2026-2027-1', '并发夹具六', 5, 0, 0, '3');
+       ('OPT9000006', 12, 'C2001', '2026-2027-1', '并发夹具六', 5, 0, 0, '3'),
+       ('OPT9000007', 14, 'C0002', '2026-2027-1', '并发夹具七', 30, 0, 0, '1'),
+       ('OPT9000008', 14, 'C0002', '2026-2027-1', '并发夹具八', 30, 0, 0, '1');
 
 INSERT INTO teaching_assignment (open_no, teacher_no, teach_role, assigned_hours)
 VALUES ('OPT9000003', 'T005', '1', 48),
-       ('OPT9000004', 'T007', '1', 32);
+       ('OPT9000004', 'T007', '1', 32),
+       ('OPT9000007', 'T001', '1', 32),
+       ('OPT9000008', 'T007', '1', 32);
 
 INSERT INTO class_group (open_no, class_no, is_primary)
 VALUES ('OPT9000003', 'K2301', 1),
-       ('OPT9000004', 'K2302', 1);
+       ('OPT9000004', 'K2302', 1),
+       ('OPT9000007', 'K2301', 1),
+       ('OPT9000008', 'K2302', 1);
 
-INSERT INTO timeslot_occupancy (resource_type,resource_id,term_code,weekday,start_period,
-    end_period,start_week,end_week,week_parity,source_type,source_doc_no,status)
-VALUES ('1','A-101','2026-2027-1',7,1,2,1,16,'0','1','OPT9000001','1'),
-       ('1','A-102','2026-2027-1',7,3,4,1,16,'0','1','OPT9000002','1'),
-       ('1','A-103','2026-2027-1',7,5,6,1,16,'0','1','OPT9000005','1'),
-       ('1','B-201','2026-2027-1',7,7,8,1,16,'0','1','OPT9000006','1');
+INSERT INTO class_session (open_no, teacher_no, building_code, room_no, weekday,
+                           start_period, end_period, start_week, end_week, week_parity, status)
+VALUES ('OPT9000001', 'T001', 'A', '101', 7, 1, 2, 1, 16, '0', '1'),
+       ('OPT9000002', 'T001', 'A', '102', 7, 3, 4, 1, 16, '0', '1'),
+       ('OPT9000005', 'T001', 'A', '103', 7, 5, 6, 1, 16, '0', '1'),
+       ('OPT9000006', 'T001', 'B', '201', 7, 7, 8, 1, 16, '0', '1');
 """
 
 
@@ -286,15 +293,15 @@ def hg03():
     oks = [logged(tag, sid)[0] for sid in ("A", "B")]
     wins = [x for x in oks if x is True]
     lost = logged(tag, "A")[1] if oks[0] is not True else logged(tag, "B")[1]
-    occ = int(m.scalar("SELECT COUNT(*) FROM timeslot_occupancy WHERE resource_type = '1' "
-                       "AND resource_id = 'A-101' AND term_code = '2026-2027-1' "
-                       "AND weekday = 3 AND start_period = 5 AND status = '1'", db=DB))
+    occ = int(m.scalar("SELECT COUNT(*) FROM class_session s JOIN teaching_class tc ON tc.open_no=s.open_no "
+                       "WHERE tc.term_code = '2026-2027-1' AND s.building_code = 'A' AND s.room_no = '101' "
+                       "AND s.weekday = 3 AND s.start_period = 5 AND s.status = '1'", db=DB))
     done = int(m.scalar("SELECT COUNT(*) FROM teaching_class WHERE open_no IN ('OPT9000003','OPT9000004') "
                         "AND status = '2'", db=DB))
 
     passed = same_time and all_logged(oks) and len(wins) == 1 and occ == 1 and done == 1
     actual = (f"两侧开始时刻相差 {spread} 毫秒，成功 {len(wins)} 个，失败方提示「{brief(lost)}」；"
-              f"该格位有效占用 {occ} 条，转为已排课的教学班 {done} 个")
+              f"该格位有效上课安排 {occ} 条，转为已排课的教学班 {done} 个")
     return passed, actual
 
 
@@ -387,8 +394,8 @@ def hg06():
 
 
 # ---------------------------------------------------------------------
-# HG-07 时段区间相交的两次占用登记
-# 一侧先写入 1-2 节并保持事务不提交，另一侧随即登记 2-3 节：区间相交，
+# HG-07 时段区间相交的两次排课安排
+# 一侧先排入 1-2 节并保持事务不提交，另一侧随即排入 2-3 节：区间相交，
 # 过程在写入前按锁内数据复验，第二次会等在锁上，等对方提交后读到已提交行并报冲突。
 # ---------------------------------------------------------------------
 def hg07():
@@ -396,31 +403,31 @@ def hg07():
     reset(tag)
     a = note_script(tag, "A",
                     "START TRANSACTION;\n"
-                    "CALL sp_occupy('1', 'A-103', '2026-2027-1', 5, 1, 2, 1, 16, '0', '1', 'OPT9000007', 'A');\n"
-                    f"CALL hg_note('{tag}', 'A', 'held', '已登记 1-2 节且未提交');\n"
+                    "CALL sp_schedule_class('OPT9000007', 'A', '103', 5, 1, 2, 1, 16, '0', 'T001');\n"
+                    f"CALL hg_note('{tag}', 'A', 'held', '已排入 1-2 节且未提交');\n"
                     "DO SLEEP(3.0);\n"
                     "COMMIT;\n")
     b = note_script(tag, "B",
                     f"CALL hg_wait('{tag}', 'A', 'held', 'B');\n"
                     f"CALL hg_txn('{tag}', 'B', 'act', "
-                    "'CALL sp_occupy(''1'', ''A-103'', ''2026-2027-1'', 5, 2, 3, 1, 16, ''0'', ''1'', ''OPT9000008'', ''A'')');\n")
+                    "'CALL sp_schedule_class(''OPT9000008'', ''A'', ''103'', 5, 2, 3, 1, 16, ''0'', ''T007'')');\n")
     run_pair(a, b)
 
     same_time, spread = seq(tag, ["A", "B"])
     waited, wait_msg = logged(tag, "B", "wait")
     held, held_msg = logged(tag, "A", "held")
     ok_b, msg_b = logged(tag, "B", "act")
-    occ = int(m.scalar("SELECT COUNT(*) FROM timeslot_occupancy WHERE resource_type = '1' "
-                       "AND resource_id = 'A-103' AND term_code = '2026-2027-1' "
-                       "AND weekday = 5 AND status = '1'", db=DB))
+    occ = int(m.scalar("SELECT COUNT(*) FROM class_session s JOIN teaching_class tc ON tc.open_no=s.open_no "
+                       "WHERE tc.term_code = '2026-2027-1' AND s.building_code = 'A' AND s.room_no = '103' "
+                       "AND s.weekday = 5 AND s.status = '1'", db=DB))
 
     if not (same_time and waited is True and held is True):
-        return False, f"并发条件不成立：{wait_msg}，A 侧登记 {held_msg}"
+        return False, f"并发条件不成立：{wait_msg}，A 侧排课 {held_msg}"
     if occ <= 1:
-        return ("PASS", f"两侧开始时刻相差 {spread} 毫秒；1-2 节占用尚未提交时，2-3 节被拦下"
-                        f"（提示「{brief(msg_b, 50)}」），A-103 周五的有效占用 {occ} 条")
-    return ("GAP", (f"两侧开始时刻相差 {spread} 毫秒；1-2 节占用尚未提交时，2-3 节仍登记成功："
-                    f"两个区间相交的时段在 A-103 周五各留下一条有效占用（{occ} 条），"
+        return ("PASS", f"两侧开始时刻相差 {spread} 毫秒；1-2 节安排尚未提交时，2-3 节被拦下"
+                        f"（提示「{brief(msg_b, 50)}」），A-103 周五的有效上课安排 {occ} 条")
+    return ("GAP", (f"两侧开始时刻相差 {spread} 毫秒；1-2 节安排尚未提交时，2-3 节仍排课成功："
+                    f"两个区间相交的时段在 A-103 周五各留下一条有效上课安排（{occ} 条），"
                     f"过程没有在写入前按锁内数据复验"))
 
 
@@ -456,15 +463,15 @@ CASES = [
     ("HG-02", "名额判定在锁内完成：持锁期间对手阻塞超时且不留痕",
      "对手锁等待超时后失败且无残留，锁释放后重试成功", hg02),
     ("HG-03", "两个教学班同时抢同一教室同一格位",
-     "两侧同时发起，只有一条占用落库，只有一个教学班转为已排课", hg03),
+     "两侧同时发起，只有一条有效上课安排落库，只有一个教学班转为已排课", hg03),
     ("HG-04", "同一学生并发重复提交同一门课",
      "两侧同时发起，只有一条有效修读", hg04),
     ("HG-05", "同一修读记录被两个会话同时退选",
      "只退成功一次，已选人数只减一，不出现负数", hg05),
     ("HG-06", "同一教学班的退选与选课交错到达",
      "两侧都完成且无锁等待超时，人数与有效修读一致", hg06),
-    ("HG-07", "时段区间相交的两次占用登记",
-     "区间相交的第二个占用被拦下，房间里不留两条相交的有效占用", hg07),
+    ("HG-07", "时段区间相交的两次排课安排",
+     "区间相交的第二次排课被拦下，教室里不留两条相交的有效上课安排", hg07),
     ("HG-08", "二十个会话同抢五个名额",
      "恰好五人成功、十五人被拒，已选人数与有效修读均为 5", hg08),
 ]
