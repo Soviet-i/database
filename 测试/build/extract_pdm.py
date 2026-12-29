@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PDM_CANDIDATES = [
-    ROOT / "素材库/09_逻辑物理模型/模型/教务系统物理模型.pdm",
-    ROOT / "素材库/09_逻辑物理模型/build/试/out/教务系统物理模型.pdm",
+    ROOT / "历史资料/素材库/09_逻辑物理模型/模型/教务系统物理模型.pdm",
+    ROOT / "历史资料/素材库/09_逻辑物理模型/build/试/out/教务系统物理模型.pdm",
 ]
 OUT = Path(__file__).resolve().parent / "schema_from_pdm.json"
 

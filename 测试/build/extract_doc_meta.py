@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC = ROOT / "设计说明书-附录/附录C_关系模式与表结构明细.md"
+DOC = ROOT / "历史资料/设计说明书-附录/附录C_关系模式与表结构明细.md"
 OUT = Path(__file__).resolve().parent / "column_meta.json"
 
 TITLE = re.compile(r"^\*\*附表 C-(\d+)　[^*]*`([a-z_]+)`\*\*")

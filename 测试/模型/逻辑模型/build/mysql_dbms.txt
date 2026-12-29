@@ -1,0 +1,3553 @@
+<c:DBMS>
+<o:DBMS Id="o5">
+<a:ObjectID>F4F16ECD-F2F1-4006-AF6F-638D5C65F35E</a:ObjectID>
+<a:Name>MySQL 5.0</a:Name>
+<a:Code>MYSQL50</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>1248032859</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Family>MySQL</a:Family>
+<c:Categories>
+<o:TargetCategory Id="o6">
+<a:ObjectID>C2AB4FC7-C79D-4BF9-ABCB-5FFFE3332159</a:ObjectID>
+<a:Name>General</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Target DBMS identification</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o7">
+<a:ObjectID>A9B5E122-D8B5-4A71-9E97-7C986B08BA8B</a:ObjectID>
+<a:Name>SqlSupport</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL syntax allowed. This does not impact the script generation, but it impacts the SQL Preview</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o8">
+<a:ObjectID>E3E6CF57-BA84-4D90-94B0-FDEF053842AE</a:ObjectID>
+<a:Name>EnableCheck</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Determines if the generation of check parameters is authorized or not</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o9">
+<a:ObjectID>1AD68208-91E0-402A-AE53-4092A26209B1</a:ObjectID>
+<a:Name>Enableconstname</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Determines if constraint names are used during the generation</a:Comment>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o10">
+<a:ObjectID>5D67623C-306E-46CF-9B8E-82E87C59002C</a:ObjectID>
+<a:Name>UniqConstName</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Determines if unique constraint names for objects are authorized or not</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o11">
+<a:ObjectID>3F41D309-8F2C-4611-9E51-BAFCAB2DD7C4</a:ObjectID>
+<a:Name>Script</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>DBMS characteristics, command definition, and data type translations for the Script generation and reverse engineering</a:Comment>
+<c:Categories>
+<o:TargetCategory Id="o12">
+<a:ObjectID>D03EDE75-CF42-494E-9A2B-FF549E3A3449</a:ObjectID>
+<a:Name>Sql</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains sub-categories Syntax, Format, File and Keywords. Each sub-category contains entries whose values define general syntax for the database</a:Comment>
+<c:Categories>
+<o:TargetCategory Id="o13">
+<a:ObjectID>D928B14D-F6A7-4A11-800B-48658BC31671</a:ObjectID>
+<a:Name>Syntax</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains general parameters for SQL syntax</a:Comment>
+<c:Categories>
+<o:CharacterTargetItem Id="o14">
+<a:ObjectID>3EF5F990-1145-48FD-89BF-77FE109E64EA</a:ObjectID>
+<a:Name>Terminator</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>End of command character</a:Comment>
+<a:CharacterTargetItem.Value>;</a:CharacterTargetItem.Value>
+</o:CharacterTargetItem>
+<o:StringTargetItem Id="o15">
+<a:ObjectID>877065A0-D242-4B8F-B46B-B9F84E4AB24B</a:ObjectID>
+<a:Name>BlockTerminator</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>End of block character</a:Comment>
+</o:StringTargetItem>
+<o:CharacterTargetItem Id="o16">
+<a:ObjectID>7F9911B4-B0E8-4BF4-9A83-09D62463E2F6</a:ObjectID>
+<a:Name>Delimiter</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Field separation character. Example: col1, col2, col3</a:Comment>
+<a:CharacterTargetItem.Value>,</a:CharacterTargetItem.Value>
+</o:CharacterTargetItem>
+<o:CharacterTargetItem Id="o17">
+<a:ObjectID>805AD073-C923-4975-9517-11958B90EE88</a:ObjectID>
+<a:Name>Quote</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Character used to enclose string values</a:Comment>
+<a:CharacterTargetItem.Value>&#39;</a:CharacterTargetItem.Value>
+</o:CharacterTargetItem>
+<o:CharacterTargetItem Id="o18">
+<a:ObjectID>CAA255E0-9C64-4BC8-8DC5-B1B2C4F3BF7A</a:ObjectID>
+<a:Name>SqlContinue</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Continuation character</a:Comment>
+</o:CharacterTargetItem>
+<o:BooleanTargetItem Id="o19">
+<a:ObjectID>809502B7-8D94-4AE6-B0D6-D75AF6C9B794</a:ObjectID>
+<a:Name>UseBlockTerm</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Use end of block character by default</a:Comment>
+</o:BooleanTargetItem>
+<o:StringTargetItem Id="o20">
+<a:ObjectID>04DB513A-3F8E-4604-9B77-A6B69859FE7C</a:ObjectID>
+<a:Name>BlockComment</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Characters used to enclose a multi-line comment</a:Comment>
+<a:StringTargetItem.Value>/*   */</a:StringTargetItem.Value>
+</o:StringTargetItem>
+<o:StringTargetItem Id="o21">
+<a:ObjectID>1B504150-4593-46ED-A87E-E6F5FCC2E882</a:ObjectID>
+<a:Name>LineComment</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Characters used to enclose a single line comment</a:Comment>
+<a:StringTargetItem.Value>#</a:StringTargetItem.Value>
+</o:StringTargetItem>
+<o:ListTargetItem Id="o22">
+<a:ObjectID>8A6FF949-86A9-4685-84FF-47FC69D43292</a:ObjectID>
+<a:Name>IdentifierDelimiter</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Define the identifier delimiter. Check the value to use as default for database generation.
+When begin and end delimiter are different, they must be separated by a space character.
+Using double quotes requires to set sql_mode to ANSI_QUOTES (SET sql_mode=&#39;ANSI_QUOTES&#39;)</a:Comment>
+<a:ListTargetItem.Value>`</a:ListTargetItem.Value>
+<a:ListTargetItem.ListOfValues>&quot;
+`</a:ListTargetItem.ListOfValues>
+</o:ListTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o23">
+<a:ObjectID>95886EAC-D5B5-4F72-8A5B-DFFBB1B458CB</a:ObjectID>
+<a:Name>Format</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains entries that define script formatting</a:Comment>
+<c:Categories>
+<o:StringTargetItem Id="o24">
+<a:ObjectID>E9EE2F39-0C22-4441-879B-D14B3C3602F4</a:ObjectID>
+<a:Name>IllegalChar</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Invalid characters for names</a:Comment>
+<a:StringTargetItem.Value>&quot; +-*/!=&lt;&gt;&#39;&quot;()&quot;.</a:StringTargetItem.Value>
+</o:StringTargetItem>
+<o:BooleanTargetItem Id="o25">
+<a:ObjectID>A77B2BFB-EE04-478C-8E99-3E25C2879E75</a:ObjectID>
+<a:Name>UpperCaseOnly</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Uppercase only</a:Comment>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o26">
+<a:ObjectID>2CB0C0E0-1077-4ACB-AFC6-46B0551F1248</a:ObjectID>
+<a:Name>LowerCaseOnly</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Lowercase only</a:Comment>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o27">
+<a:ObjectID>BC68E75C-63DA-4448-BB83-F6996B639C5B</a:ObjectID>
+<a:Name>EnableOwnerPrefix</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Object codes can have a prefix made of the object owner code</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o28">
+<a:ObjectID>0C8A075B-3D49-4D3A-BFAD-2EC2B7F54AE9</a:ObjectID>
+<a:Name>EnableDtbsPrefix</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Object codes can have a prefix made of the object database code</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o29">
+<a:ObjectID>A56A1906-BCC6-46A9-AB97-27B152C4A1CE</a:ObjectID>
+<a:Name>File</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains header, footer and usage text entries used during the generation</a:Comment>
+<c:Categories>
+<o:TextTargetItem Id="o30">
+<a:ObjectID>FE7E6624-AC01-4FD0-92B0-9EEDE880A5D2</a:ObjectID>
+<a:Name>Header</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Header text for a database generation script</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o31">
+<a:ObjectID>C11FABEA-E80B-421B-BE3C-1913C3BAD081</a:ObjectID>
+<a:Name>Footer</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Footer text for a database generation script</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o32">
+<a:ObjectID>66DD791A-DC0B-425A-9AC8-104B1EDA0FF7</a:ObjectID>
+<a:Name>EnableMultiFile</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Multi-script allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:StringTargetItem Id="o33">
+<a:ObjectID>6055C47B-097C-4B8F-8E3C-B795704B5821</a:ObjectID>
+<a:Name>ScriptExt</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Main script extension in database generation</a:Comment>
+<a:StringTargetItem.Value>sql</a:StringTargetItem.Value>
+</o:StringTargetItem>
+<o:StringTargetItem Id="o34">
+<a:ObjectID>67049D89-5EDE-465A-827A-519115BA5ECA</a:ObjectID>
+<a:Name>TableExt</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Other scripts extension in database generation</a:Comment>
+<a:StringTargetItem.Value>tab</a:StringTargetItem.Value>
+</o:StringTargetItem>
+<o:StringTargetItem Id="o35">
+<a:ObjectID>D5E2E8E0-71A2-4A50-89CC-941B2B783D4E</a:ObjectID>
+<a:Name>StartCommand</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for executing a script</a:Comment>
+<a:StringTargetItem.Value>mysql&gt; source &lt;file_name&gt;</a:StringTargetItem.Value>
+</o:StringTargetItem>
+<o:TextTargetItem Id="o36">
+<a:ObjectID>32E5F6A3-E1E2-480F-80AA-9F991FB5D0AC</a:ObjectID>
+<a:Name>Usage1</a:Name>
+<a:TextTargetItem.Value>  (1) Start command prompt
+  (2) Go to the directory %PATHSCRIPT%
+  (3) Start the SQL interpreter:
+        mysql.exe
+  (4) Run the database creation script:
+        mysql&gt; source %NAMESCRIPT%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Usage for a single script in database generation</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o37">
+<a:ObjectID>B2CFA0ED-FCA5-49E2-B6C4-619A0B2B3063</a:ObjectID>
+<a:Name>Usage2</a:Name>
+<a:TextTargetItem.Value>  (1) Start command prompt
+  (2) Go to the directory %PATHSCRIPT%
+  (3) Start the SQL interpreter:
+        mysql.exe
+  (4) Run the database creation scripts:
+        mysql&gt; source &lt;script_file_name&gt;</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Usage for multiple scripts in database generation</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o38">
+<a:ObjectID>D8C8DEE7-52BB-43CD-BD51-BD2FDA9963EF</a:ObjectID>
+<a:Name>Keywords</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains the list of reserved words and functions available in SQL</a:Comment>
+<c:Categories>
+<o:TextTargetItem Id="o39">
+<a:ObjectID>6B20B7BA-ECB2-4973-BB9B-DA8CE09438D2</a:ObjectID>
+<a:Name>ReservedDefault</a:Name>
+<a:TextTargetItem.Value>NULL
+CURRENT_TIMESTAMP
+CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Reserved default values</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o40">
+<a:ObjectID>3BCAB4BB-813D-48AD-8F8E-6868A03E5491</a:ObjectID>
+<a:Name>Commit</a:Name>
+<a:TextTargetItem.Value>commit</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for validating the transaction by OBDC</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o41">
+<a:ObjectID>8618C778-0C98-4656-991A-174748C42055</a:ObjectID>
+<a:Name>ReservedWord</a:Name>
+<a:TextTargetItem.Value>ADD
+ALL
+ANALYZE
+AND
+ASC
+ASENSITIVE
+BETWEEN
+BIGINT
+BLOB
+BOTH
+CALL
+CASCADE
+CHANGE
+CHAR
+CHECK
+COLLATE
+CONDITION
+CONNECTION
+CONTINUE
+CONVERT
+CROSS
+CURRENT_DATE
+CURRENT_TIMESTAMP
+CURRENT_USER
+CURSOR
+DATABASE
+DATABASES
+DAY_MICROSECOND
+DAY_MINUTE
+DEC
+DECIMAL
+DECLARE
+DEFAULT
+DELAYED
+DESC
+DESCRIBE
+DETERMINISTIC
+DISTINCT
+DISTINCTROW
+DOUBLE
+DROP
+EACH
+ELSE
+ELSEIF
+ENCLOSED
+ESCAPED
+EXIT
+EXPLAIN
+FETCH
+FLOAT
+FLOAT8
+FOR
+FOREIGN
+FROM
+GOTO
+GRANT
+HAVING
+HIGH_PRIORITY
+HOUR_MINUTE
+HOUR_SECOND
+IGNORE
+IN
+INFILE
+INNER
+INOUT
+INSENSITIVE
+INSERT
+INT1
+INT2
+INT4
+INT8
+INTERVAL
+INTO
+ITERATE
+JOIN
+KEYS
+KILL
+LABEL
+LEADING
+LEAVE
+LIKE
+LIMIT
+LOAD
+LOCALTIME
+LOCK
+LONG
+LONGTEXT
+LOOP
+MATCH
+MEDIUMBLOB
+MEDIUMTEXT
+MIDDLEINT
+MINUTE_SECOND
+MOD
+MODIFIES
+NATURAL
+NOT
+NULL
+NUMERIC
+OPTIMIZE
+OPTION
+OR
+ORDER
+OUT
+OUTER
+OUTFILE
+PRIMARY
+PROCEDURE
+RAID0
+READ
+READS
+REAL
+REFERENCES
+RELEASE
+RENAME
+REPEAT
+REPLACE
+REQUIRE
+RETURN
+REVOKE
+RLIKE
+SCHEMA
+SCHEMAS
+SECOND_MICROSECOND
+SELECT
+SENSITIVE
+SEPARATOR
+SET
+SMALLINT
+SONAME
+SPECIFIC
+SQL
+SQLEXCEPTION
+SQLSTATE
+SQLWARNING
+SQL_CALC_FOUND_ROWS
+SQL_SMALL_RESULT
+STARTING
+STRAIGHT_JOIN
+TERMINATED
+THEN
+TINYINT
+TINYTEXT
+TRAILING
+TRIGGER
+UNDO
+UNION
+UNLOCK
+UNSIGNED
+USAGE
+USE
+UTC_DATE
+UTC_TIME
+VALUES
+VARBINARY
+VARCHARACTER
+VARYING
+WHERE
+WHILE
+WRITE
+X509
+YEAR_MONTH
+ZEROFILL
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Reserved words</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o42">
+<a:ObjectID>2320B3CE-A4CB-4011-AC6E-CE2BAC0D801D</a:ObjectID>
+<a:Name>ListOperators</a:Name>
+<a:TextTargetItem.Value>=
+!=
+&lt;&gt;
+&lt;=
+&lt;
+&gt;=
+&gt;
+&lt;=&gt;
+not
+!
+or
+||
+xor
+and
+&amp;&amp;
+|
+&amp;
+^
+&lt;&lt;
+&gt;&gt;
+~
+in
+not in
+between
+not between
+like
+not like
+is null
+is not null
+isnull
+ifnull
+nullif
+if
+case
+coalesce
+interval</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of operators for comparing values, boolean, and various semantic operators</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o43">
+<a:ObjectID>55B45716-613F-450E-8C53-74C059084712</a:ObjectID>
+<a:Name>NumberFunc</a:Name>
+<a:TextTargetItem.Value>abs)
+sign()
+mod() 
+floor() 
+ceiling() 
+round()
+exp()
+ln()
+log() 
+log2()
+log10()
+pow()
+power() 
+sqrt()
+pi() 
+cos()
+sin()
+tan()
+acos()
+asin() 
+atan()
+atan2()
+cot()
+rand()
+least()
+greatest() 
+degrees()
+radians() 
+truncate()
+bit_count()</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of SQL functions used on numbers</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o44">
+<a:ObjectID>B5A4DEEF-0992-45D0-8ACA-D8DC2E698FB1</a:ObjectID>
+<a:Name>DateFunc</a:Name>
+<a:TextTargetItem.Value>dayofweek()
+weekday()
+dayofmonth() 
+dayofyear() 
+month()
+dayname()
+monthname() 
+quarter()
+week() 
+year()
+yearweek() 
+hour() 
+minute()
+second()
+period_add() 
+period_diff() 
+date_add() 
+date_sub() 
+adddate() 
+subdate() 
+extract()
+to_days() 
+from_days() 
+date_format() 
+time_format() 
+curdate()
+current_date
+curtime()
+current_time 
+now()
+sysdate()
+current_timestamp 
+unix_timestamp()
+from_unixtime() 
+sec_to_time() 
+time_to_sec() </a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of SQL functions for dates</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o45">
+<a:ObjectID>1AA6B8A1-127A-4E24-AF3A-A5F0FE7FEB31</a:ObjectID>
+<a:Name>CharFunc</a:Name>
+<a:TextTargetItem.Value>ascii()
+ord()
+conv()
+bin()
+oct()
+hex()
+char()
+concat()
+concat_ws()
+length()
+octet_length()
+char_length()
+character_length()
+bit_lenght()
+locate()
+position()
+instr()
+lpad()
+rpad()
+left()
+right()
+substring()
+mid()
+substring_index()
+ltrim()
+rtrim()
+trim()
+soundex()
+space()
+replace()
+repeat()
+reverse()
+insert()
+elt()
+field()
+find_in_set()
+make_set()
+export_set()
+lcase()
+lower()
+ucase()
+upper()
+load_file()
+quote()
+strcmp()
+match()
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of SQL functions for characters and strings</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o46">
+<a:ObjectID>26932209-43F6-45CA-AA8B-3E35F24A9B31</a:ObjectID>
+<a:Name>GroupFunc</a:Name>
+<a:TextTargetItem.Value>count()
+avg()
+min()
+max()
+sum()
+variance()
+std()
+stddev()
+bit_or()
+bit_and()
+
+
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of SQL functions to use with group keywords.</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o47">
+<a:ObjectID>CC1CFE6D-427A-4ECC-84A4-FB1B9EE62E4D</a:ObjectID>
+<a:Name>ConvertFunc</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of SQL functions used to convert values between hex and integer and handling strings</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o48">
+<a:ObjectID>6B8B0C82-BFDE-4132-A874-89FD6042AFA9</a:ObjectID>
+<a:Name>OtherFunc</a:Name>
+<a:TextTargetItem.Value>database()
+user()
+system_user()
+session_user() 
+current_user()
+password() 
+old_password()
+encrypt() 
+encode() 
+decode() 
+md5()
+sha1()
+sha2()
+aes_encrypt()
+aes_decrypt()
+des_encrypt()
+des_decrypt()
+last_insert_id() 
+format()
+version() 
+connection_id() 
+get_lock() 
+release_lock() 
+is_free_lock()
+benchmark() 
+inet_ntoa() 
+inet_aton()
+master_pos_wait()
+found_rows()
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of other SQL functions</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o49">
+<a:ObjectID>6E650E84-E586-48B3-85E9-C772E4233286</a:ObjectID>
+<a:Name>Objects</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains sub-categories for each type of object in the database, for example: Table, or Reference. Each sub-category contains entries whose values define database commands and object-related characteristics</a:Comment>
+<c:Categories>
+<o:TargetCategory Id="o50">
+<a:ObjectID>A074F60C-55F4-4E40-ADDE-B23541DF1A13</a:ObjectID>
+<a:Name>Table</a:Name>
+<a:Code>tabl</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;TABLE&quot;        // generated code of the table
+   &quot;TNAME&quot;        // name of the table
+   &quot;TCODE&quot;        // code of the table
+   &quot;TLABL&quot;        // comment of the table
+   &quot;PKEYCOLUMNS&quot;  // list of primary key columns. Eg: A, B
+   &quot;TABLDEFN&quot;     // complete body of the table definition. Contains definition of columns, checks and keys
+</a:Comment>
+<c:Categories>
+<o:IntegerTargetItem Id="o51">
+<a:ObjectID>61CC508A-2614-4680-B2E0-0C40DF7CBF37</a:ObjectID>
+<a:Name>Maxlen</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Maximum object code length</a:Comment>
+<a:IntegerTargetItem.Value>64</a:IntegerTargetItem.Value>
+</o:IntegerTargetItem>
+<o:TextTargetItem Id="o52">
+<a:ObjectID>DAAB263E-DB5E-4826-B459-ECAA9D76D10E</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create [%Temporary%?temporary ]table[%R%?[ if not exists]] [%DBPREFIX%]%TABLE%[
+(
+   %TABLDEFN%
+)][%R%?[comment = %.q:TLABL%]]
+[%OPTIONS%]
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a table. Example: create table %TABLE%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o53">
+<a:ObjectID>7EC1B1A2-88B1-4B6C-AC50-C2B1D0DD6A45</a:ObjectID>
+<a:Name>Options</a:Name>
+<a:TextTargetItem.Value>type = %s : list = BDB | HEAP | ISAM | InnoDB | MERGE | MRG_MYISAM | MYISAM, default = ISAM
+auto_increment = %d
+avg_row_length = %d
+checksum = %d : list = 0 | 1, default = 0
+min_rows = %d
+max_rows = %d
+pack_keys = %d : list = 0 | 1 | default, default = default
+password = %s
+delay_key_write = %d : list = 0 | 1, default = 0
+row_format = %s : list = default | dynamic | static | compressed, default = default
+raid_type = %d : list = 1 | striped | raid0
+raid_chunks = %d
+raid_chunksize = %d
+union = %s
+insert_method = %s: list = no | first | last, default = no
+data directory = %s
+index directory = %s</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Available options for creating a table</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o54">
+<a:ObjectID>5DA5F7E9-980D-4516-AC0B-7D5FD74FF7B3</a:ObjectID>
+<a:Name>TableComment</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE% comment %.60qA:COMMENT%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for adding a table comment</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o55">
+<a:ObjectID>7EB2F3A1-DA23-4272-B8CA-AA6DE46E48A4</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>drop table if exists [%DBPREFIX%]%TABLE%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a table. Example: drop table %TABLE%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o56">
+<a:ObjectID>3527851B-D758-42EC-8DD2-F61122967465</a:ObjectID>
+<a:Name>Rename</a:Name>
+<a:TextTargetItem.Value>rename table [%DBPREFIX%]%OLDTABL% to %NEWTABL%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for renaming a table</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o57">
+<a:ObjectID>51A04788-C0A3-49C4-9C70-F9EADDD38E33</a:ObjectID>
+<a:Name>AlterTableHeader</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Alter table header</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o58">
+<a:ObjectID>27973796-3B6E-44A1-9592-F09AF4557E1E</a:ObjectID>
+<a:Name>AlterTableFooter</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Alter table footer</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o59">
+<a:ObjectID>BDC5FFBF-4D5C-4C32-B083-741B423F98FD</a:ObjectID>
+<a:Name>DefineTableCheck</a:Name>
+<a:TextTargetItem.Value>check (%.A:CONSTRAINT%)</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Allows to customize the script of table check constraints</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o60">
+<a:ObjectID>FBE438B9-4CAB-4632-B52D-57C0E1D1CC61</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Table allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o61">
+<a:ObjectID>3C3556B4-547B-4BC0-B906-081F86306EFF</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{CATALOG, TABLE}
+
+select
+   t.table_schema,
+   t.table_name
+from
+   information_schema.tables t
+where 
+   t.table_type=&#39;BASE TABLE&#39;
+[  and t.table_schema = %.q:CATALOG%]
+order by 1, 2</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o62">
+<a:ObjectID>D499E121-23AD-4609-973C-EB491306E514</a:ObjectID>
+<a:Name>SqlAttrQuery</a:Name>
+<a:TextTargetItem.Value>{CATALOG, TABLE, COMMENT}
+
+select
+   t.table_schema,
+   t.table_name,
+   t.table_comment
+from
+   information_schema.tables t
+where 
+   t.table_type=&#39;BASE TABLE&#39;
+[  and t.table_schema = %.q:CATALOG%]
+[  and t.table_name = %.q:TABLE%]
+order by 1, 2</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to reverse object attributes</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o63">
+<a:ObjectID>0A914785-1137-4D6B-8D06-67337CC3C64A</a:ObjectID>
+<a:Name>Index</a:Name>
+<a:Code>indx</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+(parent table items are also available for indexes)
+   &quot;INDEX&quot;        // generated code of the index
+   &quot;INDEXNAME&quot;    // index name
+   &quot;INDEXCODE&quot;    // index code
+   &quot;UNIQUE&quot;       // keyword &quot;unique&quot; when the index is unique
+   &quot;INDEXTYPE&quot;    // index type (available only for a few DBMS)
+   &quot;INDEXKEY&quot;     // keywords &quot;primary&quot;, &quot;unique&quot; or &quot;foreign&quot; depending on the index origin
+   &quot;CIDXLIST&quot;     // list of index columns. Eg: A asc, B desc, C asc
+   &quot;CLUSTER&quot;      // keyword &quot;cluster&quot; when the index is cluster
+For index columns, the following system variables are available:
+   &quot;ASC&quot;          // keywords &quot;ASC&quot; or &quot;DESC&quot; depending on sort order
+   &quot;ISASC&quot;        // TRUE if the index column sort is ascending
+</a:Comment>
+<c:Categories>
+<o:IntegerTargetItem Id="o64">
+<a:ObjectID>5F67D36B-D3FF-48FB-8B49-C97DBF1E6F44</a:ObjectID>
+<a:Name>Maxlen</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Maximum object code length</a:Comment>
+<a:IntegerTargetItem.Value>64</a:IntegerTargetItem.Value>
+</o:IntegerTargetItem>
+<o:IntegerTargetItem Id="o65">
+<a:ObjectID>8D67A1B9-10D4-45C9-A09C-2D82E36965B5</a:ObjectID>
+<a:Name>MaxColIndex</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Maximum number of columns in an index</a:Comment>
+<a:IntegerTargetItem.Value>16</a:IntegerTargetItem.Value>
+</o:IntegerTargetItem>
+<o:BooleanTargetItem Id="o66">
+<a:ObjectID>91A2B4C0-71B7-4665-B54A-B32D3DD64D1B</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Index allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o67">
+<a:ObjectID>D54C0F83-A303-47C9-9567-8694DD0FCFEB</a:ObjectID>
+<a:Name>EnableAscDesc</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>ASC, DESC keywords allowed</a:Comment>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o68">
+<a:ObjectID>F824B66E-D29C-4DEC-98B1-01F0F4CD39B7</a:ObjectID>
+<a:Name>UniqName</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Unique index name in the database</a:Comment>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o69">
+<a:ObjectID>A23F5771-D331-456B-988A-6DB2E944FD07</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create [%UNIQUE% ][%FullText%?fulltext ]index %INDEX% on [%DBPREFIX%]%TABLE%
+(
+   %CIDXLIST%
+)</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating an index. Example: create index %INDEX%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o70">
+<a:ObjectID>21DE8620-C6DA-4C65-815C-147663F535A6</a:ObjectID>
+<a:Name>AddColIndex</a:Name>
+<a:TextTargetItem.Value>%COLUMN%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for defining an index column</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o71">
+<a:ObjectID>D5590BC3-15CC-444A-B62E-313397925FBC</a:ObjectID>
+<a:Name>Options</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Default options for creating an index</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o72">
+<a:ObjectID>AD10D461-0F84-4E57-855B-9E92E39F5EB9</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>drop index %INDEX% on [%DBPREFIX%]%TABLE%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping an index. Example: drop index %INDEX%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o73">
+<a:ObjectID>37BF7F84-57A9-4319-8E50-3B1C7BBA43B8</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE ID, INDEX ID, FullText ID, CIDXLIST ...}
+
+select
+   x.table_name,
+   x.index_name,
+   if(x.index_type = &#39;FULLTEXT&#39;, &#39;true&#39;, &#39;&#39;),
+   x.column_name
+from
+   information_schema.statistics x
+where not exists (select 1 from information_schema.table_constraints k where 
+                 k.constraint_name = x.index_name
+          and k.constraint_schema = x.index_schema
+          and k.table_name = x.table_name)
+[  and x.table_name = %.q:TABLE%]
+[  and x.table_schema = %.q:CATALOG%]
+order by 1, 2, 3, x.seq_in_index</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o74">
+<a:ObjectID>998E37F4-6AA6-4127-ACD9-EBA38C46B664</a:ObjectID>
+<a:Name>Column</a:Name>
+<a:Code>coln</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+(parent table items are also available for columns)
+   &quot;COLUMN&quot;       // generated code of the column
+   &quot;COLNNO&quot;       // position of the column in the list of columns of the table
+   &quot;COLNNAME&quot;     // name of the column
+   &quot;COLNCODE&quot;     // code of the column
+   &quot;PRIMARY&quot;      // keyword &quot;primary&quot; if the column is primary
+   &quot;ISPKEY&quot;       // TRUE if the column is part of the primary key
+   &quot;FOREIGN&quot;      // TRUE if the column is part of one foreign key
+</a:Comment>
+<c:Categories>
+<o:IntegerTargetItem Id="o75">
+<a:ObjectID>012B4AF8-1F83-430B-9654-0C666AB2D224</a:ObjectID>
+<a:Name>Maxlen</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Maximum object code length</a:Comment>
+<a:IntegerTargetItem.Value>64</a:IntegerTargetItem.Value>
+</o:IntegerTargetItem>
+<o:BooleanTargetItem Id="o76">
+<a:ObjectID>BF40AEF8-B31D-4762-B891-3A3E8875A32D</a:ObjectID>
+<a:Name>EnableDefault</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Default values allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o77">
+<a:ObjectID>0AF19B5E-7A00-42B4-8FAF-0D0C54B0387E</a:ObjectID>
+<a:Name>Add</a:Name>
+<a:TextTargetItem.Value>%20:COLUMN% [%National%?national ]%DATATYPE%[%Unsigned%? unsigned][%ZeroFill%? zerofill][ [.O:[character set][charset]] %CharSet%][.Z:[ %NOTNULL%][%IDENTITY%? auto_increment:[ default %DEFAULT%]][ comment %.q:@OBJTLABL%]]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for defining a table column</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o78">
+<a:ObjectID>6A126784-A47B-4446-99F0-8F58A95AA573</a:ObjectID>
+<a:Name>ColumnComment</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for adding a column comment</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o79">
+<a:ObjectID>78812F47-A4CC-4EC7-8318-6D7E76CD0030</a:ObjectID>
+<a:Name>Rename</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   change column %OLDCOLN% %NEWCOLN% %DATATYPE%[ %NOTNULL%][ default %DEFAULT%]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for renaming a column</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o80">
+<a:ObjectID>51462258-3077-4167-9DFC-9B0D3EB52D98</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   add %COLUMN% [%National%?national ]%DATATYPE%[%Unsigned%? unsigned][%ZeroFill%? zerofill][ [.O:[character set][charset]] %CharSet%][.Z:[ %NOTNULL%][%IDENTITY%? auto_increment:[ default %DEFAULT%]][ comment %.q:@OBJTLABL%]]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for adding a column</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o81">
+<a:ObjectID>3E97431E-C371-4D1B-BC08-9383ED0F25FE</a:ObjectID>
+<a:Name>ModifyColumn</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   modify column %COLUMN% %DATATYPE% [%NOTNULL%] [default %DEFAULT%][%IDENTITY% ? AUTO_INCREMENT:]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for modifying a column</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o82">
+<a:ObjectID>6E91C5F1-9A52-4CE6-95AC-C2C0A5CAE2A9</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   drop column %COLUMN%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a column</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o83">
+<a:ObjectID>40FFDC2C-E5BE-4B89-8726-696CCB7940F6</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Column allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o84">
+<a:ObjectID>2A472C7F-2337-4FA5-B465-3A0B0B6B7A9E</a:ObjectID>
+<a:Name>ModifyColnDflt</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   alter column %COLUMN%[%DEFAULT% ? set default %DEFAULT%: drop default]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for modifying a column default in an alter table statement</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o85">
+<a:ObjectID>F403A566-582B-40CC-BA15-B71556B9077A</a:ObjectID>
+<a:Name>EnableIdentity</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Identity keyword entry support. Identity columns are serial counters maintains by the database</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o86">
+<a:ObjectID>39E2492F-E475-44A8-B161-6096A7ADB630</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE, COLUMN, DATATYPE, NOTNULL, DEFAULT, IDENTITY, COMMENT, National, Unsigned, ZeroFill}
+
+select
+   c.table_name,
+   c.column_name,
+   replace(replace(lower(c.column_type), &#39; unsigned&#39;, &#39;&#39;), &#39; zerofill&#39;, &#39;&#39;),
+   case(c.is_nullable) when &#39;NO&#39; then &#39;notnull&#39; else &#39;null&#39; end,
+   c.column_default,
+   if(c.column_default is null, if(lower(c.extra) = &#39;auto_increment&#39;, &#39;identity&#39;, &#39;&#39;), &#39;&#39;),
+   c.column_comment,
+   case (ifnull(c.character_set_name, &#39;-&#39;)) when &#39;-&#39; then null when &#39;utf8&#39; then &#39;true&#39; else &#39;false&#39; end,
+   if(InStr(lower(c.column_type), &#39; unsigned&#39;)=0, &#39;&#39;, &#39;true&#39;),
+   if(InStr(lower(c.column_type), &#39; zerofill&#39;)=0, &#39;&#39;, &#39;true&#39;)
+from
+   information_schema.columns c
+where 1=1
+[   and c.table_name = %.q:TABLE%]
+[   and c.table_schema = %.q:CATALOG%]
+order by
+   1, c.ordinal_position</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:IntegerTargetItem Id="o87">
+<a:ObjectID>084991BA-5B41-46A6-96C6-6C8496201C88</a:ObjectID>
+<a:Name>MaxConstLen</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Maximum constraint name length</a:Comment>
+<a:IntegerTargetItem.Value>30</a:IntegerTargetItem.Value>
+</o:IntegerTargetItem>
+<o:BooleanTargetItem Id="o88">
+<a:ObjectID>A34C88B2-EA1E-44B1-9A83-34E321D62AD3</a:ObjectID>
+<a:Name>EnableOption</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Physical options allowed  YES/NO</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TargetCategory Id="o89">
+<a:ObjectID>7B2A410E-12C5-416A-8D57-2CB0939EB38D</a:ObjectID>
+<a:Name>Reference</a:Name>
+<a:Code>refr</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;REFR&quot;         // generated code of the reference
+   &quot;REFNAME&quot;      // reference name
+   &quot;PARENT&quot;       // generated code of the parent table
+   &quot;PNAME&quot;        // name of the parent table
+   &quot;PCODE&quot;        // code of the parent table
+   &quot;CHILD&quot;        // generated code of the reference
+   &quot;CNAME&quot;        // name of the child table
+   &quot;CCODE&quot;        // code of the child table
+   &quot;PQUALIFIER&quot;   // qualifier of the parent table. See QUALIFIER
+   &quot;CQUALIFIER&quot;   // qualifier of the child table. See QUALIFIER
+   &quot;REFRNAME&quot;     // Reference name
+   &quot;REFRCODE&quot;     // Reference code
+   &quot;FKCONSTRAINT&quot; // Reference constraint name (foreign key)
+   &quot;PKCONSTRAINT&quot; // constraint name of the parent key used to reference object
+   &quot;CKEYCOLUMNS&quot;  // list of parent key columns. Eg: C1, C2, C3
+   &quot;FKEYCOLUMNS&quot;  // list of child foreign key columns. Eg:
+   &quot;UPDCONST&quot;     // Update declarative constraint. Keywords &quot;restrict&quot;, &quot;cascade&quot;, &quot;set null&quot; or &quot;set default&quot;
+   &quot;DELCONST&quot;     // Delete declarative constraint. Keywords &quot;restrict&quot;, &quot;cascade&quot;, &quot;set null&quot; or &quot;set default&quot;
+   &quot;MINCARD&quot;      // Min cardinality
+   &quot;MAXCARD&quot;      // Max cardinality
+   &quot;POWNER&quot;       // Parent table owner
+   &quot;COWNER&quot;       // child table owner
+   &quot;CHCKONCMMT&quot;   // TRUE when check on commit is selected on the reference (ASA 6.0 specific)
+
+For reference joins (couple of column in a reference),
+the following system variables are available:
+   &quot;CKEYCOLUMN&quot;   // generated code of the parent table column (primary key)
+   &quot;FKEYCOLUMN&quot;   // generated code of the child table column (foreign key)
+   &quot;PK&quot;           // primary key column generated code
+   &quot;PKNAME&quot;       // primary key column name
+   &quot;FK&quot;           // foreign key column generated code
+   &quot;FKNAME&quot;       // foreign key column name
+   &quot;AK&quot;           // alternate key column code (same as PK)
+   &quot;AKNAME&quot;       // alternate key column name (same as PKNAME)
+   &quot;COLTYPE&quot;      // primary column column datatype
+   &quot;DEFAULT&quot;      // foreign key column default value
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o90">
+<a:ObjectID>AD589046-5BDC-4AD5-A029-E4468AAC88D2</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>References in MySQL are only present as script compatibility with other databases.</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o91">
+<a:ObjectID>DD3DF3CF-D809-4ADC-B84C-0F355056880C</a:ObjectID>
+<a:Name>Add</a:Name>
+<a:TextTargetItem.Value>[constraint %CONSTNAME% ]foreign key[%R%? %CONSTNAME%] (%FKEYCOLUMNS%)
+   references [%PQUALIFIER%]%PARENT%[ (%CKEYCOLUMNS%)][ %ReferenceMatch%][ on delete %DELCONST%][ on update %UPDCONST%]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for defining a foreign key</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o92">
+<a:ObjectID>B3A23246-C487-46C4-BA90-31ED0149B503</a:ObjectID>
+<a:Name>FKAutoIndex</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Foreign key is auto-indexed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o93">
+<a:ObjectID>51743EA8-D6B8-446A-8CB3-6C7F1DFA546F</a:ObjectID>
+<a:Name>DclDelIntegrity</a:Name>
+<a:TextTargetItem.Value>NO ACTION 
+RESTRICT
+CASCADE 
+SET NULL 
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Declarative referential integrity constraint allowed for delete</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o94">
+<a:ObjectID>70B36E3F-EDCE-40B2-AFD8-D0E62EE88F68</a:ObjectID>
+<a:Name>DclUpdIntegrity</a:Name>
+<a:TextTargetItem.Value>NO ACTION 
+RESTRICT
+CASCADE 
+SET NULL 
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Declarative referential integrity constraint allowed for update</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o95">
+<a:ObjectID>FB193C4F-A655-441E-8E62-5A550DFE1852</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>alter table [%CQUALIFIER%]%CHILD% add [constraint %CONSTNAME% ]foreign key[%R%? %CONSTNAME%] (%FKEYCOLUMNS%)
+      references [%PQUALIFIER%]%PARENT%[ (%CKEYCOLUMNS%)][ %ReferenceMatch%][ on delete %DELCONST%][ on update %UPDCONST%]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for adding a foreign key</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o96">
+<a:ObjectID>8DC7CE31-9C62-4529-95F8-83434AF8CE3A</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE ID, CONSTNAME ID, PARENT ID, FKEYCOLUMNS ..., PKEYCOLUMNS ...}
+
+select
+   f.table_name,
+   f.constraint_name,
+   c.referenced_table_name,
+   concat(c.column_name, &#39;, &#39;),
+   concat(c.referenced_column_name, &#39;, &#39;)
+from 
+   information_schema.table_constraints f,
+   information_schema.key_column_usage c
+where
+   f.constraint_type = &#39;FOREIGN KEY&#39;
+   and c.constraint_name = f.constraint_name
+   and c.constraint_schema = f.constraint_schema
+   and c.table_name = f.table_name
+[  and f.table_name = %.q:TABLE%]
+[  and f.table_schema = %.q:CATALOG%]
+order by 1, 2, 3, c.position_in_unique_constraint</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o97">
+<a:ObjectID>5FC3039F-61E2-4BC8-9B75-65531AF0C4B8</a:ObjectID>
+<a:Name>PKey</a:Name>
+<a:Code>pkey</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+(parent table items are also available for keys)
+   &quot;PKEYCOLUMNS&quot;  // list of primary key columns. Eg: A, B
+   &quot;ISPKEY&quot;       // TRUE when the key is the primary key of the table
+   &quot;KEY&quot;          // constraint name
+   &quot;PKEY&quot;         // constraint name for primary key
+   &quot;AKEY&quot;         // constraint name for alternate key
+   &quot;ISMULTICOLN&quot;  // TRUE if key has more than one column
+   &quot;CLUSTER&quot;      // keyword cluster</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o98">
+<a:ObjectID>6197386D-715F-4F24-AC7F-69F8EC7FC018</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Primary key allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o99">
+<a:ObjectID>7AF2FF37-5B25-4E86-BB19-B907159A8BFF</a:ObjectID>
+<a:Name>PkAutoIndex</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Primary key is auto-indexed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o100">
+<a:ObjectID>8E4E93A3-D036-41E3-BEA4-AD028C60609B</a:ObjectID>
+<a:Name>Add</a:Name>
+<a:TextTargetItem.Value>primary key (%PKEYCOLUMNS%)</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for defining a primary key</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o101">
+<a:ObjectID>382AB14C-5550-47D7-B19C-903F8BFA6CDC</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   add primary key (%PKEYCOLUMNS%)</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for adding a primary key</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o102">
+<a:ObjectID>B228AB6E-D937-4129-99D7-ED38783AE672</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   drop primary key</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a primary key</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o103">
+<a:ObjectID>98C7142A-DF02-4A92-A61D-4F0AAA92C891</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE ID, CONSTNAME ID, ISPKEY ID, COLUMNS ...}
+
+select 
+   k.table_name,
+   case(k.constraint_type) when &#39;PRIMARY KEY&#39; then concat(&#39;PK_&#39;, k.table_name) else k.constraint_name end,
+   case(k.constraint_type) when &#39;PRIMARY KEY&#39; then &#39;true&#39; else &#39;false&#39; end, 
+   concat(c.column_name, &#39;, &#39;)
+from
+   information_schema.table_constraints k,
+   information_schema.key_column_usage c
+where
+   k.constraint_type = &#39;PRIMARY KEY&#39;
+   and c.constraint_name = k.constraint_name
+   and c.constraint_schema = k.constraint_schema
+   and c.table_name = k.table_name
+[  and k.table_name = %.q:TABLE%]
+[  and k.table_schema = %.q:CATALOG%]
+order by 1, 2, 3, c.position_in_unique_constraint</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o104">
+<a:ObjectID>D04F9BFD-5AAE-41FB-B8F7-B99EE5C953DE</a:ObjectID>
+<a:Name>Key</a:Name>
+<a:Code>key</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+(parent table items are also available for keys)
+   &quot;COLUMNS&quot;      // List of columns of the key. Eg: &quot;A, B, C&quot;
+   &quot;ISPKEY&quot;       // TRUE when the key is the primary key of the table
+   &quot;KEY&quot;          // constraint name
+   &quot;PKEY&quot;         // constraint name for primary key
+   &quot;AKEY&quot;         // constraint name for alternate key
+   &quot;ISMULTICOLN&quot;  // TRUE if key has more than one column
+   &quot;CLUSTER&quot;      // keyword cluster
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o105">
+<a:ObjectID>73D688C4-946A-40A5-8E4E-097FE1D0ECCB</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>UNIQUE constraint allowed for tables</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o106">
+<a:ObjectID>12D40211-0BAE-46CA-9A04-B03F50844718</a:ObjectID>
+<a:Name>UniqConstAutoIndex</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>UNIQUE constraint is auto-indexed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o107">
+<a:ObjectID>D4A04584-CF7E-41AC-88EE-38AF4E96EE5D</a:ObjectID>
+<a:Name>SqlAkeyIndex</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to obtain the alternate key indexes of a table by ODBC</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o108">
+<a:ObjectID>4B10DE36-2D7A-404B-98A9-E8483A2150E8</a:ObjectID>
+<a:Name>Add</a:Name>
+<a:TextTargetItem.Value>[%ExtUnique%?unique ][.O:[key ][index ]][%CONSTNAME% ](%COLUMNS%)
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for defining an alternate key</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o109">
+<a:ObjectID>CD91878B-BF2D-4849-B77D-E3AC52D4E97F</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>alter table [%DBPREFIX%]%TABLE%
+   add unique [%CONSTNAME% ](%COLUMNS%)</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for adding an alternate key</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o110">
+<a:ObjectID>B584319A-4396-410B-8560-B1F9FA8EAF7A</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE ID, CONSTNAME ID, ISPKEY ID, COLUMNS ...}
+
+select 
+   k.table_name,
+   case(k.constraint_type) when &#39;PRIMARY KEY&#39; then concat(&#39;PK_&#39;, k.table_name) else k.constraint_name end,
+   case(k.constraint_type) when &#39;PRIMARY KEY&#39; then &#39;true&#39; else &#39;false&#39; end, 
+   concat(c.column_name, &#39;, &#39;)
+from
+   information_schema.table_constraints k,
+   information_schema.key_column_usage c
+where
+   k.constraint_type in (&#39;PRIMARY KEY&#39;, &#39;UNIQUE&#39;)
+   and c.constraint_name = k.constraint_name
+   and c.constraint_schema = k.constraint_schema
+   and c.table_name = k.table_name
+[  and k.table_name = %.q:TABLE%]
+[  and k.table_schema = %.q:CATALOG%]
+order by 1, 2, 3, c.position_in_unique_constraint</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o111">
+<a:ObjectID>5AD0BD24-987A-4C80-92FC-89DD85B5349C</a:ObjectID>
+<a:Name>Database</a:Name>
+<a:Code>dtbs</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;DATABASE&quot;     // generated code of the database
+</a:Comment>
+<c:Categories>
+<o:TextTargetItem Id="o112">
+<a:ObjectID>D88B6DB7-260B-47DF-8AD6-5DD62DBF0B77</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create database[%R%?[ if not exists]] %DATABASE%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a database. Example: create database %DATABASE%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o113">
+<a:ObjectID>69AC534D-8D2E-40DB-9E1B-30A38701F462</a:ObjectID>
+<a:Name>Options</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Available options for creating a database</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o114">
+<a:ObjectID>862CA9E0-8104-4895-99C9-BBDF49641D5C</a:ObjectID>
+<a:Name>OpenDatabase</a:Name>
+<a:TextTargetItem.Value>use %DATABASE%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for opening a database. Example: open database %DATABASE%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o115">
+<a:ObjectID>B6EBFC39-B58A-4088-B801-4398419B1E25</a:ObjectID>
+<a:Name>CloseDatabase</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for closing a database. Example: close database</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o116">
+<a:ObjectID>BB54E12E-7756-4770-8D32-1A50BB3018F6</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>drop database if exists %DATABASE%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a database. Example: drop database %DATABASE%</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o117">
+<a:ObjectID>6C7E4E02-917C-457C-8E96-F591D9D5BCB5</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Database allowed</a:Comment>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o118">
+<a:ObjectID>DCDA12A7-4D38-4348-976D-9542464300F7</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{DATABASE}
+
+select schema_name from information_schema.schemata</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o119">
+<a:ObjectID>A5CEA2DF-D789-4DBB-AF5D-EBB2970D32CD</a:ObjectID>
+<a:Name>EnableManyDatabases</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Many databases allowed</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o120">
+<a:ObjectID>A473FCF8-6E14-455A-9247-0BA06C18E25C</a:ObjectID>
+<a:Name>View</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;VIEW&quot;         // generated code of the view
+   &quot;VIEWNAME&quot;     // view name
+   &quot;VIEWCODE&quot;     // view code
+   &quot;VIEWCOLN&quot;     // List of columns of the view. Eg: &quot;A, B, C&quot;
+   &quot;SQL&quot;          // SQL text of the view. Eg: Select * from T1
+   &quot;VIEWCHECK&quot;    // Keyword &quot;with check option&quot; if selected on the view
+   &quot;SCRIPT&quot;       // complete view creation order. Eg: create view V1 as select * from T1
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o121">
+<a:ObjectID>3E2FD874-4E3B-4594-B1DE-B909DEA6AEE9</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>View allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o122">
+<a:ObjectID>A97B96AB-E084-407E-94F7-5E13A1CAC697</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create [or replace ]view [%DBPREFIX%]%VIEW% [(%VIEWCOLN%)] as
+%SQL%
+[%VIEWCHECK%]
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a view. Example: create view %VIEW%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o123">
+<a:ObjectID>C72D7E87-1A69-4D86-ACAE-F6C78D06C81D</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>drop view if exists [%DBPREFIX%]%VIEW%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a view. Example: drop view %VIEW%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o124">
+<a:ObjectID>599DD4D0-0139-409A-BF0B-45CDEE2118E4</a:ObjectID>
+<a:Name>SqlAttrQuery</a:Name>
+<a:TextTargetItem.Value>{VIEW, COMMENT, SQL}
+
+select
+   v.table_name,
+   t.table_comment,
+   v.view_definition
+from
+   information_schema.tables t, information_schema.views v
+where 
+   t.table_schema = v.table_schema
+   and t.table_name=v.table_name
+[  and v.table_schema = %.q:CATALOG%]
+[  and v.table_name = %.q:VIEW%]
+order by 1</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to reverse object attributes</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o125">
+<a:ObjectID>2AEE8567-93AB-4A8D-B673-A8F638A5E579</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{VIEW}
+
+select
+   v.table_name
+from
+   information_schema.views v
+where 1=1
+[  and v.table_schema = %.q:CATALOG%]
+order by 1</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o126">
+<a:ObjectID>7B7197F8-97C3-4109-985E-10E8E10C1ED9</a:ObjectID>
+<a:Name>ViewCheck</a:Name>
+<a:TextTargetItem.Value>with check option</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Option for checking a view</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o127">
+<a:ObjectID>2E388C24-D2FE-4D51-ACAB-8CC06D54A20E</a:ObjectID>
+<a:Name>Domain</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;DOMAIN&quot;       // generated code of the domain (also available for columns)
+SQL Server specific domain system variables:
+   &quot;RULENAME&quot;     // name of the rule object associated with the domain
+   &quot;DEFAULTNAME&quot;  // name of the default object associated with the domain
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o128">
+<a:ObjectID>AD82BD9E-1AC4-462A-AF85-62BBB110D504</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>User defined data types allowed</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o129">
+<a:ObjectID>C84F2C07-EA75-41FE-BCB8-2EFF4A6F8056</a:ObjectID>
+<a:Name>User</a:Name>
+<a:Code>user</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;USER&quot;         // generated code of the user
+</a:Comment>
+<c:Categories>
+<o:TextTargetItem Id="o130">
+<a:ObjectID>CBF45340-E2A2-49F1-BF89-105B4DA33E52</a:ObjectID>
+<a:Name>AfterDrop</a:Name>
+<a:TextTargetItem.Value>drop user %USER%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Commands executed after drop statement</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o131">
+<a:ObjectID>58EEF450-60D3-49A5-AA09-9477304411DA</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>User allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o132">
+<a:ObjectID>8038E6E7-1872-4DD1-9E5D-CC71E42A6704</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>revoke all privileges, grant from %USER%
+
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a user</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o133">
+<a:ObjectID>57E2E6DB-6049-424E-B1E9-02EC24AA9CCA</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{USER}
+
+select 
+   distinct user 
+from 
+   mysql.user
+order by 1</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+<o:IntegerTargetItem Id="o134">
+<a:ObjectID>335753AE-AE39-405B-BF50-00328BABA838</a:ObjectID>
+<a:Name>Maxlen</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Maximum object code length</a:Comment>
+<a:IntegerTargetItem.Value>64</a:IntegerTargetItem.Value>
+</o:IntegerTargetItem>
+<o:TextTargetItem Id="o135">
+<a:ObjectID>81298293-433B-4FEC-98D2-3F7655E0CA0B</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create user %USER%[ identified by %.q:PASSWORD%]</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a user</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o136">
+<a:ObjectID>0C1C29FD-B3DA-46E2-A1B4-654B497C3363</a:ObjectID>
+<a:Name>Trigger</a:Name>
+<a:Code>trgr</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+(parent table items are also available for indexes)
+ trigger object specific items
+   &quot;ORDER&quot;        // order number of the trigger (to sort the triggers when the DBMS supports more than one trigger of one type)
+   &quot;TRIGGER&quot;      // generated code of trigger
+   &quot;TRGTYPE&quot;      // trigger type (keywords &quot;beforeinsert&quot;, &quot;afterupdate&quot;, ...)
+   &quot;TRGEVENT&quot;     // trigger event (keywords &quot;insert&quot;, &quot;update&quot;, &quot;delete&quot;)
+   &quot;TRGTIME&quot;      // trigger time (keywords NULL, &quot;before&quot;, &quot;after&quot;)
+ inside the body of the trigger, macros redefine variables on objects
+   &quot;REFNO&quot;        // reference position in the list of references of the table
+ customized error messages management
+   &quot;ERRNO&quot;        // error number for standard error
+   &quot;ERRMSG&quot;       // error message for standard error
+   &quot;MSGTAB&quot;       // name of the table containing user-defined error messages
+   &quot;MSGNO&quot;        // in the user-defined error table, name of the column containing the error numbers
+   &quot;MSGTXT&quot;       // in the user-defined error table, name of the column containing the error messages
+   &quot;SCRIPT&quot;       // body of trigger or procedure
+   &quot;TRGDEFN&quot;      // complete body of the trigger definition. Contains variable declarations and body of trigger or procedure
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o137">
+<a:ObjectID>B0C70D44-9E87-4FD1-8D27-8455B680B2E6</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Trigger allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o138">
+<a:ObjectID>52A75D22-D39B-472C-A8D3-C60467924D09</a:ObjectID>
+<a:Name>DefaultTriggerName</a:Name>
+<a:TextTargetItem.Value>%TEMPLATE%_%.L:TABLE%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Default trigger name</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o139">
+<a:ObjectID>9382E38D-0BF3-4E2B-925A-AD1021BD6CF5</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create trigger %TRIGGER%[ %TRGTIME%][ %TRGEVENT%]
+   on [%DBPREFIX%]%TABLE% for each row
+%TRGDEFN%
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a trigger. Example: create trigger on [%QUALIFIER%]%TABLE% %TRGDEFN%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o140">
+<a:ObjectID>E068AB3C-257C-4B06-8D3E-CEF4A2D27E45</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>drop trigger [%DBPREFIX%]%TRIGGER%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a trigger. Example: drop trigger %TRIGGER%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o141">
+<a:ObjectID>AEFE9FB7-A7F7-4E9B-A6B1-03A806305A88</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE, TRIGGER, TRGEVENT, TRGTIME}
+
+select 
+   t.event_object_table,
+   t.trigger_name,
+   t.event_manipulation,
+   t.action_timing
+from
+   information_schema.triggers t
+where 1=1
+[  and (t.trigger_schema = %.q:CATALOG% or t.event_object_schema = %.q:CATALOG%)]
+[  and t.event_object_table = %.q:TABLE%]
+order by 1, 2, 3, 4</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o142">
+<a:ObjectID>A7A18553-9BF5-405F-A5E6-F145BD4E2B70</a:ObjectID>
+<a:Name>EnableOwner</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Owner allowed</a:Comment>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o143">
+<a:ObjectID>5924BEA7-3FA6-47D0-BEC1-684A7EAA9804</a:ObjectID>
+<a:Name>UniqName</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o144">
+<a:ObjectID>72C1B16F-C8B2-485D-9676-180511E31078</a:ObjectID>
+<a:Name>EnableMultiTrigger</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Multi trigger allowed</a:Comment>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o145">
+<a:ObjectID>7CC0E2E8-B614-49B0-959E-E30B192B68A1</a:ObjectID>
+<a:Name>SqlAttrQuery</a:Name>
+<a:TextTargetItem.Value>{TABLE, TRIGGER, TRGDEFN}
+
+select 
+   t.event_object_table,
+   t.trigger_name,
+   t.action_statement
+from
+   information_schema.triggers t
+where 1=1
+[  and t.event_object_schema = %.q:CATALOG%]
+[  and t.event_object_table = %.q:TABLE%]
+[  and t.trigger_schema = %.q:CATALOG%]
+[  and t.trigger_name = %.q:TRIGGER%]
+order by 1, 2, 3, 4</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to reverse object attributes</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o146">
+<a:ObjectID>4CFCDCED-7127-4DE1-BD90-1157FE7E51EF</a:ObjectID>
+<a:Name>Procedure</a:Name>
+<a:Code>proc</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;PROC&quot;         // generated code of the procedure (also available for trigger when the trigger is implemented with a procedure)
+   &quot;FUNC&quot;         // generated code of the procedure if the procedure is a function (with return value)
+   &quot;PROCPRMS&quot;     // list of parameters of the procedure (also available for function)
+</a:Comment>
+<c:Categories>
+<o:TextTargetItem Id="o147">
+<a:ObjectID>EC6F3740-6A11-4C55-A8F7-86FF155BD71B</a:ObjectID>
+<a:Name>Create</a:Name>
+<a:TextTargetItem.Value>create procedure %PROC%([%PROCPRMS%])
+%TRGDEFN%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a procedure. Example: create procedure %PROC% %TRGDEFN%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o148">
+<a:ObjectID>A247056C-D955-42E3-A22E-59775DF207DF</a:ObjectID>
+<a:Name>CreateFunc</a:Name>
+<a:TextTargetItem.Value>create function %FUNC%([%PROCPRMS%])
+%TRGDEFN%</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a function. Example: create function %FUNC% %TRGDEFN%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o149">
+<a:ObjectID>0A2B1539-E9BF-474C-A504-EF72A3323ADB</a:ObjectID>
+<a:Name>CustomFunc</a:Name>
+<a:TextTargetItem.Value>create function %FUNC% (&lt;arg&gt; &lt;type&gt;) 
+RETURNS &lt;type&gt;
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a function</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o150">
+<a:ObjectID>DBCF4278-5F45-4A40-975B-E6175913D1FF</a:ObjectID>
+<a:Name>CustomProc</a:Name>
+<a:TextTargetItem.Value>create procedure %PROC% (IN &lt;arg&gt; &lt;type&gt;)
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for creating a stored procedure</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o151">
+<a:ObjectID>E8DECCDF-56DA-4DAB-8C26-63D31F6BF9C4</a:ObjectID>
+<a:Name>Drop</a:Name>
+<a:TextTargetItem.Value>drop procedure [if exists ]%PROC%
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a procedure. Example: drop procedure %PROC%</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o152">
+<a:ObjectID>55E97B14-96B7-44B0-852A-A460D874EC04</a:ObjectID>
+<a:Name>DropFunc</a:Name>
+<a:TextTargetItem.Value>drop function [if exists ]%PROC%
+</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Command for dropping a function. Example: drop function %FUNC%</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o153">
+<a:ObjectID>63E40216-8B22-4242-967B-CE05BCE61E63</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Procedure allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:BooleanTargetItem Id="o154">
+<a:ObjectID>225B12CF-0C51-4FAB-A242-F967F3E6893A</a:ObjectID>
+<a:Name>EnableFunc</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Function allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o155">
+<a:ObjectID>1B4F6702-CED1-4807-A803-0FFC3B748C7E</a:ObjectID>
+<a:Name>SqlAttrQuery</a:Name>
+<a:TextTargetItem.Value>{PROC, SQL}
+
+select 
+   p.name,
+   p.body
+from
+   mysql.proc p</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to reverse object attributes</a:Comment>
+</o:TextTargetItem>
+<o:TextTargetItem Id="o156">
+<a:ObjectID>FFCCF8E2-1790-492F-A902-8D7D1A7C3AC0</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>{PROC, FUNC}
+
+select 
+   p.name,
+   p.type
+from
+   mysql.proc p</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>SQL query to list objects</a:Comment>
+</o:TextTargetItem>
+<o:BooleanTargetItem Id="o157">
+<a:ObjectID>EC93D26F-62B9-454E-BA60-010A78D3ABD2</a:ObjectID>
+<a:Name>EnableOwner</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Owner allowed</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o158">
+<a:ObjectID>F53F032C-48B6-4A78-AAF0-FFD91A98CAB3</a:ObjectID>
+<a:Name>DataType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains data type translation entries. These entries list the correspondence between internal data types and the target database data types</a:Comment>
+<c:Categories>
+<o:MapTargetItem Id="o159">
+<a:ObjectID>AA03513B-695A-42B9-930F-FE51CFC450FD</a:ObjectID>
+<a:Name>AmcdDataType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Data types translation table from internal data types to target database data types.
+        %n is the length of the data type
+        %s is the size of the data type
+        %p is the precision of the data type</a:Comment>
+<a:MapTargetItem.Value>&lt;UNDEF&gt;=&lt;Undefined&gt;
+A%n=char(%n)
+VA%n=varchar(%n)
+LA=longtext
+LA%n=longtext
+LVA=longtext
+LVA%n=longtext
+BT=tinyint
+BT%n=tinyint
+SI=smallint
+I=int
+LI=bigint
+N=numeric(8,0)
+N%n=numeric(%n,0)
+N%s,%p=numeric(%s,%p)
+DC=decimal
+DC%n=decimal(%n)
+DC%s,%p=decimal(%s,%p)
+SF=real
+F=float
+F%n=float(%n)
+LF=double
+MN=float(8,2)
+MN%n=float(%n,0)
+MN%s,%p=float(%s,%p)
+D=date
+T=time
+DT=datetime
+TS=timestamp
+BL=bool
+NO=int
+NO%n=int(%n)
+BIN%n=blob
+LBIN=longblob
+LBIN%n=longblob
+TXT=text
+TXT%n=text
+MBT=national char(1)
+MBT%n=national char(%n)
+VMBT=national varchar(255)
+VMBT%n=national varchar(%n)
+PIC=longblob
+PIC%n=longblob
+BMP=longblob
+BMP%n=longblob
+OLE=longblob
+OLE%n=longblob
+ENUM(%s)=enum(%s)
+SET(%s)=set(%s)
+*=char(10)</a:MapTargetItem.Value>
+<a:List>&lt;UNDEF&gt;
+A%n
+VA%n
+LA
+LA%n
+LVA
+LVA%n
+BT
+BT%n
+SI
+I
+LI
+N
+N%n
+N%s,%p
+DC
+DC%n
+DC%s,%p
+SF
+F
+F%n
+LF
+MN
+MN%n
+MN%s,%p
+D
+T
+DT
+TS
+BL
+NO
+NO%n
+BIN%n
+LBIN
+LBIN%n
+TXT
+TXT%n
+MBT
+MBT%n
+VMBT
+VMBT%n
+PIC
+PIC%n
+BMP
+BMP%n
+OLE
+OLE%n
+ENUM(%s)
+SET(%s)
+</a:List>
+</o:MapTargetItem>
+<o:MapTargetItem Id="o160">
+<a:ObjectID>8ED77CDC-C6C0-4464-B890-788E763C7B4F</a:ObjectID>
+<a:Name>PhysDataType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Data types translation table from target database data types to internal data types.</a:Comment>
+<a:MapTargetItem.Value>&lt;Undefined&gt;=&lt;UNDEF&gt;
+bit=BT
+bit(%n)=BT%n
+tinyint=BT
+tinyint(%n)=BT%n
+bool=BL
+boolean=BL
+smallint=SI
+smallint(%n)=SI
+mediumint=I
+mediumint(%n)=I
+int=I
+int(%n)=I
+integer=I
+integer(%n)=I
+bigint=LI
+bigint(%n)=LI
+float=F
+float(%s,%p)=F%s
+double=LF
+double(%s,%p)=LF
+double precision=LF
+double precision(%s,%p)=LF
+real=LF
+real(%s,%p)=LF
+float(%n)=F%n
+decimal=DC
+decimal(%n)=DC%n
+decimal(%s,%p)=DC%s,%p
+dec=DC
+dec(%n)=DC%n
+dec(%s,%p)=DC%s,%p
+numeric=N
+numeric(%n)=N%n
+numeric(%s,%p)=N%s,%p
+fixed=N
+fixed(%n)=N%n
+fixed(%s,%p)=N%s,%p
+date=D
+datetime=DT
+timestamp=TS
+timestamp(%n)=TS
+time=T
+year(2)=D
+year(4)=D
+char=A1
+char(%n)=A%n
+char(%n) binary=A%n
+varchar(%n)=VA%n
+varchar(%n) binary=VA%n
+binary(%n)=BIN%n
+varbinary(%n)=BIN%n
+tinyblob=LBIN
+tinytext=TXT
+blob=LBIN
+text=TXT
+mediumblob=LBIN
+mediumtext=TXT
+longblob=LBIN
+longtext=TXT
+enum(%s)=ENUM(%s)
+set(%s)=SET(%s)
+*=A10</a:MapTargetItem.Value>
+<a:List>&lt;Undefined&gt;
+bit
+bit(%n)
+tinyint
+tinyint(%n)
+bool
+boolean
+smallint
+smallint(%n)
+mediumint
+mediumint(%n)
+int
+int(%n)
+integer
+integer(%n)
+bigint
+bigint(%n)
+float
+float(%s,%p)
+double
+double(%s,%p)
+double precision
+double precision(%s,%p)
+real
+real(%s,%p)
+float(%n)
+decimal
+decimal(%n)
+decimal(%s,%p)
+dec
+dec(%n)
+dec(%s,%p)
+numeric
+numeric(%n)
+numeric(%s,%p)
+fixed
+fixed(%n)
+fixed(%s,%p)
+date
+datetime
+timestamp
+timestamp(%n)
+time
+year(2)
+year(4)
+char
+char(%n)
+char(%n) binary
+varchar(%n)
+varchar(%n) binary
+binary(%n)
+varbinary(%n)
+tinyblob
+tinytext
+blob
+text
+mediumblob
+mediumtext
+longblob
+longtext
+enum(%s)
+set(%s)
+</a:List>
+</o:MapTargetItem>
+<o:MapTargetItem Id="o161">
+<a:ObjectID>0C256564-BCA7-4250-A2C4-65A6CF422D38</a:ObjectID>
+<a:Name>PhysDttpSize</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Table of storage sizes of target database data type</a:Comment>
+</o:MapTargetItem>
+<o:MapTargetItem Id="o162">
+<a:ObjectID>AC301C4B-971D-4BB2-A3A4-276F85000880</a:ObjectID>
+<a:Name>PhysOdbcDataType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Data types translation table from target database data types to ODBC data types.</a:Comment>
+<a:MapTargetItem.Value>character(%s)=char(%s)
+char=char(1)
+bit=bit(1)
+integer=int(11)
+int=int(11)
+tinyint=tinyint(4)
+bool=tinyint(1)
+smallint=smallint(6)
+mediumint=mediumint(9)
+bigint=bigint(20)
+dec(%s,%p)=decimal(%s,%p)
+numeric(%s,%p)=decimal(%n,%p)
+decimal=decimal(10,0)
+decimal(%n)=decimal(%n,0)
+year=year(4)
+double precision=double
+real=double</a:MapTargetItem.Value>
+<a:List>character(%s)
+char
+bit
+integer
+int
+tinyint
+bool
+smallint
+mediumint
+bigint
+dec(%s,%p)
+numeric(%s,%p)
+decimal
+decimal(%n)
+year
+double precision
+real
+</a:List>
+</o:MapTargetItem>
+<o:MapTargetItem Id="o163">
+<a:ObjectID>71AF3C58-84DA-4292-BD4C-873DB658BA8A</a:ObjectID>
+<a:Name>OdbcPhysDataType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Data types translation table from ODBC data types to target database data types.</a:Comment>
+</o:MapTargetItem>
+</c:Categories>
+</o:TargetCategory>
+</c:Categories>
+</o:TargetCategory>
+<o:ProfileTargetItem Id="o164">
+<a:ObjectID>E61E9D29-B438-47F8-B740-1B82E81AB56B</a:ObjectID>
+<a:Name>Profile</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TargetCategory Id="o165">
+<a:ObjectID>D53EA727-63E6-4E2C-B4C8-B03B6CFA4DC6</a:ObjectID>
+<a:Name>Shared</a:Name>
+<a:Code>shared</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o166">
+<a:TypePublicName>ExtendedAttributeTypeTargetItem</a:TypePublicName>
+<a:ObjectID>EE17D78C-605C-445A-8585-78D5BE22CD4F</a:ObjectID>
+<a:Name>Extended Attribute Types</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTypeTargetItem Id="o167">
+<a:ObjectID>5566C09D-7490-4773-81A6-8028AA1964D3</a:ObjectID>
+<a:Name>ReferenceMatchType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Reference match type</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTypeTargetItem.ListOfValues>MATCH FULL
+MATCH PARTIAL</a:ExtendedAttributeTypeTargetItem.ListOfValues>
+</o:ExtendedAttributeTypeTargetItem>
+<o:ExtendedAttributeTypeTargetItem Id="o168">
+<a:ObjectID>ABC95113-29F3-4459-8C60-2853E7603D03</a:ObjectID>
+<a:Name>DatabaseType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Database types</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTypeTargetItem.Value>ISAM</a:ExtendedAttributeTypeTargetItem.Value>
+<a:ExtendedAttributeTypeTargetItem.ListOfValues>BDB
+HEAP
+ISAM
+InnoDB
+MERGE
+MRG_MYISAM
+MYISAM</a:ExtendedAttributeTypeTargetItem.ListOfValues>
+</o:ExtendedAttributeTypeTargetItem>
+<o:ExtendedAttributeTypeTargetItem Id="o169">
+<a:ObjectID>DEAB5488-0CCA-4E8E-8FC3-F0B7CB93D81E</a:ObjectID>
+<a:Name>CharSets</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains the list of available Character Sets.</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTypeTargetItem.ListOfValues>big5
+dec8
+cp850
+hp8
+koi8r
+latin1
+latin2
+swe7
+ascii
+ujis
+sjis
+hebrew
+tis620
+euckr
+koi8u
+gb2312
+greek
+cp1250
+gbk
+latin5
+armscii8
+utf8
+ucs2
+cp866
+keybcs2
+macce
+macroman
+cp852
+latin7
+cp1251
+cp1256
+cp1257
+binary
+geostd8
+cp932
+eucjpms</a:ExtendedAttributeTypeTargetItem.ListOfValues>
+</o:ExtendedAttributeTypeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:MetaClassTargetItem Id="o170">
+<a:ObjectID>541D6A96-EB50-492F-A03D-39DF47BE33CA</a:ObjectID>
+<a:Name>Index</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o171">
+<a:TypePublicName>ExtendedAttributeTargetItem</a:TypePublicName>
+<a:ObjectID>DED283DF-8418-421E-B541-94A9D60D88D1</a:ObjectID>
+<a:Name>Extended Attributes</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTargetItem Id="o172">
+<a:ObjectID>6AE46E36-24F4-47E2-9C3D-95BD776FB794</a:ObjectID>
+<a:Name>FullText</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The index is a full text index</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.Value>false</a:ExtendedAttributeTargetItem.Value>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o173">
+<a:TypePublicName>FormTargetItem</a:TypePublicName>
+<a:ObjectID>E2F8AF6C-D862-4778-966F-310085282012</a:ObjectID>
+<a:Name>Forms</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:FormTargetItem Id="o174">
+<a:ObjectID>B621783F-ED31-480E-B1F3-AF9D31CEDFF9</a:ObjectID>
+<a:Name>MySQL</a:Name>
+<a:FormTargetItem.Value>&lt;Form  &gt;
+   &lt;ExtendedAttribute Name=&quot;FullText&quot; Caption=&quot;Full-text index&quot; Attribute=&quot;FullText&quot; AttributeID=&quot;{D50A4A6A-409C-4FA2-93F8-666FE6F7615C}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+&lt;/Form&gt;
+</a:FormTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+</o:FormTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o175">
+<a:TypePublicName>CustomCheckTargetItem</a:TypePublicName>
+<a:ObjectID>C4CBF9ED-6308-4290-9D9E-8064F58C23EB</a:ObjectID>
+<a:Name>Custom Checks</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:CustomCheckTargetItem Id="o176">
+<a:ObjectID>20F344B5-6132-4F97-968C-ABB9AD9B4C19</a:ObjectID>
+<a:Name>Fulltext indexes validity</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:HelpMessage>This check ensures that a full text index is based on a char column and on a table having the MyISAM type.
+Autofix reset the FullText property of the index.</a:HelpMessage>
+<a:OutputMessage>The following fulltext indexes have incorrect definition</a:OutputMessage>
+<a:CheckScript>Function %Check%(obj)
+   if (CBool(obj.GetExtendedAttribute(&quot;FullText&quot;))) then
+      &#39; Having a full text index, we must ensure all columns are
+      &#39; char, varchar or text
+      dim pCol, sDttp, bOK
+      for each pCol in obj.IndexColumns
+         if (left(lcase(pCol.Column.Datatype), len(&quot;char&quot;)) &lt;&gt; &quot;char&quot;)             and _
+            (left(lcase(pCol.Column.Datatype), len(&quot;varchar&quot;)) &lt;&gt; &quot;varchar&quot;)       and _
+            (left(lcase(pCol.Column.Datatype), len(&quot;text&quot;)) &lt;&gt; &quot;text&quot;)             and _
+            (left(lcase(pCol.Column.Datatype), len(&quot;mediumtext&quot;)) &lt;&gt; &quot;mediumtext&quot;) and _
+            (left(lcase(pCol.Column.Datatype), len(&quot;longtext&quot;)) &lt;&gt; &quot;longtext&quot;)     and _
+            (left(lcase(pCol.Column.Datatype), len(&quot;tinytext&quot;)) &lt;&gt; &quot;tinytext&quot;) then
+            %Check% = false
+            exit function
+         end if
+      next
+      &#39; good. Now we must check table has type=MyISAM
+      dim sOpts : sOpts = lcase(replace(obj.Table.PhysicalOptions, &quot; &quot;, &quot;&quot;))
+      if (InStr(sOpts, &quot;type=myisam&quot;) = 0) then
+         %Check% = false
+         exit function
+      end if
+   end if
+   %Check% = True
+End Function</a:CheckScript>
+<a:AutoFixScrpt>Function %Fix%(obj, outmsg)
+   &#39; Autofix will uncheck the &quot;Fulltext&quot; property
+
+   obj.SetExtendedAttribute &quot;FullText&quot;, False
+   outmsg = &quot;index &quot; &amp; obj.Table.Name &amp; &quot;.&quot; &amp; obj.Name &amp; &quot; is no longer a Full-text index&quot;
+
+   %Fix% = True
+End Function</a:AutoFixScrpt>
+<a:EnableAutoFix>1</a:EnableAutoFix>
+</o:CustomCheckTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:MetaClassTargetItem>
+<o:MetaClassTargetItem Id="o177">
+<a:ObjectID>F0A0E121-A4E5-4B98-8117-C8201D63FA00</a:ObjectID>
+<a:Name>Reference</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o178">
+<a:TypePublicName>ExtendedAttributeTargetItem</a:TypePublicName>
+<a:ObjectID>2E94C60E-6383-4BF6-A543-7D5C83F6168A</a:ObjectID>
+<a:Name>Extended Attributes</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTargetItem Id="o179">
+<a:ObjectID>265C5FF8-DC34-4736-9A58-332378849F25</a:ObjectID>
+<a:Name>ReferenceMatch</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Reference match type</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.DataType>-1</a:ExtendedAttributeTargetItem.DataType>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o180">
+<a:TypePublicName>FormTargetItem</a:TypePublicName>
+<a:ObjectID>7834AB0B-D5B8-4D84-9351-444A19FADB8B</a:ObjectID>
+<a:Name>Forms</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:FormTargetItem Id="o181">
+<a:ObjectID>FAC812E0-A8DF-430D-92A7-E9624A9BDFBE</a:ObjectID>
+<a:Name>MySQL</a:Name>
+<a:FormTargetItem.Value>&lt;Form  &gt;
+   &lt;ExtendedAttribute Name=&quot;ReferenceMatch&quot; Caption=&quot;Reference match type&quot; Attribute=&quot;ReferenceMatch&quot; AttributeID=&quot;{208169ED-E14F-4B04-93BD-2FE48112A769}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+&lt;/Form&gt;
+</a:FormTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+</o:FormTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:MetaClassTargetItem>
+<o:MetaClassTargetItem Id="o182">
+<a:ObjectID>C2E3ECBE-9AE9-475B-AA41-7CAB18E417FD</a:ObjectID>
+<a:Name>Table</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o183">
+<a:TypePublicName>CustomCheckTargetItem</a:TypePublicName>
+<a:ObjectID>B4F36619-0CF5-4655-BC38-E17F286A8738</a:ObjectID>
+<a:Name>Custom Checks</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:CustomCheckTargetItem Id="o184">
+<a:ObjectID>46F79C4B-1A60-4667-A3F7-3CD1558467E1</a:ObjectID>
+<a:Name>Table storage type</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:HelpMessage>This check ensures that the table has the correct storage type.</a:HelpMessage>
+<a:OutputMessage>The following tables have invalid storage type:</a:OutputMessage>
+<a:CheckScript>Function %Check%(obj)
+   %Check% = True
+   Dim dbType
+   dbType = obj.Model.GetExtendedAttribute(&quot;DatabaseType&quot;)
+   output &quot;type = &quot; + dbType
+   If dbType &lt;&gt; &quot;&quot; Then
+      If (InStr(1, obj.PhysicalOptions, &quot;type=&quot; + dbType, 1) = 0) and (InStr(1, obj.PhysicalOptions, &quot;type = &quot; + dbType, 1) = 0) Then
+         %Check% = False
+      End If
+   End If
+End Function</a:CheckScript>
+<a:AutoFixScrpt>Function %Fix%(obj, outmsg)
+   Dim dbType
+   dbType = obj.Model.GetExtendedAttribute(&quot;DatabaseType&quot;)
+   obj.PhysicalOptions = &quot;type = &quot; + dbType + &quot; &quot; + obj.PhysicalOptions
+   outmsg = &quot;Add type = &quot; + dbType + &quot; in physical options&quot;
+
+   %Fix% = False
+End Function</a:AutoFixScrpt>
+<a:DefaultAutoFixExecution>1</a:DefaultAutoFixExecution>
+<a:EnableAutoFix>1</a:EnableAutoFix>
+</o:CustomCheckTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o185">
+<a:TypePublicName>ExtendedAttributeTargetItem</a:TypePublicName>
+<a:ObjectID>8440D5F8-8D60-4E94-8924-71AF11BC130E</a:ObjectID>
+<a:Name>Extended Attributes</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTargetItem Id="o186">
+<a:ObjectID>B085EABD-8997-48AD-95CC-D0004CDC2915</a:ObjectID>
+<a:Name>Temporary</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Used to create a  temporary table. A temporary table is visible only to the current connection, and is dropped automatically when the connection is closed.</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.Value>false</a:ExtendedAttributeTargetItem.Value>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o187">
+<a:TypePublicName>FormTargetItem</a:TypePublicName>
+<a:ObjectID>1B05CAD9-FA04-4379-8698-99D10971143F</a:ObjectID>
+<a:Name>Forms</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:FormTargetItem Id="o188">
+<a:ObjectID>29038474-3489-4C72-B535-4CE8E81EF3AD</a:ObjectID>
+<a:Name>MySQL</a:Name>
+<a:FormTargetItem.Value>&lt;Form  &gt;
+   &lt;ExtendedAttribute Name=&quot;Temporary&quot; Caption=&quot;Temporary table&quot; Attribute=&quot;Temporary&quot; AttributeID=&quot;{31D066BE-2F61-4B4D-B7B4-230D38F22B99}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+&lt;/Form&gt;
+</a:FormTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+</o:FormTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:MetaClassTargetItem>
+<o:MetaClassTargetItem Id="o189">
+<a:ObjectID>A10DE4CB-1FA1-448D-9C4C-4F5CB58D126A</a:ObjectID>
+<a:Name>Model</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o190">
+<a:TypePublicName>ExtendedAttributeTargetItem</a:TypePublicName>
+<a:ObjectID>DBFAE608-0027-4C0C-B622-7EAD50B61705</a:ObjectID>
+<a:Name>Extended Attributes</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTargetItem Id="o191">
+<a:ObjectID>82270885-9E71-4D78-8577-5AAD315674B8</a:ObjectID>
+<a:Name>DatabaseType</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Database type</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.DataType>-1</a:ExtendedAttributeTargetItem.DataType>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o192">
+<a:TypePublicName>FormTargetItem</a:TypePublicName>
+<a:ObjectID>39492382-7595-45C7-B3DE-A9DAF57D46CC</a:ObjectID>
+<a:Name>Forms</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:FormTargetItem Id="o193">
+<a:ObjectID>8CA2D6E2-79C2-4DEC-968C-0A5AC245C360</a:ObjectID>
+<a:Name>MySQL</a:Name>
+<a:FormTargetItem.Value>&lt;Form  &gt;
+   &lt;ExtendedAttribute Name=&quot;DatabaseType&quot; Caption=&quot;Database type&quot; Attribute=&quot;DatabaseType&quot; AttributeID=&quot;{6EBD0427-31BE-44D4-BA6D-77622CBC4F1E}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+&lt;/Form&gt;
+</a:FormTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+</o:FormTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:MetaClassTargetItem>
+<o:MetaClassTargetItem Id="o194">
+<a:ObjectID>C37E4ED5-AD2E-4261-96C8-126F97AD28E9</a:ObjectID>
+<a:Name>Key</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o195">
+<a:TypePublicName>ExtendedAttributeTargetItem</a:TypePublicName>
+<a:ObjectID>1B423A1B-7D26-46B1-BD08-49ED11F7B5FC</a:ObjectID>
+<a:Name>Extended Attributes</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTargetItem Id="o196">
+<a:ObjectID>B8A51B77-A4D4-4F0B-AB43-44109FD30CC6</a:ObjectID>
+<a:Name>ExtUnique</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>TRUE if the key is unique</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.Value>false</a:ExtendedAttributeTargetItem.Value>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o197">
+<a:TypePublicName>FormTargetItem</a:TypePublicName>
+<a:ObjectID>D5B479AA-A794-4EB3-8B20-414D9720EE77</a:ObjectID>
+<a:Name>Forms</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:FormTargetItem Id="o198">
+<a:ObjectID>E1E4CB57-5D40-475D-8B8F-2AFCB36DA33A</a:ObjectID>
+<a:Name>MySQL</a:Name>
+<a:FormTargetItem.Value>&lt;Form  &gt;
+   &lt;ExtendedAttribute Name=&quot;ExtUnique&quot; Caption=&quot;Unique key&quot; Attribute=&quot;ExtUnique&quot; AttributeID=&quot;{D1C795B8-8F7B-4AA7-A240-85C5B737C543}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+&lt;/Form&gt;
+</a:FormTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+</o:FormTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:MetaClassTargetItem>
+<o:MetaClassTargetItem Id="o199">
+<a:ObjectID>A7C4CFE2-8FA3-4112-AB9B-B9DDE4B4D5AC</a:ObjectID>
+<a:Name>Column</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:TypedCategoryTargetItem Id="o200">
+<a:TypePublicName>ExtendedAttributeTargetItem</a:TypePublicName>
+<a:ObjectID>7212B8F5-0D80-4C91-AF81-76B7D1EB8BB2</a:ObjectID>
+<a:Name>Extended Attributes</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:ExtendedAttributeTargetItem Id="o201">
+<a:ObjectID>28FD8B93-2C40-49A6-8E8E-58CE6315F209</a:ObjectID>
+<a:Name>Unsigned</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Indicates negative values are not allowed for the column.</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+<o:ExtendedAttributeTargetItem Id="o202">
+<a:ObjectID>6A45020A-F049-4A9C-A38A-0F0C4D942870</a:ObjectID>
+<a:Name>ZeroFill</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>When displayed, the default padding of spaces is replaced with zeros. For example, for a column declared as INT(5) ZEROFILL, a value of 4 is retrieved as 00004.
+If you specify ZEROFILL for a numeric column, MySQL automatically adds the UNSIGNED attribute to the column.</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+<o:ExtendedAttributeTargetItem Id="o203">
+<a:ObjectID>7C42A2EE-7A7D-48B0-B0E7-689072FFAB28</a:ObjectID>
+<a:Name>National</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>A way to indicate that a CHAR column should use UTF8 character set.</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+<o:ExtendedAttributeTargetItem Id="o204">
+<a:ObjectID>991BB28D-6737-4E6E-BD82-C57514811E5A</a:ObjectID>
+<a:Name>CharSet</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Character set (set of symbols and encodings.)</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.DataType>-1</a:ExtendedAttributeTargetItem.DataType>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+<o:ExtendedAttributeTargetItem Id="o205">
+<a:ObjectID>AE7D0082-A6C9-4BBA-B3EE-708EF479B616</a:ObjectID>
+<a:Name>Collate</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Collation (set of rules for comparing characters in a character set.)</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:ExtendedAttributeTargetItem.DataType>12</a:ExtendedAttributeTargetItem.DataType>
+<a:ValidateDataType>0</a:ValidateDataType>
+</o:ExtendedAttributeTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o206">
+<a:TypePublicName>FormTargetItem</a:TypePublicName>
+<a:ObjectID>BBEF6EC9-D4BC-4568-A56A-B13C33F71BD8</a:ObjectID>
+<a:Name>Forms</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:FormTargetItem Id="o207">
+<a:ObjectID>E6EF222A-325F-4E60-AAFA-D01F4E65C59A</a:ObjectID>
+<a:Name>MySQL</a:Name>
+<a:FormTargetItem.Value>&lt;Form  &gt;
+   &lt;GroupBox Name=&quot;GroupBox1&quot; Caption=&quot;Numerics&quot;   ControlAsLabel=&quot;No&quot; &gt;
+      &lt;ExtendedAttribute Name=&quot;ZeroFill&quot; Caption=&quot;Retrieve with leading zeros&quot; Attribute=&quot;ZeroFill&quot; AttributeID=&quot;{4EC131E7-C7D4-4E04-B6F6-A6BF9CCF838C}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+      &lt;ExtendedAttribute Name=&quot;Unsigned&quot; Caption=&quot;Unsigned&quot; Attribute=&quot;Unsigned&quot; AttributeID=&quot;{4A2BD2F3-4A8A-4421-8A48-A8029BDA28E8}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+   &lt;/GroupBox&gt;
+   &lt;GroupBox Name=&quot;GroupBox2&quot; Caption=&quot;Characters&quot;   ControlAsLabel=&quot;No&quot; &gt;
+      &lt;ExtendedAttribute Name=&quot;National&quot; Caption=&quot;National&quot; Attribute=&quot;National&quot; AttributeID=&quot;{9C949EAB-FF87-446D-938C-8F03A4ABDC8E}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+      &lt;ExtendedAttribute Name=&quot;CharSet&quot; Caption=&quot;Character set&quot; Attribute=&quot;CharSet&quot; AttributeID=&quot;{9480E6AA-83DD-4AA7-9C91-E48F709C29D9}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+      &lt;ExtendedAttribute Name=&quot;Collate&quot; Caption=&quot;Collation&quot; Attribute=&quot;Collate&quot; AttributeID=&quot;{B314652C-DD43-4F81-8524-6F97A1BAACBA}&quot; GrayHiddenAttributes=&quot;Yes&quot; /&gt;
+   &lt;/GroupBox&gt;
+&lt;/Form&gt;
+</a:FormTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>List of extended attributes of the column</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+</o:FormTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+<o:TypedCategoryTargetItem Id="o208">
+<a:TypePublicName>CustomCheckTargetItem</a:TypePublicName>
+<a:ObjectID>7CF487B2-85CD-498D-B6A4-C0BF17EF6D25</a:ObjectID>
+<a:Name>Custom Checks</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>1256402697</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<c:Categories>
+<o:CustomCheckTargetItem Id="o209">
+<a:ObjectID>BDE861D2-6CC5-42E1-B1B2-A3D9407E7A7F</a:ObjectID>
+<a:Name>Auto increment key</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Rules is that the first column of an unique index (or key) must contains the auto_increment column.</a:Comment>
+<a:TargetCategory.Type>1</a:TargetCategory.Type>
+<a:HelpMessage>This check ensure that the auto_increment column is defined as first column of a table key (unique or primary)</a:HelpMessage>
+<a:OutputMessage>The following auto_increment columns must be defined as a key:</a:OutputMessage>
+<a:CheckScript>Function %Check%(obj)
+   if (obj.Identity) then
+      dim bFound : bFound = False
+      dim pKey
+      for each pKey in obj.Keys
+         if (pKey.Columns.Item(0) is obj) then
+            bFound = True
+            Exit For
+         end if
+      next
+      %Check% = bFound
+   else
+      %Check% = True
+   end if
+End Function</a:CheckScript>
+<a:AutoFixScrpt>Function %Fix%(obj, outmsg)
+   &#39; Autofix can create a supplementary table key 
+   &#39; which only contains the column auto_increment (identity)
+   dim pKey : Set pKey = obj.Table.Keys.CreateNew
+   pKey.Columns.Add obj
+   
+   pKey.SetNameAndCode &quot;K&quot; &amp; obj.Name, &quot;K&quot; &amp; obj.Code, True
+   outmsg = &quot;Create unique key &quot; &amp; pKey.Name &amp; &quot;(&quot; &amp; pKey.Code &amp; &quot;) for auto_increment column &quot; &amp; obj.DisplayName
+
+   %Fix% = True
+End Function</a:AutoFixScrpt>
+<a:EnableAutoFix>1</a:EnableAutoFix>
+</o:CustomCheckTargetItem>
+</c:Categories>
+</o:TypedCategoryTargetItem>
+</c:Categories>
+</o:MetaClassTargetItem>
+</c:Categories>
+</o:ProfileTargetItem>
+<o:TargetCategory Id="o210">
+<a:ObjectID>D8981FCE-F876-4DF3-B738-456C0F94364D</a:ObjectID>
+<a:Name>Odbc</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>DBMS characteristics, command definition, and data type translations for the ODBC generation and reverse engineering</a:Comment>
+<c:Categories>
+<o:TargetCategory Id="o211">
+<a:ObjectID>9A3255CB-A059-41A2-B9B1-464D390BB129</a:ObjectID>
+<a:Name>Objects</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Contains sub-categories for each type of object in the database, for example: Table, or Reference. Each sub-category contains entries whose values define database commands and object-related characteristics</a:Comment>
+<c:Categories>
+<o:TargetCategory Id="o212">
+<a:ObjectID>03220DEE-EE88-40F7-BEC6-D7BC353E6A86</a:ObjectID>
+<a:Name>Domain</a:Name>
+<a:Code>PDMDOMN</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;DOMAIN&quot;       // generated code of the domain (also available for columns)
+SQL Server specific domain system variables:
+   &quot;RULENAME&quot;     // name of the rule object associated with the domain
+   &quot;DEFAULTNAME&quot;  // name of the default object associated with the domain
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o213">
+<a:ObjectID>61A25B21-CBC3-4D12-8EF2-C51FD3CBC8A5</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>User defined data types allowed</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o214">
+<a:ObjectID>5529395F-961C-4E24-875A-12CB55EFEBBB</a:ObjectID>
+<a:Name>Qualifier</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Manages the use of qualifier in ODBC reverse engineering</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o215">
+<a:ObjectID>BE3B11BC-BC42-411C-8CC7-44E945107391</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Allows using the qualifier combo box during ODBC reverse engineering</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+<o:TextTargetItem Id="o216">
+<a:ObjectID>3B9AD205-08D5-46D8-9D7D-C62B35326F03</a:ObjectID>
+<a:Name>SqlListQuery</a:Name>
+<a:TextTargetItem.Value>select schema_name from information_schema.schemata</a:TextTargetItem.Value>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Query to retrieve qualifier during ODBC reverse engineering</a:Comment>
+</o:TextTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o217">
+<a:ObjectID>BECDD915-5A7D-4BC1-B60B-A8E85D8BEE3E</a:ObjectID>
+<a:Name>Reference</a:Name>
+<a:Code>REFR</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;REFR&quot;         // generated code of the reference
+   &quot;REFNAME&quot;      // reference name
+   &quot;PARENT&quot;       // generated code of the parent table
+   &quot;PNAME&quot;        // name of the parent table
+   &quot;PCODE&quot;        // code of the parent table
+   &quot;CHILD&quot;        // generated code of the reference
+   &quot;CNAME&quot;        // name of the child table
+   &quot;CCODE&quot;        // code of the child table
+   &quot;PQUALIFIER&quot;   // qualifier of the parent table. See QUALIFIER
+   &quot;CQUALIFIER&quot;   // qualifier of the child table. See QUALIFIER
+   &quot;REFRNAME&quot;     // Reference name
+   &quot;REFRCODE&quot;     // Reference code
+   &quot;FKCONSTRAINT&quot; // Reference constraint name (foreign key)
+   &quot;PKCONSTRAINT&quot; // constraint name of the parent key used to reference object
+   &quot;CKEYCOLUMNS&quot;  // list of parent key columns. Eg: C1, C2, C3
+   &quot;FKEYCOLUMNS&quot;  // list of child foreign key columns. Eg:
+   &quot;UPDCONST&quot;     // Update declarative constraint. Keywords &quot;restrict&quot;, &quot;cascade&quot;, &quot;set null&quot; or &quot;set default&quot;
+   &quot;DELCONST&quot;     // Delete declarative constraint. Keywords &quot;restrict&quot;, &quot;cascade&quot;, &quot;set null&quot; or &quot;set default&quot;
+   &quot;MINCARD&quot;      // Min cardinality
+   &quot;MAXCARD&quot;      // Max cardinality
+   &quot;POWNER&quot;       // Parent table owner
+   &quot;COWNER&quot;       // child table owner
+   &quot;CHCKONCMMT&quot;   // TRUE when check on commit is selected on the reference (ASA 6.0 specific)
+
+For reference joins (couple of column in a reference),
+the following system variables are available:
+   &quot;CKEYCOLUMN&quot;   // generated code of the parent table column (primary key)
+   &quot;FKEYCOLUMN&quot;   // generated code of the child table column (foreign key)
+   &quot;PK&quot;           // primary key column generated code
+   &quot;PKNAME&quot;       // primary key column name
+   &quot;FK&quot;           // foreign key column generated code
+   &quot;FKNAME&quot;       // foreign key column name
+   &quot;AK&quot;           // alternate key column code (same as PK)
+   &quot;AKNAME&quot;       // alternate key column name (same as PKNAME)
+   &quot;COLTYPE&quot;      // primary column column datatype
+   &quot;DEFAULT&quot;      // foreign key column default value
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o218">
+<a:ObjectID>40F3FB9E-6018-48A3-8955-6D8E4112EF9D</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Foreign key allowed</a:Comment>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o219">
+<a:ObjectID>EEF369DD-B718-446A-9E9E-55DF1D4312F3</a:ObjectID>
+<a:Name>Table</a:Name>
+<a:Code>TABL</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;TABLE&quot;        // generated code of the table
+   &quot;TNAME&quot;        // name of the table
+   &quot;TCODE&quot;        // code of the table
+   &quot;TLABL&quot;        // comment of the table
+   &quot;PKEYCOLUMNS&quot;  // list of primary key columns. Eg: A, B
+   &quot;TABLDEFN&quot;     // complete body of the table definition. Contains definition of columns, checks and keys
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o220">
+<a:ObjectID>8F172434-AFA5-40A9-8097-1C8B4B067453</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>Table allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+<o:TargetCategory Id="o221">
+<a:ObjectID>3205798F-3E67-4783-8502-D9C3215EDB07</a:ObjectID>
+<a:Name>View</a:Name>
+<a:Code>VIEW</a:Code>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>The following system variables are available:
+   &quot;VIEW&quot;         // generated code of the view
+   &quot;VIEWNAME&quot;     // view name
+   &quot;VIEWCODE&quot;     // view code
+   &quot;VIEWCOLN&quot;     // List of columns of the view. Eg: &quot;A, B, C&quot;
+   &quot;SQL&quot;          // SQL text of the view. Eg: Select * from T1
+   &quot;VIEWCHECK&quot;    // Keyword &quot;with check option&quot; if selected on the view
+   &quot;SCRIPT&quot;       // complete view creation order. Eg: create view V1 as select * from T1
+</a:Comment>
+<c:Categories>
+<o:BooleanTargetItem Id="o222">
+<a:ObjectID>25CB3129-1F4B-4091-B2D0-2D2C4D94A009</a:ObjectID>
+<a:Name>Enable</a:Name>
+<a:CreationDate>0</a:CreationDate>
+<a:Creator/>
+<a:ModificationDate>0</a:ModificationDate>
+<a:Modifier/>
+<a:Comment>View allowed</a:Comment>
+<a:Value>1</a:Value>
+</o:BooleanTargetItem>
+</c:Categories>
+</o:TargetCategory>
+</c:Categories>
+</o:TargetCategory>
+</c:Categories>
+</o:TargetCategory>
+</c:Categories>
+<c:TriggerTemplates>
+<o:TriggerTemplate Id="o223">
+<a:ObjectID>51DC1679-973D-4D4B-9128-7684B2259357</a:ObjectID>
+<a:Name>AfterDeleteTrigger</a:Name>
+<a:Code>AfterDeleteTrigger</a:Code>
+<a:Text>create trigger %TRIGGER% after delete
+on [%TABLQUALIFIER%]%TABLE% for each row
+begin
+end
+</a:Text>
+<a:CreationDate>1135689114</a:CreationDate>
+<a:Creator>mledier</a:Creator>
+<a:ModificationDate>1241363300</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Comment>After delete trigger</a:Comment>
+<a:Time>After</a:Time>
+<a:Event>Delete</a:Event>
+<a:TriggerName>tda_%.L:TABLE%</a:TriggerName>
+</o:TriggerTemplate>
+<o:TriggerTemplate Id="o224">
+<a:ObjectID>CC90B503-7BE8-4939-8451-9197E2EB16F0</a:ObjectID>
+<a:Name>AfterInsertTrigger</a:Name>
+<a:Code>AfterInsertTrigger</a:Code>
+<a:Text>create trigger %TRIGGER% after insert
+on [%TABLQUALIFIER%]%TABLE% for each row
+begin
+end
+</a:Text>
+<a:CreationDate>1135689114</a:CreationDate>
+<a:Creator>mledier</a:Creator>
+<a:ModificationDate>1241363300</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Comment>After insert trigger</a:Comment>
+<a:Time>After</a:Time>
+<a:TriggerName>tia_%.L:TABLE%</a:TriggerName>
+</o:TriggerTemplate>
+<o:TriggerTemplate Id="o225">
+<a:ObjectID>AD4394FC-80BB-4757-B8BF-5DDE84FAF9D2</a:ObjectID>
+<a:Name>AfterUpdateTrigger</a:Name>
+<a:Code>AfterUpdateTrigger</a:Code>
+<a:Text>create trigger [%QUALIFIER%]%TRIGGER% after update
+on [%TABLQUALIFIER%]%TABLE% for each row
+begin
+end</a:Text>
+<a:CreationDate>1135689114</a:CreationDate>
+<a:Creator>mledier</a:Creator>
+<a:ModificationDate>1241363300</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Comment>After update trigger</a:Comment>
+<a:Time>After</a:Time>
+<a:Event>Update</a:Event>
+<a:TriggerName>tua_%.L:TABLE%</a:TriggerName>
+</o:TriggerTemplate>
+<o:TriggerTemplate Id="o226">
+<a:ObjectID>756EC7E7-67F9-498E-BE42-2B02A4320761</a:ObjectID>
+<a:Name>BeforeDeleteTrigger</a:Name>
+<a:Code>BeforeDeleteTrigger</a:Code>
+<a:Text>create trigger %TRIGGER% before delete
+on [%TABLQUALIFIER%]%TABLE% for each row
+begin
+end</a:Text>
+<a:CreationDate>1135689114</a:CreationDate>
+<a:Creator>mledier</a:Creator>
+<a:ModificationDate>1241363300</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Comment>Before delete trigger</a:Comment>
+<a:Event>Delete</a:Event>
+<a:TriggerName>tdb_%.L:TABLE%</a:TriggerName>
+</o:TriggerTemplate>
+<o:TriggerTemplate Id="o227">
+<a:ObjectID>108EA0C5-FF2F-4B01-9BC4-EB98F6EE934C</a:ObjectID>
+<a:Name>BeforeInsertTrigger</a:Name>
+<a:Code>BeforeInsertTrigger</a:Code>
+<a:Text>create trigger [%QUALIFIER%]%TRIGGER% before insert
+on [%TABLQUALIFIER%]%TABLE% for each row
+begin
+end</a:Text>
+<a:CreationDate>1135689114</a:CreationDate>
+<a:Creator>mledier</a:Creator>
+<a:ModificationDate>1241363300</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Comment>Before insert trigger</a:Comment>
+<a:TriggerName>tib_%.L:TABLE%</a:TriggerName>
+</o:TriggerTemplate>
+<o:TriggerTemplate Id="o228">
+<a:ObjectID>8B20AF39-73EC-4A98-B532-9251235D5B86</a:ObjectID>
+<a:Name>BeforeUpdateTrigger</a:Name>
+<a:Code>BeforeUpdateTrigger</a:Code>
+<a:Text>create trigger [%QUALIFIER%]%TRIGGER% before update
+on [%TABLQUALIFIER%]%TABLE% for each row
+begin
+end</a:Text>
+<a:CreationDate>1135689114</a:CreationDate>
+<a:Creator>mledier</a:Creator>
+<a:ModificationDate>1241363300</a:ModificationDate>
+<a:Modifier>Sylvie</a:Modifier>
+<a:Comment>Before update trigger</a:Comment>
+<a:Event>Update</a:Event>
+<a:TriggerName>tub_%.L:TABLE%</a:TriggerName>
+</o:TriggerTemplate>
+</c:TriggerTemplates>
+</o:DBMS>
+</c:DBMS>

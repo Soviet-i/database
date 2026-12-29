@@ -14,9 +14,8 @@ import sys
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parent
-ROOT = BUILD.parent.parent.parent
 DOC_SPEC = BUILD / 'spec_doc.json'
-MODEL_MODULE = ROOT / '素材库/05_概念ER图/cdm/model/model.py'
+MODEL_MODULE = BUILD.parent.parent / '概念ER图/cdm/model/model.py'
 
 # 概念层标记 → MySQL 类型（表 6-6）
 def physical(marker: str) -> tuple[str, int | None, int | None]:
